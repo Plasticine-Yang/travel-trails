@@ -302,11 +302,6 @@ html_doc = f"""<!doctype html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2026元旦 广州→洛阳·老君山·万岁山·少林寺·郑州 全景实景路线图</title>
-  <script>
-    if (localStorage.getItem('travel-trails-theme') === 'dark') {{
-      document.documentElement.classList.add('dark');
-    }}
-  </script>
   <style>
     :root {{
       --bg: #F5F4EF;
@@ -328,25 +323,6 @@ html_doc = f"""<!doctype html>
       --d4: #476282;
       --serif: "Newsreader", "Source Serif 4", "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
       --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Inter", "Microsoft YaHei", sans-serif;
-    }}
-    html.dark {{
-      --bg: #1B1A18;
-      --band: #23221F;
-      --card: #2A2926;
-      --card-subtle: #2F2E2A;
-      --ink: #F4F3EE;
-      --ink-2: #B3B1A7;
-      --muted: #8B897F;
-      --line: #3A3833;
-      --band-line: #3D3B35;
-      --clay: #E08B6C;
-      --clay-deep: #E79B7E;
-      --clay-soft: rgba(224, 139, 108, 0.14);
-      --shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 8px 20px rgba(0, 0, 0, 0.22);
-      --d1: #E08B6C;
-      --d2: #D4A455;
-      --d3: #64A99A;
-      --d4: #7C9BC2;
     }}
     * {{ box-sizing: border-box; }}
     body {{
@@ -900,9 +876,6 @@ html_doc = f"""<!doctype html>
         <span class="pill accent">全程无牛肉 · 小红书评论区已排雷 · 10张实景点击可放大</span>
       </div>
     </div>
-    <div class="actions">
-      <button class="btn" onclick="toggleTheme()">深色 / 浅色</button>
-    </div>
   </header>
 
   <main class="canvas">
@@ -985,10 +958,6 @@ html_doc = f"""<!doctype html>
   </div>
 
   <script>
-    function toggleTheme() {{
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('travel-trails-theme', isDark ? 'dark' : 'light');
-    }}
     function openLightbox(el) {{
       const img = el.querySelector('img');
       document.getElementById('lb-img').src = img.src;

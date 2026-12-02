@@ -38,10 +38,10 @@ Save 1 clean, text-banner-free photograph per core landmark into `trips/<slug>/a
 ### 4. Build Claude-Styled Trip Page & Register in Portal
 Read [Claude UI & Portal Spec](references/claude-ui-and-portal.md) before authoring HTML/CSS.
 - Create `scripts/render_<slug>.py` generating `trips/<slug>/index.html`:
-  - Single continuous S-curve (L→R odd days, R→L even days) inside warm parchment (`#F5F4EF`) / dark charcoal (`#1B1A18`) Claude styling.
+  - Single continuous S-curve (L→R odd days, R→L even days) inside warm parchment (`#F5F4EF`) light-only Claude styling.
   - Inline distance (`km`) + taxi/transit duration pills on every arrow connector and U-turn bridge.
-  - Inline `assets/<spot>.jpg` thumbnails with click-to-zoom lightbox, `"← 返回行程总览"` (`../../index.html`), dark/light toggle synced via `localStorage`, and an inline `"小红书非广告帖 & 评论区真人排雷复核"` strip.
-  - Keep print-PDF buttons omitted and enforce automated string checks for dietary exclusions.
+  - Inline `assets/<spot>.jpg` thumbnails with click-to-zoom lightbox, `"← 返回行程总览"` (`../../index.html`), and an inline `"小红书非广告帖 & 评论区真人排雷复核"` strip.
+  - Keep dark/light toggles and print-PDF buttons omitted, and enforce automated string checks for dietary exclusions.
 - Append the trip entry to `data/trips.json` and run `python3 scripts/build.py` to rebuild both the trip page and root `index.html`.
 - Open a **brand-new temporary** `ego-browser` TaskSpace (`taskSpace("verify travel-trails")`), inspect both `index.html` and `trips/<slug>/index.html` for `brokenCount === 0` and zero horizontal overflow, capture screenshots, visually verify via `read_file`, then close the temporary space with `finish({ keep: [] })`.
 - **Completion criterion**: `build.py` passes with zero errors, visual screenshots inspected, zero broken images.
