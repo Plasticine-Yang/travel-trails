@@ -27,6 +27,7 @@ Apply the warm light-only editorial Anthropic Claude palette and avoid busy dot-
 - Keep the entire trip in one continuous S-curve flow (odd days L→R, even days R→L via `flex-direction: row-reverse` on desktop, stacking vertically below `1260px`).
 - Place **distance (`km`) + taxi/transit duration** directly inside `.conn-pill` above each `1.5px` SVG arrow connector, and summarize overnight hotel & next-morning departure on the U-turn `.uturn-badge` between consecutive days.
 - Embed spot photos via relative paths (`assets/<spot>.jpg`) inside `.photo-wrap` with a click-to-zoom lightbox modal; include `"← 返回行程总览"` (`../../index.html`) in `.topbar`, and omit dark/light toggles and browser print-PDF buttons.
+- When an overview video is requested, place `assets/overview.mp4` (`1280×720` H.264/AAC with `+faststart`), `assets/video_poster.jpg`, and `assets/video_meta.json` inside `trips/<slug>/assets/` and embed an editorial `.video-band` (`<video controls poster="assets/video_poster.jpg">` + interactive day chapter jump list + collapse toggle) at the top of `<main class="canvas">`.
 - Place optional non-commercial alternatives inside a subtle dashed `.branch-strip` under the relevant day band, and summarize Xiaohongshu comment audit findings inside `.audit-band` near the footer.
 
 ## 4. Portal Registry (`data/trips.json`)

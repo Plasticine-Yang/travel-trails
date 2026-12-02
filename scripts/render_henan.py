@@ -1,3 +1,4 @@
+import json
 import os
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -295,6 +296,61 @@ audit_strip = """
       </div>
     </div>
   </section>"""
+
+VIDEO_MP4 = os.path.join(ASSETS_DIR, "overview.mp4")
+VIDEO_POSTER = os.path.join(ASSETS_DIR, "video_poster.jpg")
+VIDEO_META = os.path.join(ASSETS_DIR, "video_meta.json")
+
+video_section = ""
+if os.path.isfile(VIDEO_META):
+    if not (os.path.isfile(VIDEO_MP4) and os.path.isfile(VIDEO_POSTER)):
+        raise SystemExit("MISSING VIDEO ASSET (overview.mp4 or video_poster.jpg)")
+    with open(VIDEO_META, "r", encoding="utf-8") as vf:
+        vmeta = json.load(vf)
+    v_dur = float(vmeta["duration"])
+    mins = int(v_dur) // 60
+    secs = int(round(v_dur)) % 60
+    dur_label = f"{mins} 分 {secs:02d} 秒 · 含配音字幕" if mins > 0 else f"{secs} 秒 · 含配音字幕"
+    ch_buttons = []
+    for idx, ch in enumerate(vmeta["chapters"]):
+        c_sec = float(ch["start"])
+        mm = int(c_sec) // 60
+        ss = int(round(c_sec)) % 60
+        active_cls = " active" if idx == 0 else ""
+        ch_buttons.append(
+            f'<button type="button" class="chapter-btn{active_cls}" data-start="{c_sec:.2f}" '
+            f'style="--ch-color: var(--{ch["day"]});" onclick="seekChapter(this)">'
+            f'<span class="chapter-dot"></span>'
+            f'<span class="chapter-time">{mm:02d}:{ss:02d}</span>'
+            f'<span class="chapter-name">{ch["label"]}</span>'
+            f"</button>"
+        )
+    video_section = f"""
+    <section class="video-band" id="video-band">
+      <div class="video-head">
+        <div class="video-title-group">
+          <span class="video-title">行程视频导览</span>
+          <span class="video-meta-pill">{dur_label}</span>
+        </div>
+        <button type="button" class="btn video-toggle" id="video-toggle" onclick="toggleVideo()">收起视频</button>
+      </div>
+      <div class="video-layout">
+        <div class="video-frame">
+          <video id="trip-video" controls playsinline preload="metadata" poster="assets/video_poster.jpg">
+            <source src="assets/overview.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <aside class="chapter-panel" aria-label="视频分日章节">
+          <div class="chapter-head">
+            <span>分日章节跳转</span>
+            <span class="chapter-tip">点击直达片段</span>
+          </div>
+          <div class="chapter-list">
+            {''.join(ch_buttons)}
+          </div>
+        </aside>
+      </div>
+    </section>"""
 
 html_doc = f"""<!doctype html>
 <html lang="zh-CN">
@@ -837,6 +893,144 @@ html_doc = f"""<!doctype html>
       cursor: pointer;
     }}
 
+    /* Embedded Video Tour */
+    .video-band {{
+      border: 1px solid var(--band-line);
+      background: var(--band);
+      border-radius: 18px;
+      padding: 18px 20px 20px;
+      margin-bottom: 18px;
+    }}
+    .video-head {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }}
+    .video-band.collapsed .video-head {{
+      margin-bottom: 0;
+    }}
+    .video-band.collapsed .video-layout {{
+      display: none;
+    }}
+    .video-title-group {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }}
+    .video-title {{
+      font-family: var(--serif);
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }}
+    .video-meta-pill {{
+      font-size: 12px;
+      color: var(--clay-deep);
+      background: var(--clay-soft);
+      border: 1px solid color-mix(in srgb, var(--clay) 30%, var(--line));
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }}
+    .video-layout {{
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+      gap: 18px;
+      align-items: stretch;
+    }}
+    .video-frame video {{
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      border-radius: 12px;
+      background: #141413;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }}
+    .chapter-panel {{
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }}
+    .chapter-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }}
+    .chapter-tip {{
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--muted);
+    }}
+    .chapter-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      justify-content: center;
+    }}
+    .chapter-btn {{
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card-subtle);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-family: var(--sans);
+      transition: all 0.15s ease;
+    }}
+    .chapter-btn:hover {{
+      border-color: color-mix(in srgb, var(--clay) 45%, var(--line));
+      color: var(--ink);
+    }}
+    .chapter-btn.active {{
+      background: var(--clay-soft);
+      border-color: color-mix(in srgb, var(--clay) 44%, var(--line));
+      color: var(--clay-deep);
+      font-weight: 600;
+    }}
+    .chapter-dot {{
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ch-color, var(--clay));
+      flex-shrink: 0;
+    }}
+    .chapter-time {{
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 40px;
+    }}
+    .chapter-btn.active .chapter-time {{
+      color: var(--clay-deep);
+    }}
+    @media (max-width: 960px) {{
+      .video-layout {{
+        grid-template-columns: 1fr;
+      }}
+    }}
+
     @media (max-width: 1260px) {{
       .track, .track-rtl {{
         flex-direction: column;
@@ -879,6 +1073,7 @@ html_doc = f"""<!doctype html>
   </header>
 
   <main class="canvas">
+    {video_section}
     <!-- D1 -->
     <section class="day-band" style="--band-color: var(--d1);">
       <div class="day-header">
@@ -958,6 +1153,36 @@ html_doc = f"""<!doctype html>
   </div>
 
   <script>
+    function toggleVideo() {{
+      const band = document.getElementById('video-band');
+      const btn = document.getElementById('video-toggle');
+      const v = document.getElementById('trip-video');
+      if (!band || !btn) return;
+      const collapsed = band.classList.toggle('collapsed');
+      btn.textContent = collapsed ? '展开视频' : '收起视频';
+      if (collapsed && v && !v.paused) v.pause();
+    }}
+    function seekChapter(btn) {{
+      const v = document.getElementById('trip-video');
+      if (!v) return;
+      const target = parseFloat(btn.dataset.start || '0');
+      v.currentTime = target;
+      document.querySelectorAll('.chapter-btn').forEach(el => el.classList.toggle('active', el === btn));
+      v.play().catch(() => {{}});
+    }}
+    const tripVideo = document.getElementById('trip-video');
+    if (tripVideo) {{
+      tripVideo.addEventListener('timeupdate', () => {{
+        const btns = [...document.querySelectorAll('.chapter-btn')];
+        let activeBtn = btns[0];
+        for (const b of btns) {{
+          if (tripVideo.currentTime + 0.15 >= parseFloat(b.dataset.start || '0')) {{
+            activeBtn = b;
+          }}
+        }}
+        btns.forEach(el => el.classList.toggle('active', el === activeBtn));
+      }});
+    }}
     function openLightbox(el) {{
       const img = el.querySelector('img');
       document.getElementById('lb-img').src = img.src;
