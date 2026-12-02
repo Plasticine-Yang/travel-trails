@@ -10,3 +10,4 @@
 - `data/trips.json`：行程注册表（门户首页卡片与检索数据源）
 - `trips/<slug>/`：每次独立行程页面及其本地实景图片 `assets/`
 - `scripts/build.py`：生成行程页与首页门户（`python3 scripts/build.py`）
+- `.agents/skills/travel-trails/`：项目内嵌 Skill（在工作区内调用 `/travel-trails` 规划新行程并发布）
