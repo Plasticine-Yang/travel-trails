@@ -1,12 +1,12 @@
 # travel-trails
 
-Visual interactive travel itineraries deployed on GitHub Pages.
+个人旅行全景实景路线库，部署于 GitHub Pages。
 
-- **Live Page**: https://plasticine-yang.github.io/travel-trails/
-- **Featured Route**: 2026 元旦 广州 → 洛阳 · 老君山 · 开封万岁山 · 少林寺 · 郑州 4天3晚全景实景路线图
+- **在线门户首页**：https://plasticine-yang.github.io/travel-trails/
+- **2026 元旦河南 4 天 3 晚**：https://plasticine-yang.github.io/travel-trails/trips/2026-12-henan/
 
-## Rebuild
+## 目录结构
 
-```bash
-python3 scripts/build.py
-```
+- `data/trips.json`：行程注册表（门户首页卡片与检索数据源）
+- `trips/<slug>/`：每次独立行程页面及其本地实景图片 `assets/`
+- `scripts/build.py`：生成行程页与首页门户（`python3 scripts/build.py`）
