@@ -26,7 +26,9 @@ for name in SPOT_NAMES:
         raise SystemExit(f"MISSING IMAGE ASSET: {full}")
     imgs[name] = rel
 
-def stop_card(step_no, kind, badge, title, lines, img_key=None, img_caption="", accent="var(--d1)"):
+PIN_SVG = """<svg class="loc-pin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 14.2s4.5-4.1 4.5-7.7a4.5 4.5 0 1 0-9 0c0 3.6 4.5 7.7 4.5 7.7Z"/><circle cx="8" cy="6.5" r="1.5"/></svg>"""
+
+def stop_card(step_no, kind, time_span, duration, badge, title, location, lines, img_key=None, img_caption="", accent="var(--d1)"):
     photo_html = ""
     if img_key:
         photo_html = f"""
@@ -36,15 +38,96 @@ def stop_card(step_no, kind, badge, title, lines, img_key=None, img_caption="", 
         </div>"""
     items_html = "".join(f"<li>{line}</li>" for line in lines)
     return f"""
-      <article class="stop-card kind-{kind}" style="--accent: {accent};">
+      <article class="stop-card kind-{kind}" id="stop-{step_no}" style="--accent: {accent};">
         <div class="card-top">
-          <span class="step-num">{step_no}</span>
-          <span class="kind-pill">{badge}</span>
+          <span class="card-time-pill"><span class="step-dot">{step_no}</span>{time_span}</span>
+          <span class="kind-pill">{duration} · {badge}</span>
         </div>
-        <h3 class="card-title">{title}</h3>
+        <div class="card-title-wrap">
+          <h3 class="card-title">{title}</h3>
+          <div class="card-loc">{PIN_SVG}<span>{location}</span></div>
+        </div>
         {photo_html}
         <ul class="card-meta">{items_html}</ul>
       </article>"""
+
+def _to_min(hhmm):
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)
+
+def build_timeline_section(rows):
+    start_axis = 7 * 60   # 07:00
+    end_axis = 24 * 60    # 24:00
+    total_span = end_axis - start_axis  # 1020 min
+    ticks_html = []
+    for hr in range(7, 24, 2):
+        pct = (hr * 60 - start_axis) / total_span * 100.0
+        ticks_html.append(f'<span class="tl-tick" style="left:{pct:.2f}%">{hr:02d}:00</span>')
+    ticks_html.append('<span class="tl-tick tl-tick-end" style="left:100%">24:00</span>')
+
+    grid_lines = []
+    for hr in range(9, 24, 2):
+        pct = (hr * 60 - start_axis) / total_span * 100.0
+        grid_lines.append(f'<span class="tl-gridline" style="left:{pct:.2f}%"></span>')
+    grid_lines_html = "".join(grid_lines)
+
+    row_blocks = []
+    for r in rows:
+        segs_html = []
+        for s_start, s_end, s_kind, s_label, s_stop, s_detail in r["segments"]:
+            m0 = max(start_axis, _to_min(s_start))
+            m1 = min(end_axis, _to_min(s_end))
+            dur = m1 - m0
+            left_pct = (m0 - start_axis) / total_span * 100.0
+            width_pct = dur / total_span * 100.0
+            time_sub = f'<span class="tl-seg-time">{s_start}–{s_end}</span>' if dur >= 85 else ""
+            narrow_cls = " is-narrow" if dur < 55 else ""
+            full_info = f'{r["day_short"]} · {s_start}–{s_end} ｜ {s_detail}'
+            segs_html.append(
+                f'<button type="button" class="tl-seg seg-{s_kind}{narrow_cls}" '
+                f'style="left:calc({left_pct:.3f}% + 1px); width:calc({width_pct:.3f}% - 2px);" '
+                f'data-stop="{s_stop}" data-detail="{full_info}" title="{full_info}" '
+                f'onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)">'
+                f'<span class="tl-seg-title">{s_label}</span>{time_sub}'
+                f'</button>'
+            )
+        row_blocks.append(f"""
+          <div class="tl-row" style="--row-c: {r['accent']};">
+            <div class="tl-day-meta">
+              <span class="tl-day-tag">{r['day_label']}</span>
+              <span class="tl-day-place">{r['place_hint']}</span>
+            </div>
+            <div class="tl-track">
+              {grid_lines_html}
+              {''.join(segs_html)}
+            </div>
+          </div>""")
+
+    return f"""
+    <section class="timeline-band" aria-label="四天时间轴总览">
+      <div class="timeline-head">
+        <div class="timeline-title-group">
+          <span class="timeline-title">四天时间轴总览</span>
+          <span class="timeline-sub">07:00 – 24:00 同轴对照 · 一眼看清几点在何处，点击直达对应卡片</span>
+        </div>
+        <div class="timeline-legend">
+          <span class="leg-item"><i class="leg-dot seg-spot"></i>景点游玩</span>
+          <span class="leg-item"><i class="leg-dot seg-food"></i>用餐</span>
+          <span class="leg-item"><i class="leg-dot seg-transit"></i>交通/航班</span>
+          <span class="leg-item"><i class="leg-dot seg-hotel"></i>酒店住宿</span>
+        </div>
+      </div>
+      <div class="timeline-readout" id="tl-readout">悬停或点击下方任意时段块查看精确时间与地点，点击即滚动高亮下方详情卡</div>
+      <div class="timeline-scroll">
+        <div class="timeline-inner">
+          <div class="tl-ruler-row">
+            <div class="tl-ruler-spacer">日期 / 主阵地</div>
+            <div class="tl-ruler">{''.join(ticks_html)}</div>
+          </div>
+          {''.join(row_blocks)}
+        </div>
+      </div>
+    </section>"""
 
 def arrow_conn(dist_text, time_text, direction="right", accent="var(--d1)"):
     if direction == "right":
@@ -82,41 +165,106 @@ def uturn(side, title, detail, accent_from, accent_to):
       </div>
     </div>"""
 
+timeline_section = build_timeline_section([
+    {
+        "day_short": "DAY 1 (12.31)",
+        "day_label": "DAY 1 · 12.31",
+        "place_hint": "洛阳 · 宿全季",
+        "accent": "var(--d1)",
+        "segments": [
+            ("07:20", "09:50", "flight", "广州→洛阳航班", "stop-01", "南航 CZ3363（广州白云 → 洛阳北郊机场，飞行 2.5h）"),
+            ("10:20", "10:55", "hotel", "存箱", "stop-02", "全季酒店（洛阳隋唐应天门店）先寄存大行李箱"),
+            ("11:05", "12:20", "food", "驴肉/鲫鱼汤", "stop-03", "匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤（洛阳老城·无牛）"),
+            ("12:50", "16:45", "spot", "龙门石窟（卢舍那大佛）", "stop-04", "龙门石窟西山（游览约 4h，17:00 停检 / 18:00 清场）"),
+            ("17:20", "19:00", "spot", "应天门夜景", "stop-05", "应天门北广场免费看亮灯与灯光秀 + 明堂天堂外拍"),
+            ("19:15", "20:50", "food", "西工锅贴·卤面", "stop-06", "西工饭庄猪肉锅贴 + 老洛阳面馆卤面（全程无牛）"),
+            ("21:05", "24:00", "hotel", "宿：全季（应天门店）", "stop-02", "入住全季酒店（洛阳隋唐应天门店）休息备战老君山"),
+        ],
+    },
+    {
+        "day_short": "DAY 2 (01.01)",
+        "day_label": "DAY 2 · 01.01",
+        "place_hint": "老君山 · 宿金顶",
+        "accent": "var(--d2)",
+        "segments": [
+            ("07:30", "08:30", "food", "早餐寄箱", "stop-07", "居民楼瓮记包子早餐 + 退房将大行李箱寄存在全季前台"),
+            ("08:40", "11:00", "transit", "直通车赴老君山", "stop-07", "洛阳汽车站高速直通车往返票（¥68·次日回），直达一级索道口"),
+            ("11:00", "13:15", "transit", "双索道排队+中天门", "stop-08", "一级中灵/云景索道 → 中天门驿站热食补给 → 左转二级峰林索道"),
+            ("13:15", "18:50", "spot", "云景天路 · 十里画屏 · 金顶亮灯投影秀", "stop-09", "十里画屏/太白坡/金顶五殿；17:50–18:50亮灯、18:10/18:20两场投影秀"),
+            ("19:05", "24:00", "hotel", "宿：金顶枕云悬崖民宿", "stop-10", "老君山金顶枕云悬崖民宿（海拔2200m，步5–10分回房；冬无独卫洗浴）"),
+        ],
+    },
+    {
+        "day_short": "DAY 3 (01.02)",
+        "day_label": "DAY 3 · 01.02",
+        "place_hint": "洛→郑 · 宿城际",
+        "accent": "var(--d3)",
+        "segments": [
+            ("07:00", "07:50", "spot", "金顶日出", "stop-11", "推窗或步行5分赏老君山金顶云海日出"),
+            ("08:00", "09:30", "transit", "双索道下山", "stop-11", "08:00趁早乘二级+一级索道下山避大堵（二级¥40+一级¥65）"),
+            ("09:45", "12:00", "transit", "直通车返洛取箱", "stop-11", "乘返程直通车回洛阳站，打车10分回全季取回寄存大箱"),
+            ("12:00", "12:55", "food", "洛阳午饭", "stop-11", "洛阳老城从容午餐（全程无牛），随后赴洛阳龙门站"),
+            ("13:25", "14:05", "transit", "高铁", "stop-11", "洛阳龙门站 → 郑州东站高铁（35–42分钟，二等座约 ¥66–75）"),
+            ("14:20", "15:20", "hotel", "城际入住", "stop-12", "郑州东站万象城城际酒店先办入住、放箱休整回血"),
+            ("15:50", "19:20", "spot", "河南博物院主馆 + 16:00华夏古乐", "stop-13", "免费实名预约，冬季20:30闭馆；看贾湖骨笛等九大镇馆之宝 + 华夏古乐"),
+            ("19:45", "21:00", "food", "刘世昂晚餐", "stop-14", "刘世昂粗粮小厨（烙馍卷菜+免费热粥，全程无牛）"),
+            ("21:20", "24:00", "hotel", "宿：郑州东城际", "stop-12", "早回郑州东站万象城城际酒店休息，养足精神应对D4少林寺"),
+        ],
+    },
+    {
+        "day_short": "DAY 4 (01.03)",
+        "day_label": "DAY 4 · 01.03",
+        "place_hint": "少林寺 → 广州",
+        "accent": "var(--d4)",
+        "segments": [
+            ("07:00", "07:30", "food", "早饭", "stop-15", "郑州东站永平路羊肉/素胡辣汤 + 猪肉水煎包，退房带箱出发"),
+            ("07:30", "09:00", "transit", "包车赴少林", "stop-15", "包车 85–95 km / 1.5h 直达嵩山少林景区，09:00 前抢进园"),
+            ("09:00", "11:45", "spot", "嵩山少林寺 + 武术表演", "stop-16", "少林寺常住院、10:30 免费武术表演、千年银杏与塔林"),
+            ("12:00", "13:00", "food", "登封午餐", "stop-17", "登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋（全程无牛）"),
+            ("13:00", "15:00", "spot", "三皇寨(视排队)", "stop-18", "11:30判排队≤40分且无冰才上；15:00 硬性下撤保返航"),
+            ("15:00", "16:30", "transit", "包车返郑州", "stop-19", "包车约 90 km / 1.5h 返郑州/新郑机场周边"),
+            ("16:45", "18:00", "food", "萧记烩面", "stop-19", "无牛三鲜/羊骨汤萧记三鲜烩面"),
+            ("18:50", "21:10", "transit", "新郑T2值机候机", "stop-19", "19:00 前抵达郑州新郑机场 T2 办理值机与安检"),
+            ("21:10", "23:40", "flight", "CZ3395 飞回广州", "stop-19", "南航 CZ3395 返程航班，23:40 落地广州白云机场 T2"),
+        ],
+    },
+])
+
 d1_cards = [
-    stop_card("01", "flight", "去程航班", "广州白云起飞", [
+    stop_card("01", "flight", "07:20–09:50", "2.5h", "去程航班", "广州白云起飞", "广州 CAN → 洛阳 LYA", [
         "12.31 周四 <b>07:20</b> 南航 CZ3363",
         "<b>09:50</b> 落地洛阳北郊机场（LYA）",
-        "飞行约 2.5 小时 · 早班不误下午石窟"
+        "早班直飞不绕路，稳稳留出下午逛石窟"
     ], accent="var(--d1)"),
     arrow_conn("约 10–11 km", "打车 20–30 分 (¥30–40)", "right", "var(--d1)"),
-    stop_card("02", "hotel", "D1 住宿 · 华住会", "全季酒店（洛阳隋唐应天门店）", [
+    stop_card("02", "hotel", "10:20–10:55 · 夜宿", "寄存+住宿", "华住会", "全季酒店（洛阳隋唐应天门店）", "洛阳 · 应天门北广场旁", [
         "全季 5.0 新版 · 约 <b>¥350–700/晚</b>",
-        "上午先到店寄存行李，轻装出发",
-        "紧邻应天门北广场与九洲池"
+        "上午先到店寄存大行李箱，轻装出门",
+        "<b>21:05</b> 晚饭后回店入住，步行即达应天门"
     ], accent="var(--d1)"),
     arrow_conn("约 2.5–3 km", "打车约 10 分", "right", "var(--d1)"),
-    stop_card("03", "food", "D1 午餐 · 评论区老店", "匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤", [
+    stop_card("03", "food", "11:05–12:20", "1.2h", "D1 午餐", "匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤", "洛阳 · 老城区老店", [
         "<b>全程无牛</b> · 本地人评论实名推荐，避开游客高价店",
         "驴肉汤加醋辣盐巴惊艳配饼丝；或选老城<b>俊青鲫鱼豆腐汤</b>",
         "不点网红水席（真不同偏游客向）"
     ], accent="var(--d1)"),
     arrow_conn("约 13 km", "打车 20–25 分 (¥25–35)", "right", "var(--d1)"),
-    stop_card("04", "spot", "核心景点", "龙门石窟（卢舍那大佛）", [
-        "建议 <b>13:00 前</b>由西北门入，电瓶车省腿力",
+    stop_card("04", "spot", "12:50–16:45", "约 4h", "核心景点", "龙门石窟（卢舍那大佛）", "洛阳 · 龙门西山景区", [
+        "<b>13:00 前</b>由西北门入，电瓶车省腿力",
         "重点看西山奉先寺卢舍那大佛与万佛洞",
         "冬令 <b>17:00 停检 / 18:00 清场</b>（无夜游）"
-    ], img_key="longmen", img_caption="龙门石窟奉先寺卢舍那大佛（距全季打车20–25分，17:00停检）", accent="var(--d1)"),
+    ], img_key="longmen", img_caption="龙门石窟奉先寺卢舍那大佛（12:50–16:45游览，17:00停检）", accent="var(--d1)"),
     arrow_conn("约 12–13 km", "打车 20–25 分", "right", "var(--d1)"),
-    stop_card("05", "spot", "跨年夜景", "应天门北广场", [
+    stop_card("05", "spot", "17:20–19:00", "1.7h", "跨年夜景", "应天门北广场", "洛阳 · 隋唐城遗址区", [
         "外广场<b>免费看亮灯与 3D 灯光秀</b>",
         "跳过商业化的洛邑古城，省出时间吃老馆",
         "明堂天堂在旁：仅外广场拍夜景，不买¥90门票"
-    ], img_key="yingtianmen", img_caption="洛阳应天门夜景（外广场免费赏灯，步行5–10分回全季）", accent="var(--d1)"),
+    ], img_key="yingtianmen", img_caption="洛阳应天门夜景（17:20–19:00外广场免费赏灯，步行5–10分回全季）", accent="var(--d1)"),
     arrow_conn("约 2 km", "打车 8 分 / 饭后回全季", "right", "var(--d1)"),
-    stop_card("06", "food", "D1 晚餐 · 本地排雷后", "西工饭庄锅贴(猪肉) + 老洛阳面馆卤面", [
+    stop_card("06", "food", "19:15–20:50", "1.5h", "D1 晚餐", "西工饭庄锅贴(猪肉) + 老洛阳面馆卤面", "洛阳 · 西工区老馆", [
         "<b>全程无牛</b> · 本地评论：吃锅贴去<b>西工饭庄</b>，不去小街排长队",
         "搭<b>老洛阳面馆</b>传统卤面 / 连汤肉片（已删本地人不喝的酸汤类）",
-        "顺路吃<b>丹珍汤圆饼夹菜</b>，饭后打车10分回全季"
+        "顺路吃<b>丹珍汤圆饼夹菜</b>，21:00 打车 10 分回全季"
     ], accent="var(--d1)"),
 ]
 
@@ -161,48 +309,48 @@ d1_branch = f"""
   </div>"""
 
 d2_cards = [
-    stop_card("07", "food", "D2 早餐 · 退房寄箱", "居民楼瓮记包子 / 老城素豆腐汤", [
-        "<b>全程无牛</b> · 评论实推<b>瓮记包子</b>（居民楼老味）配热汤",
-        "退房将<b>大行李箱寄存在全季</b>（轻装只背1晚包上山）",
-        "买<b>高速直通车往返票</b>：<b>洛阳汽车站(¥68往返·次日回)</b>直达一级索道口省¥20景交；花都站到游客中心需另坐¥5+¥15景交（核实走高速）"
+    stop_card("07", "food", "07:30–11:00", "早餐+乘车", "出发赴山", "瓮记包子早餐 → 乘高速直通车上山", "洛阳应天门 → 洛阳汽车站 → 老君山", [
+        "<b>07:30–08:30</b> 吃<b>瓮记包子</b>配素豆腐汤（<b>全程无牛</b>），退房把<b>大行李箱寄存在全季前台</b>",
+        "<b>08:40–11:00</b> 乘<b>洛阳汽车站高速直通车往返票（¥68·次日回）</b>直达一级索道口省¥20景交",
+        "若改乘花都站大巴只到游客中心大门，需另花 ¥5+¥15 坐景区观光车（购票核实走高速）"
     ], accent="var(--d2)"),
-    arrow_conn("约 150 km", "高速直通车 2–2.5 小时", "left", "var(--d2)"),
-    stop_card("08", "transit", "索道全坐 · 岔口指南", "一级中灵/云景 → 中天门 → 二级峰林", [
-        "<b>12:00 前</b>抵 · 门票<b>¥100</b>(48h有效) · 一级<b>中灵/云景索道</b>并行，哪条队短排哪条（单程上¥70）",
+    arrow_conn("约 150 km", "直通车 08:40–11:00", "left", "var(--d2)"),
+    stop_card("08", "transit", "11:00–13:15", "约 2.2h", "双索道上山", "一级中灵/云景 → 中天门 → 二级峰林", "栾川 · 老君山索道 & 中天门", [
+        "门票<b>¥100</b>(48h有效) · 一级<b>中灵/云景索道</b>并行，哪条队短排哪条（单程上¥70）",
         "<b>中天门</b>有驿站可吃热食补给；门前<b>三岔口必左转</b>坐<b>二级峰林索道(¥45)</b>，切勿雪天硬爬中间直陡台阶",
-        "<b>15:30 停上行</b> · 假期一级索道排队常 1.5–2h，务必趁早"
+        "<b>15:30 停上行</b> · 假期一级索道排队常 1.5–2h，务必 12:00 前抵达"
     ], accent="var(--d2)"),
-    arrow_conn("双索道 + 栈道", "排队约1–2h + 十里画屏1.5–2h", "left", "var(--d2)"),
-    stop_card("09", "spot", "山巅奇观 · 亮灯投影秀", "云景天路 / 十里画屏 → 金顶道观群", [
+    arrow_conn("接续栈道", "13:15 起漫游十里画屏", "left", "var(--d2)"),
+    stop_card("09", "spot", "13:15–18:50", "约 5.5h", "核心奇观", "云景天路 / 十里画屏 → 金顶亮灯投影秀", "栾川 · 老君山海拔 2000–2217m", [
         "峰林上站岔口：<b>晴天早到走左「云景天路」</b>（热评如水墨画）；<b>大雾或赶时间穿右「仙境隧道」</b>省30分",
         "经<b>太白坡</b>（右转马鬃岭最高点 / 左转直奔金顶）游<b>五母金殿、道德府、老君庙、亮宝台、玉皇顶</b>（可摸玉如意）",
         "冬季参考：<b>17:50–18:50 亮灯</b> · <b>18:10 / 18:20 两场灯光投影秀</b>（以当日公告为准）· 备冰爪/防风帽/保温杯"
-    ], img_key="laojunshan", img_caption="老君山金顶道观群（17:50–18:50亮灯、18:10/18:20两场投影秀，20:30下行索道停运）", accent="var(--d2)"),
-    arrow_conn("二级索道下撤", "看完投影秀下中天门（20:30停运）", "left", "var(--d2)"),
-    stop_card("10", "hotel", "D2 住宿 · 半山地暖独卫", "1866云景星宿（中天门广场·海拔1866m）", [
-        "<b>不住山脚、又能洗热水澡的折中优选</b> · 紧邻一级索道上站，提前开<b>地暖 + 独立卫浴热水</b>（携程4.7分）",
-        "看完 18:20 投影秀乘<b>二级索道下撤(¥40)</b>即回暖屋，避开晚间一级索道大长队",
-        "<b>严冬核实</b>：高海拔晚高峰偶有水压波动，<b>订前务必电话确认当日热水</b>；自备少量热食零食"
+    ], img_key="laojunshan", img_caption="老君山金顶道观群（13:15–18:50游览，17:50–18:50亮灯、18:10/18:20两场投影秀）", accent="var(--d2)"),
+    arrow_conn("山顶紧邻", "看完亮灯步 5–10 分回房", "left", "var(--d2)"),
+    stop_card("10", "hotel", "19:05–次日", "山顶过夜", "D2 住宿", "老君山金顶枕云悬崖民宿", "栾川 · 老君山金顶悬崖旁（2200m）", [
+        "270° 悬崖观景 · 约 <b>¥800–2000+/晚</b> · 看完亮灯步行 5–10 分回房，吃民宿热面/土鸡汤(避牛)",
+        "<b>实住网友提醒</b>：冬季无独卫不能洗澡、夜偏冷需穿抓绒睡，备湿巾与保暖衣物",
+        "<b>后续备选</b>：若决定换可洗澡住宿，下方对照条备有半山腰 <b>1866云景星宿</b> 与景区内山谷地暖民宿"
     ], accent="var(--d2)"),
 ]
 
 d2_branch = """
   <div class="branch-strip">
     <div class="branch-head">
-      <span class="branch-tag" style="color: var(--d2); background: color-mix(in srgb, var(--d2) 10%, transparent); border-color: color-mix(in srgb, var(--d2) 28%, var(--line));">老君山冬季住宿 3 档对照 &amp; 评论区实测排雷</span>
-      <span class="branch-note">已淘汰冬季无独卫无法洗澡的「枕云悬崖民宿」；2200m 金顶严冬普遍冻管，按「洗浴稳妥度 vs 海拔」选即可</span>
+      <span class="branch-tag" style="color: var(--d2); background: color-mix(in srgb, var(--d2) 10%, transparent); border-color: color-mix(in srgb, var(--d2) 28%, var(--line));">老君山冬季住宿备选对照（若后续想换可洗澡住宿）&amp; 评论区实测排雷</span>
+      <span class="branch-note">当前主方案保留山顶「枕云悬崖民宿」；以下 2 档可解决冬季洗浴痛点，右侧为视频评论区实测提醒</span>
     </div>
     <div class="branch-grid">
       <div class="mini-card">
         <div class="mini-body">
-          <strong>100% 稳妥洗浴仍住山里：景区内一级索道口山谷民宿</strong>
-          <span><b>崊屿山房（云景索道） / 宿心民宿（中灵索道，带锦鲤池小院） / 洛珠天吉</b> · 约 ¥500–1200/晚 · 在景区山林内非县城，<b>全屋水地暖 + 24h 稳定热水</b>；赶 20:30 末班索道下住，D3 返程更从容</span>
+          <strong>半山腰折中备选：1866云景星宿（中天门广场·海拔1866m）</strong>
+          <span>一级索道上站旁（携程 4.7 分）；提前开<b>地暖 + 独立卫浴热水</b>（极寒/晚高峰偶有水压波动，订前须电话核实当日供水）；看完 18:20 投影秀乘二级索道(¥40)即回暖屋</span>
         </div>
       </div>
       <div class="mini-card">
         <div class="mini-body">
-          <strong>执意住 2200m 金顶 + 仍要独卫地暖（高预算）</strong>
-          <span><b>老君山吾千言酒店（金顶天宫剧场旁）</b> · 约 ¥1500–3500+/晚 · 金顶少见带全屋地暖与独立卫浴/浴缸，但严冬极寒仍有冻管风险，<b>订前须电话确认当日供水</b></span>
+          <strong>100% 稳妥洗浴仍住山里：景区内山谷民宿 / 金顶吾千言</strong>
+          <span>景区内一级索道口（<b>崊屿山房 / 宿心民宿 / 洛珠天吉</b>，约 ¥500–1200）<b>全屋水地暖+24h稳定热水</b>，赶 20:30 末班索道下住；执意住金顶又要独卫地暖可看<b>吾千言</b>（约 ¥1500–3500+，订前核实冻管）</span>
         </div>
       </div>
       <div class="mini-card">
@@ -215,28 +363,28 @@ d2_branch = """
   </div>"""
 
 d3_cards = [
-    stop_card("11", "transit", "半山日出 · 回洛取箱", "中天门日出 → 下山返洛阳取箱赴高铁", [
-        "推窗赏<b>半山云海日出</b>，08:30 仅坐<b>一级索道下行(¥65)</b>（门票+四段索道全计<b>¥320/人</b>）",
-        "乘直通车(约2–2.5h)回洛阳站，回<b>全季取回大行李箱</b>并顺吃一顿从容午饭（全程无牛）",
-        "赴<b>洛阳龙门站</b>乘高铁 <b>35–42 分</b>（二等座约 ¥66–75）直抵郑州东"
+    stop_card("11", "transit", "07:00–14:05", "日出+转城", "返洛赴郑", "金顶日出 → 双索道下山 → 洛阳取箱赴郑州", "老君山金顶 → 洛阳老城 → 郑州东", [
+        "<b>07:00–07:50</b> 推窗/步5分赏<b>金顶云海日出</b>；<b>08:00–09:30</b> 趁早双索道下山（二级下¥40 + 一级下¥65，全计<b>¥320/人</b>）",
+        "<b>09:45–12:55</b> 乘返程直通车回洛阳站，回<b>全季取回寄存大箱</b>并在老城吃顿从容午饭（全程无牛）",
+        "<b>13:25–14:05</b> 洛阳龙门站乘高铁 <b>35–42 分</b>（二等座约 ¥66–75）直抵郑州东"
     ], accent="var(--d3)"),
-    arrow_conn("150km + 高铁38分", "直通车2.2h取箱 + 龙门→郑州东", "right", "var(--d3)"),
-    stop_card("12", "hotel", "D3 住宿 · 先入住放箱", "郑州东站万象城城际酒店（华住会）", [
-        "约 <b>13:30–14:00</b> 抵郑州东，打车 3 分先办入住放好大行李（约 <b>¥400–650/晚</b>）",
-        "删掉奔波赶场后可在房内休整回血，再轻装进城慢逛博物院",
-        "住东站方便 D4 一早 <b>07:30</b> 退房包车抢逛少林寺"
+    arrow_conn("约 2 km", "抵郑州东打车 3 分入住", "right", "var(--d3)"),
+    stop_card("12", "hotel", "14:20–15:20 · 夜宿", "先放箱休整", "D3 住宿", "郑州东站万象城城际酒店（华住会）", "郑州 · 郑州东站旁", [
+        "<b>14:20</b> 先办入住放好大行李箱（约 <b>¥400–650/晚</b>），小憩回血 1 小时",
+        "彻底告别拖箱赶场，<b>15:20</b> 轻装打车进城慢逛博物院",
+        "<b>21:20</b> 晚饭后回店早休，方便 D4 一早 07:30 退房包车赴少林寺"
     ], accent="var(--d3)"),
-    arrow_conn("约 13 km", "轻装打车 25–30 分", "right", "var(--d3)"),
-    stop_card("13", "spot", "D3 核心 · 华夏瑰宝", "河南博物院主馆（+ 华夏古乐）", [
-        "<b>免费实名预约</b>：官方公众号常规票<b>提前5天 16:30</b>放票；17:00–20:30夜场<b>提前2天 14:00</b>放票",
-        "冬季常态开放至 <b>20:30 闭馆（19:30 停检）</b>，留足 3–4h 细看贾湖骨笛、妇好鸮尊、莲鹤方壶、武则天金简",
+    arrow_conn("约 13 km", "15:20 打车 25–30 分", "right", "var(--d3)"),
+    stop_card("13", "spot", "15:50–19:20", "3.5h", "D3 核心", "河南博物院主馆（+ 16:00 华夏古乐）", "郑州 · 金水区农业路", [
+        "<b>免费实名预约</b>：公众号常规票<b>提前5天 16:30</b>放票；17:00–20:30夜场<b>提前2天 14:00</b>放票",
+        "冬季常态开放至 <b>20:30 闭馆（19:30 停检）</b>，细看贾湖骨笛、妇好鸮尊、莲鹤方壶、武则天金简",
         "推荐加购 <b>16:00 华夏古乐厅</b>现场演出（¥50/人，复原骨笛编钟演奏）"
-    ], img_key="henan_museum", img_caption="河南博物院主馆（免费实名预约，冬季延时开放至20:30，推荐16:00华夏古乐演出）", accent="var(--d3)"),
-    arrow_conn("市区顺路", "打车 15–20 分饭后回城际", "right", "var(--d3)"),
-    stop_card("14", "food", "D3 晚餐 · 郑州无牛老馆", "刘世昂粗粮小厨（烙馍卷菜 + 免费粥）", [
+    ], img_key="henan_museum", img_caption="河南博物院主馆（15:50–19:20游览，免费实名预约，推荐16:00华夏古乐演出）", accent="var(--d3)"),
+    arrow_conn("市区顺路", "19:25 打车 15–20 分", "right", "var(--d3)"),
+    stop_card("14", "food", "19:45–21:00", "1.2h", "D3 晚餐", "刘世昂粗粮小厨（烙馍卷菜 + 免费粥）", "郑州 · 市区本地老馆", [
         "<b>全程无牛</b> · 已按22条郑州本地评论淘汰油腻老店，改选本地人实名强推粗粮小馆",
         "现摊薄烙馍卷热炒配免费热粥，暖胃解乏不踩游客坑",
-        "备选同城老牌<b>合记 / 萧记三鲜烩面</b>，饭后悠闲打车回城际早休"
+        "备选同城老牌<b>合记 / 萧记三鲜烩面</b>，<b>21:00</b> 饭后打车回东站城际早休"
     ], accent="var(--d3)"),
 ]
 
@@ -249,47 +397,47 @@ d3_branch = f"""
     <div class="branch-grid branch-grid-2">
       <div class="mini-card">
         <div class="mini-body">
-          <strong>纯松弛推荐：中午赴郑州先午休 → 15:30 轻装看华夏古乐 + 慢逛豫博</strong>
-          <span>爬完老君山腿累时首选：上午取箱后直接坐 38 分高铁到郑州东城际入住休息 1–2 小时，下午精力饱满听 16:00 华夏古乐、细看九大镇馆之宝，晚上吃刘世昂粗粮小厨。</span>
+          <strong>纯松弛推荐：14:20 赴郑州先午休 → 15:50 轻装听华夏古乐 + 慢逛豫博</strong>
+          <span>爬完老君山腿累时首选：中午取箱后直接坐 38 分高铁到郑州东城际入住休息 1 小时，下午精力饱满听 16:00 华夏古乐、细看九大镇馆之宝，晚上吃刘世昂粗粮小厨。</span>
         </div>
       </div>
       <div class="mini-card">
         <div class="mini-body">
-          <strong>精力充裕加码：上午回洛阳顺路补刷「白马寺」或「古墓博物馆」</strong>
-          <span>若 11:00 前回到洛阳且体力好，可继续将大箱寄全季，补逛白马寺（¥35）或古墓博物馆（免费预约）约 2.5h，15:30 龙门站高铁 38 分赴郑州东，17:00 逛豫博延时夜场至 20:00。</span>
+          <strong>精力充裕加码：12:00–14:30 洛阳补刷「白马寺」或「古墓博物馆」</strong>
+          <span>若回洛阳较早且体力好，可继续将大箱寄全季，顺路补逛白马寺（¥35）或古墓博物馆（免费预约）约 2.5h，15:30 龙门站高铁 38 分赴郑州东，17:00 逛豫博延时夜场至 20:00。</span>
         </div>
       </div>
     </div>
   </div>"""
 
 d4_cards = [
-    stop_card("15", "food", "D4 早餐 · 早出发防堵", "东站羊肉/素胡辣汤 + 猪肉水煎包", [
-        "<b>避开牛肉底常规方中山</b> · 东站永平路找羊肉或素胡辣汤配油馍头",
-        "搭<b>猪肉韭菜水煎包</b>暖身",
-        "<b>07:30 退房带行李箱包车出发</b>（登封无高铁，早到避开景区大堵）"
+    stop_card("15", "food", "07:00–09:00", "早餐+车程", "早出发防堵", "东站胡辣汤早餐 → 包车赴嵩山", "郑州东站永平路 → 登封少林景区", [
+        "<b>07:00–07:30</b> 避开牛肉底常规方中山，找<b>羊肉/素胡辣汤</b>配<b>猪肉韭菜水煎包</b>",
+        "<b>07:30</b> 退房带大行李箱包车出发（登封无高铁，早出发避开景区大堵）",
+        "约 <b>85–95 km / 1.5h</b>，稳稳在 <b>09:00 前</b>抵少林景区门口"
     ], accent="var(--d4)"),
-    arrow_conn("约 85–95 km", "包车 1.5 小时 (09:00前抵)", "left", "var(--d4)"),
-    stop_card("16", "spot", "核心人文 · 趁早入园", "嵩山少林寺核心区", [
+    arrow_conn("约 85–95 km", "07:30–09:00 包车 1.5h", "left", "var(--d4)"),
+    stop_card("16", "spot", "09:00–11:45", "2.8h", "核心人文", "嵩山少林寺核心区", "登封 · 嵩山少林景区", [
         "门票 <b>¥80</b> · <b>必在 09:00 前进园</b>（评论区实测节假日只开单口极易堵）",
         "必坐往返电瓶车 <b>¥25</b> · 赶 <b>10:30 免费武术表演</b>（拒VIP座套路）",
-        "逛千年银杏、千佛殿与<b>二百余座历代砖塔林</b>"
-    ], img_key="shaolin", img_caption="嵩山少林寺历代塔林（09:00前入园避拥堵，门票¥80含10:30免费武术表演）", accent="var(--d4)"),
-    arrow_conn("11:30前决策", "看索道排队决定是否上山", "left", "var(--d4)"),
-    stop_card("17", "food", "D4 午餐 · 登封非遗", "登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋", [
+        "逛千年银杏、千佛殿与<b>二百余座历代砖塔林</b>，<b>11:30</b> 同步看索道排队"
+    ], img_key="shaolin", img_caption="嵩山少林寺历代塔林（09:00–11:45游览，门票¥80含10:30免费武术表演）", accent="var(--d4)"),
+    arrow_conn("11:30决策", "看索道排队定下午", "left", "var(--d4)"),
+    stop_card("17", "food", "12:00–13:00", "1h", "D4 午餐", "登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋", "登封 · 少林景区周边", [
         "<b>全程无牛</b> · 焦盖烧饼现烤酥脆夹<b>芥菜丝/卤猪肉</b>",
         "配<b>登封大锅烩羊肉</b>（粉皮杏鲍菇老汤）抗冻暖身",
         "清淡可选寺内一苇山房<b>少林素斋 / 少林素饼</b>"
     ], accent="var(--d4)"),
-    arrow_conn("少林索道往返¥100", "排队≤40分且无冰才上", "left", "var(--d4)"),
-    stop_card("18", "spot", "按实测严控时间", "三皇寨悬空栈道（备选拔草区）", [
+    arrow_conn("少林索道¥100", "排队≤40分且无冰才上", "left", "var(--d4)"),
+    stop_card("18", "spot", "13:00–15:00", "约 2h", "备选拔草区", "三皇寨悬空栈道", "登封 · 嵩山三皇寨", [
         "看悬空栈道与垂直<b>书册崖</b>，但<b>评论区多次吐槽节假日索道排1–2h且缺厕所</b>",
-        "<b>硬性红线</b>：11:30前排队≤40分且天气无冰才上；否则放弃三皇寨",
-        "<b>15:00 前必须下撤</b>（防18:00后无大巴被黑车宰客并保21:10航班）"
-    ], img_key="sanhuangzhai", img_caption="嵩山三皇寨绝壁悬空栈道（若索道排长队或遇冰雪建议果断放弃，保15:00前下山）", accent="var(--d4)"),
-    arrow_conn("约 90 km", "包车直达新郑机场 1.5h", "left", "var(--d4)"),
-    stop_card("19", "flight", "D4 晚餐 · 返程航班", "萧记三鲜烩面 → 郑州新郑飞回广州", [
-        "<b>无牛三鲜/羊骨汤</b>：16:30–17:00抵郑州或机场周边吃<b>萧记三鲜烩面</b>",
-        "<b>19:00 前</b>抵新郑机场 T2 值机（若改东站吃面则乘<b>17分城际</b>进机场）",
+        "<b>硬性红线</b>：11:30前排队≤40分且天气无冰才上；否则果断放弃",
+        "<b>15:00 前必须下撤</b>（防18:00后无大巴并保 21:10 返程航班）"
+    ], img_key="sanhuangzhai", img_caption="嵩山三皇寨绝壁悬空栈道（13:00–15:00备选，排队长或结冰果断放弃）", accent="var(--d4)"),
+    arrow_conn("约 90 km", "15:00–16:30 包车返郑", "left", "var(--d4)"),
+    stop_card("19", "flight", "16:45–23:40", "晚餐+返穗", "收官返程", "萧记三鲜烩面 → 郑州新郑飞回广州", "郑州新郑 CGO → 广州白云 CAN", [
+        "<b>16:45–18:00</b> 郑州或机场周边吃<b>萧记三鲜烩面</b>（无牛三鲜/羊骨汤）",
+        "<b>18:50–21:10</b> 抵新郑机场 T2 值机候机（若在东站吃面乘<b>17分城际</b>直达）",
         "<b>21:10 南航 CZ3395 → 23:40 落地广州白云 T2</b>"
     ], accent="var(--d4)"),
 ]
@@ -302,8 +450,8 @@ audit_strip = """
     </div>
     <div class="audit-grid">
       <div class="audit-item">
-        <strong>1. 老君山视频+评论复核与换宿（@不爱做攻略的兔老师 / @niyk / @不吃肉包）</strong>
-        <span>淘汰冬季无独卫无法洗澡的<strong>枕云民宿</strong>，改推半山腰地暖独卫<strong>1866云景星宿</strong>（备选景区内山谷地暖民宿/金顶吾千言）；采纳热评<strong>@niyk</strong>纠偏晴天走<strong>云景天路</strong>而非盲穿隧道，补入<strong>18:10/18:20 投影秀</strong>、<strong>20:30 末班索道</strong>及洛阳汽车站往返直通车。</span>
+        <strong>1. 老君山攻略视频+评论复核（@不爱做攻略的兔老师 / @niyk / @不吃肉包）</strong>
+        <span>当前保持山顶<strong>枕云悬崖民宿</strong>（明示冬无独卫洗浴提醒，D2下方提供半山<strong>1866云景星宿</strong> / 景区山谷地暖民宿 / 金顶<strong>吾千言</strong>备选）；采纳热评<strong>@niyk</strong>晴天走<strong>云景天路</strong>，补入<strong>18:10/18:20 投影秀</strong>、<strong>20:30 末班索道</strong>及洛阳汽车站往返直通车。</span>
       </div>
       <div class="audit-item">
         <strong>2. 洛阳美食大换血（@尔梧 / @咸蛋超人 / @泡芙甜子）</strong>
@@ -570,6 +718,7 @@ html_doc = f"""<!doctype html>
     .stop-card {{
       flex: 1 1 0;
       min-width: 0;
+      scroll-margin-top: 110px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -578,10 +727,14 @@ html_doc = f"""<!doctype html>
       display: flex;
       flex-direction: column;
       gap: 9px;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.25s ease;
     }}
     .stop-card:hover {{
       border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    }}
+    .stop-card.pulse {{
+      border-color: var(--clay);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay) 24%, transparent), var(--shadow);
     }}
     .stop-card.kind-hotel,
     .stop-card.kind-food {{
@@ -591,30 +744,289 @@ html_doc = f"""<!doctype html>
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 6px;
     }}
-    .step-num {{
-      font-size: 11px;
+    .card-time-pill {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.8px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 12%, transparent);
-      border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
-      padding: 1px 7px;
-      border-radius: 6px;
+      background: color-mix(in srgb, var(--accent) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+      padding: 2px 8px 2px 3px;
+      border-radius: 7px;
+      letter-spacing: -0.01em;
+    }}
+    .step-dot {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #F5F4EF;
+      background: var(--accent);
+      padding: 1px 5px;
+      border-radius: 5px;
+      line-height: 1.3;
     }}
     .kind-pill {{
       font-size: 11px;
       font-weight: 500;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }}
+    .card-title-wrap {{
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }}
     .card-title {{
       margin: 0;
       font-family: var(--serif);
       font-size: 15px;
       font-weight: 600;
-      line-height: 1.35;
+      line-height: 1.32;
       color: var(--ink);
+    }}
+    .card-loc {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.3;
+    }}
+    .loc-pin {{
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      color: var(--accent);
+      opacity: 0.85;
+    }}
+    /* 4-Day Shared-Axis Timeline Overview */
+    .timeline-band {{
+      scroll-margin-top: 110px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 20px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }}
+    .timeline-head {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      margin-bottom: 10px;
+    }}
+    .timeline-title-group {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+    }}
+    .timeline-title {{
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }}
+    .timeline-sub {{
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }}
+    .timeline-legend {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }}
+    .leg-item {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }}
+    .leg-dot {{
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid var(--line);
+      display: inline-block;
+    }}
+    .leg-dot.seg-spot {{ background: rgba(193, 95, 60, 0.20); border-color: rgba(193, 95, 60, 0.50); }}
+    .leg-dot.seg-food {{ background: rgba(217, 119, 87, 0.14); border-color: rgba(217, 119, 87, 0.42); }}
+    .leg-dot.seg-transit {{ background: #EFECE3; border-color: #CFC7B4; }}
+    .leg-dot.seg-hotel {{ background: #E7EEE9; border-color: #B4C7BA; }}
+    .timeline-readout {{
+      font-size: 12.2px;
+      color: var(--ink-2);
+      background: var(--card-subtle);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 6px 12px;
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }}
+    .timeline-readout.active {{
+      color: var(--ink);
+      border-color: color-mix(in srgb, var(--clay) 42%, var(--line));
+      background: color-mix(in srgb, var(--clay) 7%, var(--card));
+    }}
+    .timeline-scroll {{
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }}
+    .timeline-inner {{
+      min-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }}
+    .tl-ruler-row {{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--line);
+    }}
+    .tl-ruler-spacer {{
+      width: 124px;
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }}
+    .tl-ruler {{
+      flex: 1;
+      position: relative;
+      height: 18px;
+    }}
+    .tl-tick {{
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }}
+    .tl-tick:first-child {{ transform: translateX(0); }}
+    .tl-tick-end {{ transform: translateX(-100%); }}
+    .tl-row {{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }}
+    .tl-day-meta {{
+      width: 124px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }}
+    .tl-day-tag {{
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--row-c);
+      font-variant-numeric: tabular-nums;
+    }}
+    .tl-day-place {{
+      font-size: 11px;
+      color: var(--ink-2);
+    }}
+    .tl-track {{
+      flex: 1;
+      position: relative;
+      height: 46px;
+      background: var(--card-subtle);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }}
+    .tl-gridline {{
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      border-left: 1px dashed color-mix(in srgb, var(--line) 85%, transparent);
+      pointer-events: none;
+    }}
+    .tl-seg {{
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      padding: 2px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      overflow: hidden;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }}
+    .tl-seg:hover, .tl-seg:focus-visible {{
+      z-index: 4;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(20, 20, 19, 0.10);
+      outline: none;
+    }}
+    .tl-seg.is-narrow {{
+      padding: 2px 3px;
+      align-items: center;
+      text-align: center;
+    }}
+    .tl-seg.seg-spot {{
+      background: color-mix(in srgb, var(--row-c) 17%, #FFFFFF);
+      border-color: color-mix(in srgb, var(--row-c) 46%, var(--line));
+      color: var(--ink);
+    }}
+    .tl-seg.seg-food {{
+      background: rgba(217, 119, 87, 0.13);
+      border-color: rgba(217, 119, 87, 0.40);
+      color: #6B311D;
+    }}
+    .tl-seg.seg-transit, .tl-seg.seg-flight {{
+      background: #EFECE3;
+      border-color: #CFC7B4;
+      color: var(--ink-2);
+    }}
+    .tl-seg.seg-hotel {{
+      background: #E7EEE9;
+      border-color: #B4C7BA;
+      color: #254033;
+    }}
+    .tl-seg-title {{
+      font-size: 11.2px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }}
+    .tl-seg-time {{
+      font-size: 10px;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin-top: 1px;
+      white-space: nowrap;
     }}
     .photo-wrap {{
       position: relative;
@@ -1089,7 +1501,7 @@ html_doc = f"""<!doctype html>
       <div class="pills">
         <span class="pill">12.31 07:20去 (CZ3363) → 01.03 21:10回 (CZ3395)</span>
         <span class="pill">老君山全坐索道合计 ¥320/人</span>
-        <span class="pill">3晚宿：全季应天门 · 中天门1866云景星宿 · 郑州东城际</span>
+        <span class="pill">3晚宿：全季应天门 · 金顶枕云悬崖民宿 · 郑州东城际</span>
         <span class="pill accent">全程无牛肉 · 小红书视频与评论区已排雷 · 9张实景点击可放大</span>
       </div>
     </div>
@@ -1097,6 +1509,7 @@ html_doc = f"""<!doctype html>
 
   <main class="canvas">
     {video_section}
+    {timeline_section}
     <!-- D1 -->
     <section class="day-band" style="--band-color: var(--d1);">
       <div class="day-header">
@@ -1112,14 +1525,14 @@ html_doc = f"""<!doctype html>
       {d1_branch}
     </section>
 
-    {uturn("right", "D1 宿：全季酒店（洛阳隋唐应天门店 · ¥350–700/晚）", "步行/打车回店 · 次早退房把大件行李寄前台，赴洛阳汽车站乘高速直通车往返票（次日回）上山", "var(--d1)", "var(--d2)")}
+    {uturn("right", "D1 宿：全季酒店（洛阳隋唐应天门店 · ¥350–700/晚）", "21:05 回店入住 · 次早 07:30 退房寄大箱，赴洛阳汽车站乘高速直通车往返票（次日回）上山", "var(--d1)", "var(--d2)")}
 
     <!-- D2 -->
     <section class="day-band" style="--band-color: var(--d2);">
       <div class="day-header">
         <div class="day-title-group">
           <span class="day-badge">DAY 2 · 01.01 周五</span>
-          <span class="day-sub">洛阳赴老君山 → 双索道全坐 → 云景天路/十里画屏 → 金顶亮灯投影秀（宿半山中天门 1866云景星宿）</span>
+          <span class="day-sub">洛阳赴老君山 → 双索道全坐 → 云景天路/十里画屏 → 金顶亮灯投影秀（宿金顶枕云悬崖民宿）</span>
         </div>
         <span class="dir-hint">← 蛇形折返：从右向左阅读</span>
       </div>
@@ -1129,14 +1542,14 @@ html_doc = f"""<!doctype html>
       {d2_branch}
     </section>
 
-    {uturn("left", "D2 宿：1866云景星宿（中天门半山腰 · 地暖独卫）", "次早从容赏半山云海日出 · 08:30 仅坐一段一级索道下山，乘直通车回洛阳取箱赴郑州", "var(--d2)", "var(--d3)")}
+    {uturn("left", "D2 宿：老君山金顶枕云悬崖民宿（¥800–2000+/晚）", "次早 07:00 推窗/步5分看金顶云海日出 · 08:00 趁早双索道下山返洛阳取箱赴郑州", "var(--d2)", "var(--d3)")}
 
     <!-- D3 -->
     <section class="day-band" style="--band-color: var(--d3);">
       <div class="day-header">
         <div class="day-title-group">
           <span class="day-badge">DAY 3 · 01.02 周六</span>
-          <span class="day-sub">半山日出 → 回洛阳取箱乘高铁38分抵郑州 → 先入住放箱 → 轻装深逛河南博物院 + 华夏古乐</span>
+          <span class="day-sub">07:00 金顶日出 → 双索道下山回洛取箱 → 高铁38分抵郑州先入住 → 轻装深逛河南博物院 + 华夏古乐</span>
         </div>
         <span class="dir-hint">阅读方向：从左向右 →</span>
       </div>
@@ -1146,7 +1559,7 @@ html_doc = f"""<!doctype html>
       {d3_branch}
     </section>
 
-    {uturn("right", "D3 宿：郑州东站万象城城际酒店（¥400–650/晚）", "逛完河南博物院与晚饭后悠闲回店早休；次早 07:30 带箱退房包车赴少林寺", "var(--d3)", "var(--d4)")}
+    {uturn("right", "D3 宿：郑州东站万象城城际酒店（¥400–650/晚）", "21:20 逛完河南博物院与晚饭后回店早休；次早 07:30 带箱退房包车赴少林寺", "var(--d3)", "var(--d4)")}
 
     <!-- D4 -->
     <section class="day-band" style="--band-color: var(--d4);">
@@ -1165,7 +1578,7 @@ html_doc = f"""<!doctype html>
     {audit_strip}
 
     <footer class="footnote">
-      <span><b>行前核实 5 件事：</b>① 12.31 CZ3363 与 01.03 CZ3395 实时票价 · ② 3晚酒店锁房（老君山半山订前电话核实严冬供水热水） · ③ 河南博物院公众号预约（提前5天 16:30 常规票 / 提前2天 14:00 夜场）及 16:00 华夏古乐票 · ④ 老君山雪天索道与亮灯公告 · ⑤ 12306 洛阳龙门→郑州东高铁班次</span>
+      <span><b>行前核实 5 件事：</b>① 12.31 CZ3363 与 01.03 CZ3395 实时票价 · ② 3晚酒店锁房（含金顶枕云或备选半山/山谷住宿确认） · ③ 河南博物院公众号预约（提前5天 16:30 常规票 / 提前2天 14:00 夜场）及 16:00 华夏古乐票 · ④ 老君山雪天索道与亮灯公告 · ⑤ 12306 洛阳龙门→郑州东高铁班次</span>
       <span>里程耗时与酒店房价为常规参考值，实际出行请以实时导航及平台报价为准</span>
     </footer>
   </main>
@@ -1177,6 +1590,24 @@ html_doc = f"""<!doctype html>
   </div>
 
   <script>
+    let pulseTimer = null;
+    function showTlDetail(btn) {{
+      const ro = document.getElementById('tl-readout');
+      if (!ro || !btn) return;
+      ro.textContent = btn.dataset.detail || '';
+      ro.classList.add('active');
+    }}
+    function jumpToStop(btn) {{
+      showTlDetail(btn);
+      const id = btn.dataset.stop;
+      const card = id && document.getElementById(id);
+      if (!card) return;
+      card.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+      document.querySelectorAll('.stop-card.pulse').forEach(el => el.classList.remove('pulse'));
+      card.classList.add('pulse');
+      clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(() => card.classList.remove('pulse'), 2200);
+    }}
     function toggleVideo() {{
       const band = document.getElementById('video-band');
       const btn = document.getElementById('video-toggle');

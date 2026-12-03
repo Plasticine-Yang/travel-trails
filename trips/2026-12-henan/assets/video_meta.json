@@ -1,5 +1,5 @@
 {
-  "duration": 118.77,
+  "duration": 117.3,
   "chapters": [
     {
       "label": "行程总览",
@@ -18,12 +18,12 @@
     },
     {
       "label": "D3 · 河南博物院与华夏古乐",
-      "start": 69.53,
+      "start": 68.27,
       "day": "d3"
     },
     {
       "label": "D4 · 少林寺与返程",
-      "start": 92.08,
+      "start": 90.62,
       "day": "d4"
     }
   ]
