@@ -350,9 +350,7 @@
       padding: 6px 12px;
       margin-bottom: 12px;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.45;
     }
     .timeline-readout.active {
       color: var(--ink);
@@ -364,10 +362,133 @@
       padding-bottom: 2px;
     }
     .timeline-inner {
-      min-width: 860px;
+      min-width: 1120px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+    .timeline-mobile {
+      display: none;
+    }
+    .tlm-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tlm-tab {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 7px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card-subtle);
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+      transition: all 0.15s ease;
+    }
+    .tlm-tab strong {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .tlm-tab span {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .tlm-tab.active {
+      background: color-mix(in srgb, var(--tab-c) 14%, #FFFFFF);
+      border-color: color-mix(in srgb, var(--tab-c) 50%, var(--line));
+    }
+    .tlm-tab.active strong,
+    .tlm-tab.active span {
+      color: var(--tab-c);
+    }
+    .tlm-panel {
+      display: none;
+    }
+    .tlm-panel.active {
+      display: block;
+    }
+    .tlm-panel-head {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--row-c);
+      margin-bottom: 8px;
+      padding-left: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tlm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tlm-item {
+      width: 100%;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card-subtle);
+      text-align: left;
+      font-family: var(--sans);
+      color: var(--ink);
+    }
+    .tlm-item.seg-spot {
+      background: color-mix(in srgb, var(--row-c) 10%, #FFFFFF);
+      border-color: color-mix(in srgb, var(--row-c) 34%, var(--line));
+    }
+    .tlm-item.seg-food {
+      background: rgba(217, 119, 87, 0.08);
+      border-color: rgba(217, 119, 87, 0.30);
+    }
+    .tlm-item.seg-hotel {
+      background: #EEF3F0;
+      border-color: #C2D2C7;
+    }
+    .tlm-time {
+      flex: 0 0 80px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .tlm-dot {
+      flex: 0 0 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      margin-top: 5px;
+      background: var(--muted);
+    }
+    .tlm-item.seg-spot .tlm-dot { background: var(--row-c); }
+    .tlm-item.seg-food .tlm-dot { background: var(--clay); }
+    .tlm-item.seg-hotel .tlm-dot { background: #387266; }
+    .tlm-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tlm-body strong {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .tlm-body span {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      line-height: 1.4;
     }
     .tl-ruler-row {
       display: flex;
@@ -502,6 +623,9 @@
       line-height: 1.15;
       margin-top: 1px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
     .photo-wrap {
       position: relative;
@@ -942,15 +1066,37 @@
     }
 
     @media (max-width: 1260px) {
+      .dir-hint {
+        display: none;
+      }
       .track, .track-rtl {
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
       }
       .connector {
         flex: 0 0 auto;
-        padding: 4px 0;
+        padding: 8px 0 6px;
+        gap: 4px;
+      }
+      .conn-pill {
+        width: auto;
+        max-width: 100%;
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 2px 10px;
+        padding: 6px 14px;
+        margin-bottom: 0;
+      }
+      .conn-time {
+        margin-top: 0;
       }
       .arrow-svg {
+        width: 28px;
+        height: 28px;
+        display: block;
+        flex-shrink: 0;
         transform: rotate(90deg);
       }
       .connector.dir-left .arrow-svg {
@@ -964,6 +1110,55 @@
         grid-template-columns: 1fr;
       }
     }
+
+    @media (max-width: 768px) {
+      .topbar {
+        position: static;
+        padding: 10px 14px;
+      }
+      .title-row {
+        gap: 8px;
+      }
+      .title-area h1 {
+        font-size: 16px;
+        line-height: 1.38;
+      }
+      .stop-card, .timeline-band {
+        scroll-margin-top: 14px;
+      }
+      .canvas {
+        padding: 12px 12px 36px;
+      }
+      .video-band, .timeline-band, .day-band, .audit-band {
+        padding: 14px 12px 16px;
+        border-radius: 14px;
+      }
+      .timeline-desktop {
+        display: none;
+      }
+      .timeline-mobile {
+        display: block;
+      }
+      .uturn-bridge {
+        width: 100%;
+      }
+      .uturn-badge {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        border-radius: 14px;
+        padding: 10px 14px;
+      }
+      .mini-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .mini-photo {
+        flex: none;
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -972,12 +1167,6 @@
       <div class="title-row">
         <a class="back-link" href="../../index.html">← 返回行程总览</a>
         <h1><span class="claude-mark">✦</span>2026元旦 广州 → 洛阳 · 老君山 · 河南博物院 · 少林寺 · 郑州 全景实景路线图</h1>
-      </div>
-      <div class="pills">
-        <span class="pill">12.31 07:20去 (CZ3363) → 01.03 21:10回 (CZ3395)</span>
-        <span class="pill">老君山全坐索道合计 ¥320/人</span>
-        <span class="pill">3晚宿：全季应天门 · 金顶枕云悬崖民宿 · 郑州东城际</span>
-        <span class="pill accent">全程无牛肉 · 小红书视频与评论区已排雷 · 9张实景点击可放大</span>
       </div>
     </div>
   </header>
@@ -1014,7 +1203,7 @@
       <div class="timeline-head">
         <div class="timeline-title-group">
           <span class="timeline-title">四天时间轴总览</span>
-          <span class="timeline-sub">07:00 – 24:00 同轴对照 · 一眼看清几点在何处，点击直达对应卡片</span>
+          <span class="timeline-sub">07:00 – 24:00 · 一眼看清几点在何处，点击直达对应卡片</span>
         </div>
         <div class="timeline-legend">
           <span class="leg-item"><i class="leg-dot seg-spot"></i>景点游玩</span>
@@ -1023,14 +1212,15 @@
           <span class="leg-item"><i class="leg-dot seg-hotel"></i>酒店住宿</span>
         </div>
       </div>
-      <div class="timeline-readout" id="tl-readout">悬停或点击下方任意时段块查看精确时间与地点，点击即滚动高亮下方详情卡</div>
-      <div class="timeline-scroll">
-        <div class="timeline-inner">
-          <div class="tl-ruler-row">
-            <div class="tl-ruler-spacer">日期 / 主阵地</div>
-            <div class="tl-ruler"><span class="tl-tick" style="left:0.00%">07:00</span><span class="tl-tick" style="left:11.76%">09:00</span><span class="tl-tick" style="left:23.53%">11:00</span><span class="tl-tick" style="left:35.29%">13:00</span><span class="tl-tick" style="left:47.06%">15:00</span><span class="tl-tick" style="left:58.82%">17:00</span><span class="tl-tick" style="left:70.59%">19:00</span><span class="tl-tick" style="left:82.35%">21:00</span><span class="tl-tick" style="left:94.12%">23:00</span><span class="tl-tick tl-tick-end" style="left:100%">24:00</span></div>
-          </div>
-          
+      <div class="timeline-desktop">
+        <div class="timeline-readout" id="tl-readout">悬停或点击下方任意时段块查看精确时间与地点，点击即滚动高亮下方详情卡</div>
+        <div class="timeline-scroll">
+          <div class="timeline-inner">
+            <div class="tl-ruler-row">
+              <div class="tl-ruler-spacer">日期 / 主阵地</div>
+              <div class="tl-ruler"><span class="tl-tick" style="left:0.00%">07:00</span><span class="tl-tick" style="left:11.76%">09:00</span><span class="tl-tick" style="left:23.53%">11:00</span><span class="tl-tick" style="left:35.29%">13:00</span><span class="tl-tick" style="left:47.06%">15:00</span><span class="tl-tick" style="left:58.82%">17:00</span><span class="tl-tick" style="left:70.59%">19:00</span><span class="tl-tick" style="left:82.35%">21:00</span><span class="tl-tick" style="left:94.12%">23:00</span></div>
+            </div>
+            
           <div class="tl-row" style="--row-c: var(--d1);">
             <div class="tl-day-meta">
               <span class="tl-day-tag">DAY 1 · 12.31</span>
@@ -1038,7 +1228,7 @@
             </div>
             <div class="tl-track">
               <span class="tl-gridline" style="left:11.76%"></span><span class="tl-gridline" style="left:23.53%"></span><span class="tl-gridline" style="left:35.29%"></span><span class="tl-gridline" style="left:47.06%"></span><span class="tl-gridline" style="left:58.82%"></span><span class="tl-gridline" style="left:70.59%"></span><span class="tl-gridline" style="left:82.35%"></span><span class="tl-gridline" style="left:94.12%"></span>
-              <button type="button" class="tl-seg seg-flight" style="left:calc(1.961% + 1px); width:calc(14.706% - 2px);" data-stop="stop-01" data-detail="DAY 1 (12.31) · 07:20–09:50 ｜ 南航 CZ3363（广州白云 → 洛阳北郊机场，飞行 2.5h）" title="DAY 1 (12.31) · 07:20–09:50 ｜ 南航 CZ3363（广州白云 → 洛阳北郊机场，飞行 2.5h）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">广州→洛阳航班</span><span class="tl-seg-time">07:20–09:50</span></button><button type="button" class="tl-seg seg-hotel is-narrow" style="left:calc(19.608% + 1px); width:calc(3.431% - 2px);" data-stop="stop-02" data-detail="DAY 1 (12.31) · 10:20–10:55 ｜ 全季酒店（洛阳隋唐应天门店）先寄存大行李箱" title="DAY 1 (12.31) · 10:20–10:55 ｜ 全季酒店（洛阳隋唐应天门店）先寄存大行李箱" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">存箱</span></button><button type="button" class="tl-seg seg-food" style="left:calc(24.020% + 1px); width:calc(7.353% - 2px);" data-stop="stop-03" data-detail="DAY 1 (12.31) · 11:05–12:20 ｜ 匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤（洛阳老城·无牛）" title="DAY 1 (12.31) · 11:05–12:20 ｜ 匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤（洛阳老城·无牛）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">驴肉/鲫鱼汤</span></button><button type="button" class="tl-seg seg-spot" style="left:calc(34.314% + 1px); width:calc(23.039% - 2px);" data-stop="stop-04" data-detail="DAY 1 (12.31) · 12:50–16:45 ｜ 龙门石窟西山（游览约 4h，17:00 停检 / 18:00 清场）" title="DAY 1 (12.31) · 12:50–16:45 ｜ 龙门石窟西山（游览约 4h，17:00 停检 / 18:00 清场）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">龙门石窟（卢舍那大佛）</span><span class="tl-seg-time">12:50–16:45</span></button><button type="button" class="tl-seg seg-spot" style="left:calc(60.784% + 1px); width:calc(9.804% - 2px);" data-stop="stop-05" data-detail="DAY 1 (12.31) · 17:20–19:00 ｜ 应天门北广场免费看亮灯与灯光秀 + 明堂天堂外拍" title="DAY 1 (12.31) · 17:20–19:00 ｜ 应天门北广场免费看亮灯与灯光秀 + 明堂天堂外拍" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">应天门夜景</span><span class="tl-seg-time">17:20–19:00</span></button><button type="button" class="tl-seg seg-food" style="left:calc(72.059% + 1px); width:calc(9.314% - 2px);" data-stop="stop-06" data-detail="DAY 1 (12.31) · 19:15–20:50 ｜ 西工饭庄猪肉锅贴 + 老洛阳面馆卤面（全程无牛）" title="DAY 1 (12.31) · 19:15–20:50 ｜ 西工饭庄猪肉锅贴 + 老洛阳面馆卤面（全程无牛）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">西工锅贴·卤面</span><span class="tl-seg-time">19:15–20:50</span></button><button type="button" class="tl-seg seg-hotel" style="left:calc(82.843% + 1px); width:calc(17.157% - 2px);" data-stop="stop-02" data-detail="DAY 1 (12.31) · 21:05–24:00 ｜ 入住全季酒店（洛阳隋唐应天门店）休息备战老君山" title="DAY 1 (12.31) · 21:05–24:00 ｜ 入住全季酒店（洛阳隋唐应天门店）休息备战老君山" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">宿：全季（应天门店）</span><span class="tl-seg-time">21:05–24:00</span></button>
+              <button type="button" class="tl-seg seg-flight" style="left:calc(1.961% + 1px); width:calc(14.706% - 2px);" data-stop="stop-01" data-detail="DAY 1 (12.31) · 07:20–09:50 ｜ 南航 CZ3363（广州白云 → 洛阳北郊机场，飞行 2.5h）" title="DAY 1 (12.31) · 07:20–09:50 ｜ 南航 CZ3363（广州白云 → 洛阳北郊机场，飞行 2.5h）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">广州→洛阳航班</span><span class="tl-seg-time">07:20–09:50</span></button><button type="button" class="tl-seg seg-hotel is-narrow" style="left:calc(19.608% + 1px); width:calc(3.431% - 2px);" data-stop="stop-02" data-detail="DAY 1 (12.31) · 10:20–10:55 ｜ 全季酒店（洛阳隋唐应天门店）先寄存大行李箱" title="DAY 1 (12.31) · 10:20–10:55 ｜ 全季酒店（洛阳隋唐应天门店）先寄存大行李箱" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">存箱</span></button><button type="button" class="tl-seg seg-food" style="left:calc(24.020% + 1px); width:calc(7.353% - 2px);" data-stop="stop-03" data-detail="DAY 1 (12.31) · 11:05–12:20 ｜ 匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤（洛阳老城·无牛）" title="DAY 1 (12.31) · 11:05–12:20 ｜ 匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤（洛阳老城·无牛）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">驴肉/鲫鱼汤</span></button><button type="button" class="tl-seg seg-spot" style="left:calc(34.314% + 1px); width:calc(23.039% - 2px);" data-stop="stop-04" data-detail="DAY 1 (12.31) · 12:50–16:45 ｜ 龙门石窟西山（游览约 4h，17:00 停检 / 18:00 清场）" title="DAY 1 (12.31) · 12:50–16:45 ｜ 龙门石窟西山（游览约 4h，17:00 停检 / 18:00 清场）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">龙门石窟（卢舍那大佛）</span><span class="tl-seg-time">12:50–16:45</span></button><button type="button" class="tl-seg seg-spot" style="left:calc(60.784% + 1px); width:calc(9.804% - 2px);" data-stop="stop-05" data-detail="DAY 1 (12.31) · 17:20–19:00 ｜ 应天门北广场免费看亮灯与灯光秀 + 明堂天堂外拍" title="DAY 1 (12.31) · 17:20–19:00 ｜ 应天门北广场免费看亮灯与灯光秀 + 明堂天堂外拍" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">应天门夜景</span><span class="tl-seg-time">17:20–19:00</span></button><button type="button" class="tl-seg seg-food" style="left:calc(72.059% + 1px); width:calc(9.314% - 2px);" data-stop="stop-06" data-detail="DAY 1 (12.31) · 19:15–20:50 ｜ 西工饭庄猪肉锅贴 + 老洛阳面馆卤面（全程无牛）" title="DAY 1 (12.31) · 19:15–20:50 ｜ 西工饭庄猪肉锅贴 + 老洛阳面馆卤面（全程无牛）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">西工锅贴·卤面</span></button><button type="button" class="tl-seg seg-hotel" style="left:calc(82.843% + 1px); width:calc(17.157% - 2px);" data-stop="stop-02" data-detail="DAY 1 (12.31) · 21:05–24:00 ｜ 入住全季酒店（洛阳隋唐应天门店）休息备战老君山" title="DAY 1 (12.31) · 21:05–24:00 ｜ 入住全季酒店（洛阳隋唐应天门店）休息备战老君山" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">宿：全季（应天门店）</span><span class="tl-seg-time">21:05–24:00</span></button>
             </div>
           </div>
           <div class="tl-row" style="--row-c: var(--d2);">
@@ -1058,7 +1248,7 @@
             </div>
             <div class="tl-track">
               <span class="tl-gridline" style="left:11.76%"></span><span class="tl-gridline" style="left:23.53%"></span><span class="tl-gridline" style="left:35.29%"></span><span class="tl-gridline" style="left:47.06%"></span><span class="tl-gridline" style="left:58.82%"></span><span class="tl-gridline" style="left:70.59%"></span><span class="tl-gridline" style="left:82.35%"></span><span class="tl-gridline" style="left:94.12%"></span>
-              <button type="button" class="tl-seg seg-spot is-narrow" style="left:calc(0.000% + 1px); width:calc(4.902% - 2px);" data-stop="stop-11" data-detail="DAY 3 (01.02) · 07:00–07:50 ｜ 推窗或步行5分赏老君山金顶云海日出" title="DAY 3 (01.02) · 07:00–07:50 ｜ 推窗或步行5分赏老君山金顶云海日出" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">金顶日出</span></button><button type="button" class="tl-seg seg-transit" style="left:calc(5.882% + 1px); width:calc(8.824% - 2px);" data-stop="stop-11" data-detail="DAY 3 (01.02) · 08:00–09:30 ｜ 08:00趁早乘二级+一级索道下山避大堵（二级¥40+一级¥65）" title="DAY 3 (01.02) · 08:00–09:30 ｜ 08:00趁早乘二级+一级索道下山避大堵（二级¥40+一级¥65）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">双索道下山</span><span class="tl-seg-time">08:00–09:30</span></button><button type="button" class="tl-seg seg-transit" style="left:calc(16.176% + 1px); width:calc(13.235% - 2px);" data-stop="stop-11" data-detail="DAY 3 (01.02) · 09:45–12:00 ｜ 乘返程直通车回洛阳站，打车10分回全季取回寄存大箱" title="DAY 3 (01.02) · 09:45–12:00 ｜ 乘返程直通车回洛阳站，打车10分回全季取回寄存大箱" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">直通车返洛取箱</span><span class="tl-seg-time">09:45–12:00</span></button><button type="button" class="tl-seg seg-food" style="left:calc(29.412% + 1px); width:calc(5.392% - 2px);" data-stop="stop-11" data-detail="DAY 3 (01.02) · 12:00–12:55 ｜ 洛阳老城从容午餐（全程无牛），随后赴洛阳龙门站" title="DAY 3 (01.02) · 12:00–12:55 ｜ 洛阳老城从容午餐（全程无牛），随后赴洛阳龙门站" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">洛阳午饭</span></button><button type="button" class="tl-seg seg-transit is-narrow" style="left:calc(37.745% + 1px); width:calc(3.922% - 2px);" data-stop="stop-11" data-detail="DAY 3 (01.02) · 13:25–14:05 ｜ 洛阳龙门站 → 郑州东站高铁（35–42分钟，二等座约 ¥66–75）" title="DAY 3 (01.02) · 13:25–14:05 ｜ 洛阳龙门站 → 郑州东站高铁（35–42分钟，二等座约 ¥66–75）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">高铁</span></button><button type="button" class="tl-seg seg-hotel" style="left:calc(43.137% + 1px); width:calc(5.882% - 2px);" data-stop="stop-12" data-detail="DAY 3 (01.02) · 14:20–15:20 ｜ 郑州东站万象城城际酒店先办入住、放箱休整回血" title="DAY 3 (01.02) · 14:20–15:20 ｜ 郑州东站万象城城际酒店先办入住、放箱休整回血" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">城际入住</span></button><button type="button" class="tl-seg seg-spot" style="left:calc(51.961% + 1px); width:calc(20.588% - 2px);" data-stop="stop-13" data-detail="DAY 3 (01.02) · 15:50–19:20 ｜ 免费实名预约，冬季20:30闭馆；看贾湖骨笛等九大镇馆之宝 + 华夏古乐" title="DAY 3 (01.02) · 15:50–19:20 ｜ 免费实名预约，冬季20:30闭馆；看贾湖骨笛等九大镇馆之宝 + 华夏古乐" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">河南博物院主馆 + 16:00华夏古乐</span><span class="tl-seg-time">15:50–19:20</span></button><button type="button" class="tl-seg seg-food" style="left:calc(75.000% + 1px); width:calc(7.353% - 2px);" data-stop="stop-14" data-detail="DAY 3 (01.02) · 19:45–21:00 ｜ 刘世昂粗粮小厨（烙馍卷菜+免费热粥，全程无牛）" title="DAY 3 (01.02) · 19:45–21:00 ｜ 刘世昂粗粮小厨（烙馍卷菜+免费热粥，全程无牛）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">刘世昂晚餐</span></button><button type="button" class="tl-seg seg-hotel" style="left:calc(84.314% + 1px); width:calc(15.686% - 2px);" data-stop="stop-12" data-detail="DAY 3 (01.02) · 21:20–24:00 ｜ 早回郑州东站万象城城际酒店休息，养足精神应对D4少林寺" title="DAY 3 (01.02) · 21:20–24:00 ｜ 早回郑州东站万象城城际酒店休息，养足精神应对D4少林寺" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">宿：郑州东城际</span><span class="tl-seg-time">21:20–24:00</span></button>
+              <button type="button" class="tl-seg seg-spot is-narrow" style="left:calc(0.000% + 1px); width:calc(4.902% - 2px);" data-stop="stop-11" data-detail="DAY 3 (01.02) · 07:00–07:50 ｜ 推窗或步行5分赏老君山金顶云海日出" title="DAY 3 (01.02) · 07:00–07:50 ｜ 推窗或步行5分赏老君山金顶云海日出" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">金顶日出</span></button><button type="button" class="tl-seg seg-transit" style="left:calc(5.882% + 1px); width:calc(8.824% - 2px);" data-stop="stop-11" data-detail="DAY 3 (01.02) · 08:00–09:30 ｜ 08:00趁早乘二级+一级索道下山避大堵（二级¥40+一级¥65）" title="DAY 3 (01.02) · 08:00–09:30 ｜ 08:00趁早乘二级+一级索道下山避大堵（二级¥40+一级¥65）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">双索道下山</span></button><button type="button" class="tl-seg seg-transit" style="left:calc(16.176% + 1px); width:calc(13.235% - 2px);" data-stop="stop-11" data-detail="DAY 3 (01.02) · 09:45–12:00 ｜ 乘返程直通车回洛阳站，打车10分回全季取回寄存大箱" title="DAY 3 (01.02) · 09:45–12:00 ｜ 乘返程直通车回洛阳站，打车10分回全季取回寄存大箱" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">直通车返洛取箱</span><span class="tl-seg-time">09:45–12:00</span></button><button type="button" class="tl-seg seg-food" style="left:calc(29.412% + 1px); width:calc(5.392% - 2px);" data-stop="stop-11" data-detail="DAY 3 (01.02) · 12:00–12:55 ｜ 洛阳老城从容午餐（全程无牛），随后赴洛阳龙门站" title="DAY 3 (01.02) · 12:00–12:55 ｜ 洛阳老城从容午餐（全程无牛），随后赴洛阳龙门站" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">洛阳午饭</span></button><button type="button" class="tl-seg seg-transit is-narrow" style="left:calc(37.745% + 1px); width:calc(3.922% - 2px);" data-stop="stop-11" data-detail="DAY 3 (01.02) · 13:25–14:05 ｜ 洛阳龙门站 → 郑州东站高铁（35–42分钟，二等座约 ¥66–75）" title="DAY 3 (01.02) · 13:25–14:05 ｜ 洛阳龙门站 → 郑州东站高铁（35–42分钟，二等座约 ¥66–75）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">高铁</span></button><button type="button" class="tl-seg seg-hotel" style="left:calc(43.137% + 1px); width:calc(5.882% - 2px);" data-stop="stop-12" data-detail="DAY 3 (01.02) · 14:20–15:20 ｜ 郑州东站万象城城际酒店先办入住、放箱休整回血" title="DAY 3 (01.02) · 14:20–15:20 ｜ 郑州东站万象城城际酒店先办入住、放箱休整回血" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">城际入住</span></button><button type="button" class="tl-seg seg-spot" style="left:calc(51.961% + 1px); width:calc(20.588% - 2px);" data-stop="stop-13" data-detail="DAY 3 (01.02) · 15:50–19:20 ｜ 免费实名预约，冬季20:30闭馆；看贾湖骨笛等九大镇馆之宝 + 华夏古乐" title="DAY 3 (01.02) · 15:50–19:20 ｜ 免费实名预约，冬季20:30闭馆；看贾湖骨笛等九大镇馆之宝 + 华夏古乐" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">河南博物院主馆 + 16:00华夏古乐</span><span class="tl-seg-time">15:50–19:20</span></button><button type="button" class="tl-seg seg-food" style="left:calc(75.000% + 1px); width:calc(7.353% - 2px);" data-stop="stop-14" data-detail="DAY 3 (01.02) · 19:45–21:00 ｜ 刘世昂粗粮小厨（烙馍卷菜+免费热粥，全程无牛）" title="DAY 3 (01.02) · 19:45–21:00 ｜ 刘世昂粗粮小厨（烙馍卷菜+免费热粥，全程无牛）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">刘世昂晚餐</span></button><button type="button" class="tl-seg seg-hotel" style="left:calc(84.314% + 1px); width:calc(15.686% - 2px);" data-stop="stop-12" data-detail="DAY 3 (01.02) · 21:20–24:00 ｜ 早回郑州东站万象城城际酒店休息，养足精神应对D4少林寺" title="DAY 3 (01.02) · 21:20–24:00 ｜ 早回郑州东站万象城城际酒店休息，养足精神应对D4少林寺" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">宿：郑州东城际</span><span class="tl-seg-time">21:20–24:00</span></button>
             </div>
           </div>
           <div class="tl-row" style="--row-c: var(--d4);">
@@ -1068,10 +1258,31 @@
             </div>
             <div class="tl-track">
               <span class="tl-gridline" style="left:11.76%"></span><span class="tl-gridline" style="left:23.53%"></span><span class="tl-gridline" style="left:35.29%"></span><span class="tl-gridline" style="left:47.06%"></span><span class="tl-gridline" style="left:58.82%"></span><span class="tl-gridline" style="left:70.59%"></span><span class="tl-gridline" style="left:82.35%"></span><span class="tl-gridline" style="left:94.12%"></span>
-              <button type="button" class="tl-seg seg-food is-narrow" style="left:calc(0.000% + 1px); width:calc(2.941% - 2px);" data-stop="stop-15" data-detail="DAY 4 (01.03) · 07:00–07:30 ｜ 郑州东站永平路羊肉/素胡辣汤 + 猪肉水煎包，退房带箱出发" title="DAY 4 (01.03) · 07:00–07:30 ｜ 郑州东站永平路羊肉/素胡辣汤 + 猪肉水煎包，退房带箱出发" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">早饭</span></button><button type="button" class="tl-seg seg-transit" style="left:calc(2.941% + 1px); width:calc(8.824% - 2px);" data-stop="stop-15" data-detail="DAY 4 (01.03) · 07:30–09:00 ｜ 包车 85–95 km / 1.5h 直达嵩山少林景区，09:00 前抢进园" title="DAY 4 (01.03) · 07:30–09:00 ｜ 包车 85–95 km / 1.5h 直达嵩山少林景区，09:00 前抢进园" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">包车赴少林</span><span class="tl-seg-time">07:30–09:00</span></button><button type="button" class="tl-seg seg-spot" style="left:calc(11.765% + 1px); width:calc(16.176% - 2px);" data-stop="stop-16" data-detail="DAY 4 (01.03) · 09:00–11:45 ｜ 少林寺常住院、10:30 免费武术表演、千年银杏与塔林" title="DAY 4 (01.03) · 09:00–11:45 ｜ 少林寺常住院、10:30 免费武术表演、千年银杏与塔林" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">嵩山少林寺 + 武术表演</span><span class="tl-seg-time">09:00–11:45</span></button><button type="button" class="tl-seg seg-food" style="left:calc(29.412% + 1px); width:calc(5.882% - 2px);" data-stop="stop-17" data-detail="DAY 4 (01.03) · 12:00–13:00 ｜ 登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋（全程无牛）" title="DAY 4 (01.03) · 12:00–13:00 ｜ 登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋（全程无牛）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">登封午餐</span></button><button type="button" class="tl-seg seg-spot" style="left:calc(35.294% + 1px); width:calc(11.765% - 2px);" data-stop="stop-18" data-detail="DAY 4 (01.03) · 13:00–15:00 ｜ 11:30判排队≤40分且无冰才上；15:00 硬性下撤保返航" title="DAY 4 (01.03) · 13:00–15:00 ｜ 11:30判排队≤40分且无冰才上；15:00 硬性下撤保返航" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">三皇寨(视排队)</span><span class="tl-seg-time">13:00–15:00</span></button><button type="button" class="tl-seg seg-transit" style="left:calc(47.059% + 1px); width:calc(8.824% - 2px);" data-stop="stop-19" data-detail="DAY 4 (01.03) · 15:00–16:30 ｜ 包车约 90 km / 1.5h 返郑州/新郑机场周边" title="DAY 4 (01.03) · 15:00–16:30 ｜ 包车约 90 km / 1.5h 返郑州/新郑机场周边" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">包车返郑州</span><span class="tl-seg-time">15:00–16:30</span></button><button type="button" class="tl-seg seg-food" style="left:calc(57.353% + 1px); width:calc(7.353% - 2px);" data-stop="stop-19" data-detail="DAY 4 (01.03) · 16:45–18:00 ｜ 无牛三鲜/羊骨汤萧记三鲜烩面" title="DAY 4 (01.03) · 16:45–18:00 ｜ 无牛三鲜/羊骨汤萧记三鲜烩面" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">萧记烩面</span></button><button type="button" class="tl-seg seg-transit" style="left:calc(69.608% + 1px); width:calc(13.725% - 2px);" data-stop="stop-19" data-detail="DAY 4 (01.03) · 18:50–21:10 ｜ 19:00 前抵达郑州新郑机场 T2 办理值机与安检" title="DAY 4 (01.03) · 18:50–21:10 ｜ 19:00 前抵达郑州新郑机场 T2 办理值机与安检" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">新郑T2值机候机</span><span class="tl-seg-time">18:50–21:10</span></button><button type="button" class="tl-seg seg-flight" style="left:calc(83.333% + 1px); width:calc(14.706% - 2px);" data-stop="stop-19" data-detail="DAY 4 (01.03) · 21:10–23:40 ｜ 南航 CZ3395 返程航班，23:40 落地广州白云机场 T2" title="DAY 4 (01.03) · 21:10–23:40 ｜ 南航 CZ3395 返程航班，23:40 落地广州白云机场 T2" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">CZ3395 飞回广州</span><span class="tl-seg-time">21:10–23:40</span></button>
+              <button type="button" class="tl-seg seg-food is-narrow" style="left:calc(0.000% + 1px); width:calc(2.941% - 2px);" data-stop="stop-15" data-detail="DAY 4 (01.03) · 07:00–07:30 ｜ 郑州东站永平路羊肉/素胡辣汤 + 猪肉水煎包，退房带箱出发" title="DAY 4 (01.03) · 07:00–07:30 ｜ 郑州东站永平路羊肉/素胡辣汤 + 猪肉水煎包，退房带箱出发" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">早饭</span></button><button type="button" class="tl-seg seg-transit" style="left:calc(2.941% + 1px); width:calc(8.824% - 2px);" data-stop="stop-15" data-detail="DAY 4 (01.03) · 07:30–09:00 ｜ 包车 85–95 km / 1.5h 直达嵩山少林景区，09:00 前抢进园" title="DAY 4 (01.03) · 07:30–09:00 ｜ 包车 85–95 km / 1.5h 直达嵩山少林景区，09:00 前抢进园" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">包车赴少林</span></button><button type="button" class="tl-seg seg-spot" style="left:calc(11.765% + 1px); width:calc(16.176% - 2px);" data-stop="stop-16" data-detail="DAY 4 (01.03) · 09:00–11:45 ｜ 少林寺常住院、10:30 免费武术表演、千年银杏与塔林" title="DAY 4 (01.03) · 09:00–11:45 ｜ 少林寺常住院、10:30 免费武术表演、千年银杏与塔林" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">嵩山少林寺 + 武术表演</span><span class="tl-seg-time">09:00–11:45</span></button><button type="button" class="tl-seg seg-food" style="left:calc(29.412% + 1px); width:calc(5.882% - 2px);" data-stop="stop-17" data-detail="DAY 4 (01.03) · 12:00–13:00 ｜ 登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋（全程无牛）" title="DAY 4 (01.03) · 12:00–13:00 ｜ 登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋（全程无牛）" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">登封午餐</span></button><button type="button" class="tl-seg seg-spot" style="left:calc(35.294% + 1px); width:calc(11.765% - 2px);" data-stop="stop-18" data-detail="DAY 4 (01.03) · 13:00–15:00 ｜ 11:30判排队≤40分且无冰才上；15:00 硬性下撤保返航" title="DAY 4 (01.03) · 13:00–15:00 ｜ 11:30判排队≤40分且无冰才上；15:00 硬性下撤保返航" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">三皇寨(视排队)</span><span class="tl-seg-time">13:00–15:00</span></button><button type="button" class="tl-seg seg-transit" style="left:calc(47.059% + 1px); width:calc(8.824% - 2px);" data-stop="stop-19" data-detail="DAY 4 (01.03) · 15:00–16:30 ｜ 包车约 90 km / 1.5h 返郑州/新郑机场周边" title="DAY 4 (01.03) · 15:00–16:30 ｜ 包车约 90 km / 1.5h 返郑州/新郑机场周边" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">包车返郑州</span></button><button type="button" class="tl-seg seg-food" style="left:calc(57.353% + 1px); width:calc(7.353% - 2px);" data-stop="stop-19" data-detail="DAY 4 (01.03) · 16:45–18:00 ｜ 无牛三鲜/羊骨汤萧记三鲜烩面" title="DAY 4 (01.03) · 16:45–18:00 ｜ 无牛三鲜/羊骨汤萧记三鲜烩面" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">萧记烩面</span></button><button type="button" class="tl-seg seg-transit" style="left:calc(69.608% + 1px); width:calc(13.725% - 2px);" data-stop="stop-19" data-detail="DAY 4 (01.03) · 18:50–21:10 ｜ 19:00 前抵达郑州新郑机场 T2 办理值机与安检" title="DAY 4 (01.03) · 18:50–21:10 ｜ 19:00 前抵达郑州新郑机场 T2 办理值机与安检" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">新郑T2值机候机</span><span class="tl-seg-time">18:50–21:10</span></button><button type="button" class="tl-seg seg-flight" style="left:calc(83.333% + 1px); width:calc(14.706% - 2px);" data-stop="stop-19" data-detail="DAY 4 (01.03) · 21:10–23:40 ｜ 南航 CZ3395 返程航班，23:40 落地广州白云机场 T2" title="DAY 4 (01.03) · 21:10–23:40 ｜ 南航 CZ3395 返程航班，23:40 落地广州白云机场 T2" onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)"><span class="tl-seg-title">CZ3395 飞回广州</span><span class="tl-seg-time">21:10–23:40</span></button>
             </div>
           </div>
+          </div>
         </div>
+      </div>
+      <div class="timeline-mobile">
+        <div class="tlm-tabs" role="tablist"><button type="button" class="tlm-tab active" data-day-idx="0" style="--tab-c: var(--d1);" onclick="switchMobileTlDay(0)"><strong>DAY 1</strong><span>12.31</span></button><button type="button" class="tlm-tab" data-day-idx="1" style="--tab-c: var(--d2);" onclick="switchMobileTlDay(1)"><strong>DAY 2</strong><span>01.01</span></button><button type="button" class="tlm-tab" data-day-idx="2" style="--tab-c: var(--d3);" onclick="switchMobileTlDay(2)"><strong>DAY 3</strong><span>01.02</span></button><button type="button" class="tlm-tab" data-day-idx="3" style="--tab-c: var(--d4);" onclick="switchMobileTlDay(3)"><strong>DAY 4</strong><span>01.03</span></button></div>
+        
+          <div class="tlm-panel active" data-day-idx="0" style="--row-c: var(--d1);">
+            <div class="tlm-panel-head">DAY 1 (12.31) · 洛阳 · 宿全季</div>
+            <div class="tlm-list"><button type="button" class="tlm-item seg-flight" data-stop="stop-01" data-detail="DAY 1 (12.31) · 07:20–09:50 ｜ 南航 CZ3363（广州白云 → 洛阳北郊机场，飞行 2.5h）" onclick="jumpToStop(this)"><span class="tlm-time">07:20–09:50</span><span class="tlm-dot"></span><span class="tlm-body"><strong>广州→洛阳航班</strong><span>南航 CZ3363（广州白云 → 洛阳北郊机场，飞行 2.5h）</span></span></button><button type="button" class="tlm-item seg-hotel" data-stop="stop-02" data-detail="DAY 1 (12.31) · 10:20–10:55 ｜ 全季酒店（洛阳隋唐应天门店）先寄存大行李箱" onclick="jumpToStop(this)"><span class="tlm-time">10:20–10:55</span><span class="tlm-dot"></span><span class="tlm-body"><strong>存箱</strong><span>全季酒店（洛阳隋唐应天门店）先寄存大行李箱</span></span></button><button type="button" class="tlm-item seg-food" data-stop="stop-03" data-detail="DAY 1 (12.31) · 11:05–12:20 ｜ 匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤（洛阳老城·无牛）" onclick="jumpToStop(this)"><span class="tlm-time">11:05–12:20</span><span class="tlm-dot"></span><span class="tlm-body"><strong>驴肉/鲫鱼汤</strong><span>匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤（洛阳老城·无牛）</span></span></button><button type="button" class="tlm-item seg-spot" data-stop="stop-04" data-detail="DAY 1 (12.31) · 12:50–16:45 ｜ 龙门石窟西山（游览约 4h，17:00 停检 / 18:00 清场）" onclick="jumpToStop(this)"><span class="tlm-time">12:50–16:45</span><span class="tlm-dot"></span><span class="tlm-body"><strong>龙门石窟（卢舍那大佛）</strong><span>龙门石窟西山（游览约 4h，17:00 停检 / 18:00 清场）</span></span></button><button type="button" class="tlm-item seg-spot" data-stop="stop-05" data-detail="DAY 1 (12.31) · 17:20–19:00 ｜ 应天门北广场免费看亮灯与灯光秀 + 明堂天堂外拍" onclick="jumpToStop(this)"><span class="tlm-time">17:20–19:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>应天门夜景</strong><span>应天门北广场免费看亮灯与灯光秀 + 明堂天堂外拍</span></span></button><button type="button" class="tlm-item seg-food" data-stop="stop-06" data-detail="DAY 1 (12.31) · 19:15–20:50 ｜ 西工饭庄猪肉锅贴 + 老洛阳面馆卤面（全程无牛）" onclick="jumpToStop(this)"><span class="tlm-time">19:15–20:50</span><span class="tlm-dot"></span><span class="tlm-body"><strong>西工锅贴·卤面</strong><span>西工饭庄猪肉锅贴 + 老洛阳面馆卤面（全程无牛）</span></span></button><button type="button" class="tlm-item seg-hotel" data-stop="stop-02" data-detail="DAY 1 (12.31) · 21:05–24:00 ｜ 入住全季酒店（洛阳隋唐应天门店）休息备战老君山" onclick="jumpToStop(this)"><span class="tlm-time">21:05–24:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>宿：全季（应天门店）</strong><span>入住全季酒店（洛阳隋唐应天门店）休息备战老君山</span></span></button></div>
+          </div>
+          <div class="tlm-panel" data-day-idx="1" style="--row-c: var(--d2);">
+            <div class="tlm-panel-head">DAY 2 (01.01) · 老君山 · 宿金顶</div>
+            <div class="tlm-list"><button type="button" class="tlm-item seg-food" data-stop="stop-07" data-detail="DAY 2 (01.01) · 07:30–08:30 ｜ 居民楼瓮记包子早餐 + 退房将大行李箱寄存在全季前台" onclick="jumpToStop(this)"><span class="tlm-time">07:30–08:30</span><span class="tlm-dot"></span><span class="tlm-body"><strong>早餐寄箱</strong><span>居民楼瓮记包子早餐 + 退房将大行李箱寄存在全季前台</span></span></button><button type="button" class="tlm-item seg-transit" data-stop="stop-07" data-detail="DAY 2 (01.01) · 08:40–11:00 ｜ 洛阳汽车站高速直通车往返票（¥68·次日回），直达一级索道口" onclick="jumpToStop(this)"><span class="tlm-time">08:40–11:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>直通车赴老君山</strong><span>洛阳汽车站高速直通车往返票（¥68·次日回），直达一级索道口</span></span></button><button type="button" class="tlm-item seg-transit" data-stop="stop-08" data-detail="DAY 2 (01.01) · 11:00–13:15 ｜ 一级中灵/云景索道 → 中天门驿站热食补给 → 左转二级峰林索道" onclick="jumpToStop(this)"><span class="tlm-time">11:00–13:15</span><span class="tlm-dot"></span><span class="tlm-body"><strong>双索道排队+中天门</strong><span>一级中灵/云景索道 → 中天门驿站热食补给 → 左转二级峰林索道</span></span></button><button type="button" class="tlm-item seg-spot" data-stop="stop-09" data-detail="DAY 2 (01.01) · 13:15–18:50 ｜ 十里画屏/太白坡/金顶五殿；17:50–18:50亮灯、18:10/18:20两场投影秀" onclick="jumpToStop(this)"><span class="tlm-time">13:15–18:50</span><span class="tlm-dot"></span><span class="tlm-body"><strong>云景天路 · 十里画屏 · 金顶亮灯投影秀</strong><span>十里画屏/太白坡/金顶五殿；17:50–18:50亮灯、18:10/18:20两场投影秀</span></span></button><button type="button" class="tlm-item seg-hotel" data-stop="stop-10" data-detail="DAY 2 (01.01) · 19:05–24:00 ｜ 老君山金顶枕云悬崖民宿（海拔2200m，步5–10分回房；冬无独卫洗浴）" onclick="jumpToStop(this)"><span class="tlm-time">19:05–24:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>宿：金顶枕云悬崖民宿</strong><span>老君山金顶枕云悬崖民宿（海拔2200m，步5–10分回房；冬无独卫洗浴）</span></span></button></div>
+          </div>
+          <div class="tlm-panel" data-day-idx="2" style="--row-c: var(--d3);">
+            <div class="tlm-panel-head">DAY 3 (01.02) · 洛→郑 · 宿城际</div>
+            <div class="tlm-list"><button type="button" class="tlm-item seg-spot" data-stop="stop-11" data-detail="DAY 3 (01.02) · 07:00–07:50 ｜ 推窗或步行5分赏老君山金顶云海日出" onclick="jumpToStop(this)"><span class="tlm-time">07:00–07:50</span><span class="tlm-dot"></span><span class="tlm-body"><strong>金顶日出</strong><span>推窗或步行5分赏老君山金顶云海日出</span></span></button><button type="button" class="tlm-item seg-transit" data-stop="stop-11" data-detail="DAY 3 (01.02) · 08:00–09:30 ｜ 08:00趁早乘二级+一级索道下山避大堵（二级¥40+一级¥65）" onclick="jumpToStop(this)"><span class="tlm-time">08:00–09:30</span><span class="tlm-dot"></span><span class="tlm-body"><strong>双索道下山</strong><span>08:00趁早乘二级+一级索道下山避大堵（二级¥40+一级¥65）</span></span></button><button type="button" class="tlm-item seg-transit" data-stop="stop-11" data-detail="DAY 3 (01.02) · 09:45–12:00 ｜ 乘返程直通车回洛阳站，打车10分回全季取回寄存大箱" onclick="jumpToStop(this)"><span class="tlm-time">09:45–12:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>直通车返洛取箱</strong><span>乘返程直通车回洛阳站，打车10分回全季取回寄存大箱</span></span></button><button type="button" class="tlm-item seg-food" data-stop="stop-11" data-detail="DAY 3 (01.02) · 12:00–12:55 ｜ 洛阳老城从容午餐（全程无牛），随后赴洛阳龙门站" onclick="jumpToStop(this)"><span class="tlm-time">12:00–12:55</span><span class="tlm-dot"></span><span class="tlm-body"><strong>洛阳午饭</strong><span>洛阳老城从容午餐（全程无牛），随后赴洛阳龙门站</span></span></button><button type="button" class="tlm-item seg-transit" data-stop="stop-11" data-detail="DAY 3 (01.02) · 13:25–14:05 ｜ 洛阳龙门站 → 郑州东站高铁（35–42分钟，二等座约 ¥66–75）" onclick="jumpToStop(this)"><span class="tlm-time">13:25–14:05</span><span class="tlm-dot"></span><span class="tlm-body"><strong>高铁</strong><span>洛阳龙门站 → 郑州东站高铁（35–42分钟，二等座约 ¥66–75）</span></span></button><button type="button" class="tlm-item seg-hotel" data-stop="stop-12" data-detail="DAY 3 (01.02) · 14:20–15:20 ｜ 郑州东站万象城城际酒店先办入住、放箱休整回血" onclick="jumpToStop(this)"><span class="tlm-time">14:20–15:20</span><span class="tlm-dot"></span><span class="tlm-body"><strong>城际入住</strong><span>郑州东站万象城城际酒店先办入住、放箱休整回血</span></span></button><button type="button" class="tlm-item seg-spot" data-stop="stop-13" data-detail="DAY 3 (01.02) · 15:50–19:20 ｜ 免费实名预约，冬季20:30闭馆；看贾湖骨笛等九大镇馆之宝 + 华夏古乐" onclick="jumpToStop(this)"><span class="tlm-time">15:50–19:20</span><span class="tlm-dot"></span><span class="tlm-body"><strong>河南博物院主馆 + 16:00华夏古乐</strong><span>免费实名预约，冬季20:30闭馆；看贾湖骨笛等九大镇馆之宝 + 华夏古乐</span></span></button><button type="button" class="tlm-item seg-food" data-stop="stop-14" data-detail="DAY 3 (01.02) · 19:45–21:00 ｜ 刘世昂粗粮小厨（烙馍卷菜+免费热粥，全程无牛）" onclick="jumpToStop(this)"><span class="tlm-time">19:45–21:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>刘世昂晚餐</strong><span>刘世昂粗粮小厨（烙馍卷菜+免费热粥，全程无牛）</span></span></button><button type="button" class="tlm-item seg-hotel" data-stop="stop-12" data-detail="DAY 3 (01.02) · 21:20–24:00 ｜ 早回郑州东站万象城城际酒店休息，养足精神应对D4少林寺" onclick="jumpToStop(this)"><span class="tlm-time">21:20–24:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>宿：郑州东城际</strong><span>早回郑州东站万象城城际酒店休息，养足精神应对D4少林寺</span></span></button></div>
+          </div>
+          <div class="tlm-panel" data-day-idx="3" style="--row-c: var(--d4);">
+            <div class="tlm-panel-head">DAY 4 (01.03) · 少林寺 → 广州</div>
+            <div class="tlm-list"><button type="button" class="tlm-item seg-food" data-stop="stop-15" data-detail="DAY 4 (01.03) · 07:00–07:30 ｜ 郑州东站永平路羊肉/素胡辣汤 + 猪肉水煎包，退房带箱出发" onclick="jumpToStop(this)"><span class="tlm-time">07:00–07:30</span><span class="tlm-dot"></span><span class="tlm-body"><strong>早饭</strong><span>郑州东站永平路羊肉/素胡辣汤 + 猪肉水煎包，退房带箱出发</span></span></button><button type="button" class="tlm-item seg-transit" data-stop="stop-15" data-detail="DAY 4 (01.03) · 07:30–09:00 ｜ 包车 85–95 km / 1.5h 直达嵩山少林景区，09:00 前抢进园" onclick="jumpToStop(this)"><span class="tlm-time">07:30–09:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>包车赴少林</strong><span>包车 85–95 km / 1.5h 直达嵩山少林景区，09:00 前抢进园</span></span></button><button type="button" class="tlm-item seg-spot" data-stop="stop-16" data-detail="DAY 4 (01.03) · 09:00–11:45 ｜ 少林寺常住院、10:30 免费武术表演、千年银杏与塔林" onclick="jumpToStop(this)"><span class="tlm-time">09:00–11:45</span><span class="tlm-dot"></span><span class="tlm-body"><strong>嵩山少林寺 + 武术表演</strong><span>少林寺常住院、10:30 免费武术表演、千年银杏与塔林</span></span></button><button type="button" class="tlm-item seg-food" data-stop="stop-17" data-detail="DAY 4 (01.03) · 12:00–13:00 ｜ 登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋（全程无牛）" onclick="jumpToStop(this)"><span class="tlm-time">12:00–13:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>登封午餐</strong><span>登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋（全程无牛）</span></span></button><button type="button" class="tlm-item seg-spot" data-stop="stop-18" data-detail="DAY 4 (01.03) · 13:00–15:00 ｜ 11:30判排队≤40分且无冰才上；15:00 硬性下撤保返航" onclick="jumpToStop(this)"><span class="tlm-time">13:00–15:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>三皇寨(视排队)</strong><span>11:30判排队≤40分且无冰才上；15:00 硬性下撤保返航</span></span></button><button type="button" class="tlm-item seg-transit" data-stop="stop-19" data-detail="DAY 4 (01.03) · 15:00–16:30 ｜ 包车约 90 km / 1.5h 返郑州/新郑机场周边" onclick="jumpToStop(this)"><span class="tlm-time">15:00–16:30</span><span class="tlm-dot"></span><span class="tlm-body"><strong>包车返郑州</strong><span>包车约 90 km / 1.5h 返郑州/新郑机场周边</span></span></button><button type="button" class="tlm-item seg-food" data-stop="stop-19" data-detail="DAY 4 (01.03) · 16:45–18:00 ｜ 无牛三鲜/羊骨汤萧记三鲜烩面" onclick="jumpToStop(this)"><span class="tlm-time">16:45–18:00</span><span class="tlm-dot"></span><span class="tlm-body"><strong>萧记烩面</strong><span>无牛三鲜/羊骨汤萧记三鲜烩面</span></span></button><button type="button" class="tlm-item seg-transit" data-stop="stop-19" data-detail="DAY 4 (01.03) · 18:50–21:10 ｜ 19:00 前抵达郑州新郑机场 T2 办理值机与安检" onclick="jumpToStop(this)"><span class="tlm-time">18:50–21:10</span><span class="tlm-dot"></span><span class="tlm-body"><strong>新郑T2值机候机</strong><span>19:00 前抵达郑州新郑机场 T2 办理值机与安检</span></span></button><button type="button" class="tlm-item seg-flight" data-stop="stop-19" data-detail="DAY 4 (01.03) · 21:10–23:40 ｜ 南航 CZ3395 返程航班，23:40 落地广州白云机场 T2" onclick="jumpToStop(this)"><span class="tlm-time">21:10–23:40</span><span class="tlm-dot"></span><span class="tlm-body"><strong>CZ3395 飞回广州</strong><span>南航 CZ3395 返程航班，23:40 落地广州白云机场 T2</span></span></button></div>
+          </div>
       </div>
     </section>
     <!-- D1 -->
@@ -1704,6 +1915,14 @@
 
   <script>
     let pulseTimer = null;
+    function switchMobileTlDay(idx) {
+      document.querySelectorAll('.tlm-tab').forEach(el => {
+        el.classList.toggle('active', parseInt(el.dataset.dayIdx, 10) === idx);
+      });
+      document.querySelectorAll('.tlm-panel').forEach(el => {
+        el.classList.toggle('active', parseInt(el.dataset.dayIdx, 10) === idx);
+      });
+    }
     function showTlDetail(btn) {
       const ro = document.getElementById('tl-readout');
       if (!ro || !btn) return;

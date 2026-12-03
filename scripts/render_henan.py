@@ -60,10 +60,10 @@ def build_timeline_section(rows):
     end_axis = 24 * 60    # 24:00
     total_span = end_axis - start_axis  # 1020 min
     ticks_html = []
+    # Uniform 2-hour ticks (07:00 .. 23:00) so labels never collide at the right edge
     for hr in range(7, 24, 2):
         pct = (hr * 60 - start_axis) / total_span * 100.0
         ticks_html.append(f'<span class="tl-tick" style="left:{pct:.2f}%">{hr:02d}:00</span>')
-    ticks_html.append('<span class="tl-tick tl-tick-end" style="left:100%">24:00</span>')
 
     grid_lines = []
     for hr in range(9, 24, 2):
@@ -72,15 +72,18 @@ def build_timeline_section(rows):
     grid_lines_html = "".join(grid_lines)
 
     row_blocks = []
-    for r in rows:
+    mob_tabs = []
+    mob_panels = []
+    for r_idx, r in enumerate(rows):
         segs_html = []
+        mob_items = []
         for s_start, s_end, s_kind, s_label, s_stop, s_detail in r["segments"]:
             m0 = max(start_axis, _to_min(s_start))
             m1 = min(end_axis, _to_min(s_end))
             dur = m1 - m0
             left_pct = (m0 - start_axis) / total_span * 100.0
             width_pct = dur / total_span * 100.0
-            time_sub = f'<span class="tl-seg-time">{s_start}–{s_end}</span>' if dur >= 85 else ""
+            time_sub = f'<span class="tl-seg-time">{s_start}–{s_end}</span>' if dur >= 100 else ""
             narrow_cls = " is-narrow" if dur < 55 else ""
             full_info = f'{r["day_short"]} · {s_start}–{s_end} ｜ {s_detail}'
             segs_html.append(
@@ -89,6 +92,14 @@ def build_timeline_section(rows):
                 f'data-stop="{s_stop}" data-detail="{full_info}" title="{full_info}" '
                 f'onmouseenter="showTlDetail(this)" onfocus="showTlDetail(this)" onclick="jumpToStop(this)">'
                 f'<span class="tl-seg-title">{s_label}</span>{time_sub}'
+                f'</button>'
+            )
+            mob_items.append(
+                f'<button type="button" class="tlm-item seg-{s_kind}" data-stop="{s_stop}" '
+                f'data-detail="{full_info}" onclick="jumpToStop(this)">'
+                f'<span class="tlm-time">{s_start}–{s_end}</span>'
+                f'<span class="tlm-dot"></span>'
+                f'<span class="tlm-body"><strong>{s_label}</strong><span>{s_detail}</span></span>'
                 f'</button>'
             )
         row_blocks.append(f"""
@@ -102,13 +113,26 @@ def build_timeline_section(rows):
               {''.join(segs_html)}
             </div>
           </div>""")
+        active_cls = " active" if r_idx == 0 else ""
+        mob_tabs.append(
+            f'<button type="button" class="tlm-tab{active_cls}" data-day-idx="{r_idx}" '
+            f'style="--tab-c: {r["accent"]};" onclick="switchMobileTlDay({r_idx})">'
+            f'<strong>{r["day_label"].split(" · ")[0]}</strong>'
+            f'<span>{r["day_label"].split(" · ")[1]}</span>'
+            f'</button>'
+        )
+        mob_panels.append(f"""
+          <div class="tlm-panel{active_cls}" data-day-idx="{r_idx}" style="--row-c: {r['accent']};">
+            <div class="tlm-panel-head">{r['day_short']} · {r['place_hint']}</div>
+            <div class="tlm-list">{''.join(mob_items)}</div>
+          </div>""")
 
     return f"""
     <section class="timeline-band" aria-label="四天时间轴总览">
       <div class="timeline-head">
         <div class="timeline-title-group">
           <span class="timeline-title">四天时间轴总览</span>
-          <span class="timeline-sub">07:00 – 24:00 同轴对照 · 一眼看清几点在何处，点击直达对应卡片</span>
+          <span class="timeline-sub">07:00 – 24:00 · 一眼看清几点在何处，点击直达对应卡片</span>
         </div>
         <div class="timeline-legend">
           <span class="leg-item"><i class="leg-dot seg-spot"></i>景点游玩</span>
@@ -117,15 +141,21 @@ def build_timeline_section(rows):
           <span class="leg-item"><i class="leg-dot seg-hotel"></i>酒店住宿</span>
         </div>
       </div>
-      <div class="timeline-readout" id="tl-readout">悬停或点击下方任意时段块查看精确时间与地点，点击即滚动高亮下方详情卡</div>
-      <div class="timeline-scroll">
-        <div class="timeline-inner">
-          <div class="tl-ruler-row">
-            <div class="tl-ruler-spacer">日期 / 主阵地</div>
-            <div class="tl-ruler">{''.join(ticks_html)}</div>
+      <div class="timeline-desktop">
+        <div class="timeline-readout" id="tl-readout">悬停或点击下方任意时段块查看精确时间与地点，点击即滚动高亮下方详情卡</div>
+        <div class="timeline-scroll">
+          <div class="timeline-inner">
+            <div class="tl-ruler-row">
+              <div class="tl-ruler-spacer">日期 / 主阵地</div>
+              <div class="tl-ruler">{''.join(ticks_html)}</div>
+            </div>
+            {''.join(row_blocks)}
           </div>
-          {''.join(row_blocks)}
         </div>
+      </div>
+      <div class="timeline-mobile">
+        <div class="tlm-tabs" role="tablist">{''.join(mob_tabs)}</div>
+        {''.join(mob_panels)}
       </div>
     </section>"""
 
@@ -875,9 +905,7 @@ html_doc = f"""<!doctype html>
       padding: 6px 12px;
       margin-bottom: 12px;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.45;
     }}
     .timeline-readout.active {{
       color: var(--ink);
@@ -889,10 +917,133 @@ html_doc = f"""<!doctype html>
       padding-bottom: 2px;
     }}
     .timeline-inner {{
-      min-width: 860px;
+      min-width: 1120px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }}
+    .timeline-mobile {{
+      display: none;
+    }}
+    .tlm-tabs {{
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }}
+    .tlm-tab {{
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 7px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card-subtle);
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+      transition: all 0.15s ease;
+    }}
+    .tlm-tab strong {{
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }}
+    .tlm-tab span {{
+      font-size: 10.5px;
+      color: var(--muted);
+    }}
+    .tlm-tab.active {{
+      background: color-mix(in srgb, var(--tab-c) 14%, #FFFFFF);
+      border-color: color-mix(in srgb, var(--tab-c) 50%, var(--line));
+    }}
+    .tlm-tab.active strong,
+    .tlm-tab.active span {{
+      color: var(--tab-c);
+    }}
+    .tlm-panel {{
+      display: none;
+    }}
+    .tlm-panel.active {{
+      display: block;
+    }}
+    .tlm-panel-head {{
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--row-c);
+      margin-bottom: 8px;
+      padding-left: 2px;
+      font-variant-numeric: tabular-nums;
+    }}
+    .tlm-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }}
+    .tlm-item {{
+      width: 100%;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card-subtle);
+      text-align: left;
+      font-family: var(--sans);
+      color: var(--ink);
+    }}
+    .tlm-item.seg-spot {{
+      background: color-mix(in srgb, var(--row-c) 10%, #FFFFFF);
+      border-color: color-mix(in srgb, var(--row-c) 34%, var(--line));
+    }}
+    .tlm-item.seg-food {{
+      background: rgba(217, 119, 87, 0.08);
+      border-color: rgba(217, 119, 87, 0.30);
+    }}
+    .tlm-item.seg-hotel {{
+      background: #EEF3F0;
+      border-color: #C2D2C7;
+    }}
+    .tlm-time {{
+      flex: 0 0 80px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.4;
+    }}
+    .tlm-dot {{
+      flex: 0 0 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      margin-top: 5px;
+      background: var(--muted);
+    }}
+    .tlm-item.seg-spot .tlm-dot {{ background: var(--row-c); }}
+    .tlm-item.seg-food .tlm-dot {{ background: var(--clay); }}
+    .tlm-item.seg-hotel .tlm-dot {{ background: #387266; }}
+    .tlm-body {{
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }}
+    .tlm-body strong {{
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+    }}
+    .tlm-body span {{
+      font-size: 11.5px;
+      color: var(--ink-2);
+      line-height: 1.4;
     }}
     .tl-ruler-row {{
       display: flex;
@@ -1027,6 +1178,9 @@ html_doc = f"""<!doctype html>
       line-height: 1.15;
       margin-top: 1px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }}
     .photo-wrap {{
       position: relative;
@@ -1467,15 +1621,37 @@ html_doc = f"""<!doctype html>
     }}
 
     @media (max-width: 1260px) {{
+      .dir-hint {{
+        display: none;
+      }}
       .track, .track-rtl {{
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
       }}
       .connector {{
         flex: 0 0 auto;
-        padding: 4px 0;
+        padding: 8px 0 6px;
+        gap: 4px;
+      }}
+      .conn-pill {{
+        width: auto;
+        max-width: 100%;
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 2px 10px;
+        padding: 6px 14px;
+        margin-bottom: 0;
+      }}
+      .conn-time {{
+        margin-top: 0;
       }}
       .arrow-svg {{
+        width: 28px;
+        height: 28px;
+        display: block;
+        flex-shrink: 0;
         transform: rotate(90deg);
       }}
       .connector.dir-left .arrow-svg {{
@@ -1489,6 +1665,55 @@ html_doc = f"""<!doctype html>
         grid-template-columns: 1fr;
       }}
     }}
+
+    @media (max-width: 768px) {{
+      .topbar {{
+        position: static;
+        padding: 10px 14px;
+      }}
+      .title-row {{
+        gap: 8px;
+      }}
+      .title-area h1 {{
+        font-size: 16px;
+        line-height: 1.38;
+      }}
+      .stop-card, .timeline-band {{
+        scroll-margin-top: 14px;
+      }}
+      .canvas {{
+        padding: 12px 12px 36px;
+      }}
+      .video-band, .timeline-band, .day-band, .audit-band {{
+        padding: 14px 12px 16px;
+        border-radius: 14px;
+      }}
+      .timeline-desktop {{
+        display: none;
+      }}
+      .timeline-mobile {{
+        display: block;
+      }}
+      .uturn-bridge {{
+        width: 100%;
+      }}
+      .uturn-badge {{
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        border-radius: 14px;
+        padding: 10px 14px;
+      }}
+      .mini-card {{
+        flex-direction: column;
+        align-items: stretch;
+      }}
+      .mini-photo {{
+        flex: none;
+        width: 100%;
+      }}
+    }}
   </style>
 </head>
 <body>
@@ -1497,12 +1722,6 @@ html_doc = f"""<!doctype html>
       <div class="title-row">
         <a class="back-link" href="../../index.html">← 返回行程总览</a>
         <h1><span class="claude-mark">✦</span>2026元旦 广州 → 洛阳 · 老君山 · 河南博物院 · 少林寺 · 郑州 全景实景路线图</h1>
-      </div>
-      <div class="pills">
-        <span class="pill">12.31 07:20去 (CZ3363) → 01.03 21:10回 (CZ3395)</span>
-        <span class="pill">老君山全坐索道合计 ¥320/人</span>
-        <span class="pill">3晚宿：全季应天门 · 金顶枕云悬崖民宿 · 郑州东城际</span>
-        <span class="pill accent">全程无牛肉 · 小红书视频与评论区已排雷 · 9张实景点击可放大</span>
       </div>
     </div>
   </header>
@@ -1591,6 +1810,14 @@ html_doc = f"""<!doctype html>
 
   <script>
     let pulseTimer = null;
+    function switchMobileTlDay(idx) {{
+      document.querySelectorAll('.tlm-tab').forEach(el => {{
+        el.classList.toggle('active', parseInt(el.dataset.dayIdx, 10) === idx);
+      }});
+      document.querySelectorAll('.tlm-panel').forEach(el => {{
+        el.classList.toggle('active', parseInt(el.dataset.dayIdx, 10) === idx);
+      }});
+    }}
     function showTlDetail(btn) {{
       const ro = document.getElementById('tl-readout');
       if (!ro || !btn) return;
