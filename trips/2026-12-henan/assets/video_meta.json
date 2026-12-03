@@ -1,5 +1,5 @@
 {
-  "duration": 109.3,
+  "duration": 118.77,
   "chapters": [
     {
       "label": "行程总览",
@@ -17,13 +17,13 @@
       "day": "d2"
     },
     {
-      "label": "D3 · 开封万岁山打铁花",
-      "start": 64.8,
+      "label": "D3 · 河南博物院与华夏古乐",
+      "start": 69.53,
       "day": "d3"
     },
     {
       "label": "D4 · 少林寺与返程",
-      "start": 82.62,
+      "start": 92.08,
       "day": "d4"
     }
   ]
