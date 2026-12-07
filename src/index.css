@@ -44,6 +44,8 @@
     background-color: var(--bg);
     color: var(--ink);
     scroll-behavior: smooth;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
@@ -52,6 +54,7 @@
     background-color: var(--bg);
     color: var(--ink);
     overflow-x: clip;
+    max-width: 100%;
   }
 }
 

@@ -4,11 +4,9 @@ import {
   Building03Icon,
   Calendar03Icon,
   Camera01Icon,
-  CheckmarkCircle02Icon,
   Compass01Icon,
   Copy01Icon,
   Route01Icon,
-  Shield01Icon,
 } from '@hugeicons/core-free-icons'
 import {
   GlassActionButton,
@@ -53,15 +51,11 @@ export function PortalView({
 
         <div className="relative z-10 grid gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] lg:items-end lg:p-12">
           {/* Left Hero Editorial Copy */}
-          <div className="flex flex-col gap-5 text-white">
+          <div className="flex min-w-0 flex-col gap-5 text-white">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 py-1 text-xs font-medium text-white/95 backdrop-blur-md">
                 <HugeiconsIcon icon={Calendar03Icon} className="size-3.5" />
                 {featured.dates}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 py-1 text-xs font-medium text-white/95 backdrop-blur-md">
-                <HugeiconsIcon icon={Shield01Icon} className="size-3.5 text-emerald-300" />
-                小红书非广告帖 &amp; 评论区实测复核
               </span>
             </div>
 
@@ -161,16 +155,9 @@ export function PortalView({
       </section>
 
       {/* Live Real-Photo Gallery Strip */}
-      <section aria-label="实景摄影精选" className="space-y-3">
+      <section aria-label="实景风光图集" className="space-y-3">
         <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-[var(--ink)]">
-              实景风光图集
-            </h2>
-            <p className="text-xs text-[var(--ink-muted)]">
-              全部为无水印实地风光照片，点击任意画面以磨砂玻璃灯箱放大浏览
-            </p>
-          </div>
+          <h2 className="text-lg font-semibold tracking-tight text-[var(--ink)]">实景图集</h2>
           <GlassButton
             size="sm"
             icon={<HugeiconsIcon icon={Camera01Icon} />}
@@ -208,9 +195,8 @@ export function PortalView({
           <article key={trip.id} className="apple-panel flex flex-col justify-between gap-5 rounded-[28px] p-6">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/12 px-3 py-1 text-xs font-semibold text-sky-600 dark:text-sky-400">
-                  <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-3.5" />
-                  已实测核验 · {trip.days}D{trip.nights}N
+                <span className="inline-flex items-center rounded-full bg-sky-500/12 px-3 py-1 text-xs font-semibold text-sky-600 dark:text-sky-400">
+                  {trip.days} 天 {trip.nights} 晚
                 </span>
                 <span className="text-xs font-medium text-[var(--ink-muted)]">{trip.dates}</span>
               </div>

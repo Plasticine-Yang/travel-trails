@@ -49,9 +49,7 @@ function toMin(hhmm: string): number {
 }
 
 export function TimelineBoard({ days, onSelectStop }: TimelineBoardProps) {
-  const [readout, setReadout] = useState(
-    '悬停或点击下方任意时段块查看精确时间与地点，点击即平滑跳转至详情卡片'
-  )
+  const [readout, setReadout] = useState('07:00 – 24:00 · 悬停或点击时段查看详情')
   const [mobileDay, setMobileDay] = useState<string>(days[0]?.dayId ?? 'd1')
 
   const activeMobile = days.find((d) => d.dayId === mobileDay) ?? days[0]
@@ -68,11 +66,8 @@ export function TimelineBoard({ days, onSelectStop }: TimelineBoardProps) {
           </div>
           <div>
             <h2 className="text-[17px] font-semibold tracking-tight text-[var(--ink)]">
-              四天时间轴总览
+              四天时间轴
             </h2>
-            <p className="text-xs text-[var(--ink-muted)]">
-              07:00 – 24:00 · 一眼看清几点在何处，点击直达对应站点
-            </p>
           </div>
         </div>
 

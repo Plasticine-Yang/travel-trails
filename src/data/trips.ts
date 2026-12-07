@@ -137,7 +137,7 @@ export const TRIPS: TripRecord[] = [
     nights: 3,
     origin: '广州',
     destinations: ['洛阳', '老君山', '郑州', '登封'],
-    tags: ['元旦跨年', '全程无牛肉', '小红书排雷复核', '华住会优先', '冰雪金顶'],
+    tags: ['元旦跨年', '全程无牛肉', '华住会优先', '冰雪金顶'],
     cover: `${HENAN_ASSETS}/laojunshan.jpg`,
     gallery: [
       {
@@ -951,8 +951,8 @@ export const TRIPS: TripRecord[] = [
       },
       {
         id: 'audit-3',
-        title: 'D3 去繁就简：放弃跨城赶场，深逛河南博物院',
-        source: '动线复核与冬季开放时间实测',
+        title: 'D3 轻装深逛河南博物院',
+        source: '动线与冬季开放时间实测',
         summary:
           '取消高强度拉车赶场的开封线，改为老君山直通车回洛阳顺取寄存大箱 → 38 分钟高铁抵郑州东先办入住 → 轻装深逛河南博物院（延时至 20:30）与 16:00 华夏古乐，全程零拖箱赶场。',
       },

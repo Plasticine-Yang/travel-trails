@@ -216,14 +216,14 @@ export function TripView({
           className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/48 to-black/30"
         />
 
-        <div className="relative z-10 grid gap-6 p-6 sm:p-9 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-end">
-          <div className="space-y-4 text-white">
+        <div className="relative z-10 grid gap-6 p-5 sm:p-9 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-end">
+          <div className="min-w-0 space-y-4 text-white">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-white/90">
               <span className="rounded-full border border-white/20 bg-white/12 px-3 py-1 backdrop-blur-md">
                 {trip.dates}
               </span>
               <span className="rounded-full border border-white/20 bg-white/12 px-3 py-1 backdrop-blur-md">
-                全程无牛肉 · 华住会优先
+                全程无牛肉
               </span>
             </div>
 
@@ -260,12 +260,12 @@ export function TripView({
                   document.getElementById('audit-section')?.scrollIntoView({ behavior: 'smooth' })
                 }}
               >
-                排雷复核
+                避坑要点
               </GlassButton>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid min-w-0 grid-cols-2 gap-3">
             <GlassCard className="p-4 text-[var(--ink)]">
               <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
                 去程 / 回程
@@ -301,10 +301,10 @@ export function TripView({
             </div>
             <div>
               <h2 className="text-[17px] font-semibold tracking-tight text-[var(--ink)]">
-                行程视频导览
+                视频导览
               </h2>
-              <p className="text-xs text-[var(--ink-muted)]">
-                {formatSec(trip.video.duration)} · 含配音与字幕 · 点击右侧分日章节直达片段
+              <p className="text-xs text-[var(--ink-muted)] tabular-nums">
+                {formatSec(trip.video.duration)}
               </p>
             </div>
           </div>
@@ -329,10 +329,9 @@ export function TripView({
               </video>
             </div>
 
-            <aside className="flex flex-col gap-2 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-subtle)] p-3.5">
-              <div className="flex items-center justify-between px-1 pb-1">
-                <span className="text-xs font-semibold text-[var(--ink)]">分日章节跳转</span>
-                <span className="text-[11px] text-[var(--ink-muted)]">同步播放进度</span>
+            <aside className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-subtle)] p-3.5">
+              <div className="px-1 pb-1">
+                <span className="text-xs font-semibold text-[var(--ink)]">分日章节</span>
               </div>
               <div className="flex flex-col gap-1.5">
                 {trip.video.chapters.map((ch, idx) => {
@@ -421,15 +420,12 @@ export function TripView({
 
             {/* Day Branch Alternatives / Comparison via GlassAccordion (tiles variant) */}
             {day.branch && (
-              <div className="apple-panel rounded-[24px] p-4 sm:p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <HugeiconsIcon icon={SparklesIcon} className="size-4 text-sky-500" />
-                    <span className="text-sm font-semibold text-[var(--ink)]">
-                      {day.branch.tag}
-                    </span>
-                  </div>
-                  <span className="text-xs text-[var(--ink-muted)]">{day.branch.note}</span>
+              <div className="apple-panel min-w-0 overflow-hidden rounded-[24px] p-4 sm:p-5">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <HugeiconsIcon icon={SparklesIcon} className="size-4 text-sky-500" />
+                  <span className="text-sm font-semibold text-[var(--ink)]">
+                    {day.branch.tag}
+                  </span>
                 </div>
 
                 <GlassAccordion
@@ -486,30 +482,23 @@ export function TripView({
         ))}
       </section>
 
-      {/* Xiaohongshu Non-Ad Audit Section — GlassAccordion pills with stepper controls */}
+      {/* Audit & Adjustments Section */}
       <section
         id="audit-section"
-        aria-label="小红书非广告帖与评论区真人排雷复核"
-        className="apple-panel rounded-[28px] p-5 sm:p-7"
+        aria-label="避坑与行程调整"
+        className="apple-panel min-w-0 overflow-hidden rounded-[28px] p-5 sm:p-7"
       >
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/14 text-emerald-600 dark:text-emerald-400">
-              <HugeiconsIcon icon={Shield01Icon} className="size-4.5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold tracking-tight text-[var(--ink)]">
-                小红书非广告帖 &amp; 评论区真人排雷复核
-              </h2>
-              <p className="text-xs text-[var(--ink-muted)]">
-                已主动过滤旅行社与 MCN 广告贴，以下调整均来自高赞素人实测帖及其评论区真实反馈
-              </p>
-            </div>
+        <div className="mb-4 flex items-center gap-2.5">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/14 text-emerald-600 dark:text-emerald-400">
+            <HugeiconsIcon icon={Shield01Icon} className="size-4.5" />
           </div>
+          <h2 className="text-lg font-semibold tracking-tight text-[var(--ink)]">
+            避坑与行程调整
+          </h2>
         </div>
 
         <GlassAccordion
-          variant="pills"
+          variant="tiles"
           defaultValue={trip.auditNotes[0] ? [trip.auditNotes[0].id] : []}
         >
           <div className="flex flex-col gap-4">

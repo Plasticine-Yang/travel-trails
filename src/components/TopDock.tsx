@@ -8,7 +8,6 @@ import {
   Video01Icon,
 } from '@hugeicons/core-free-icons'
 import {
-  GlassBadge,
   GlassButton,
   GlassButtonGroup,
   GlassButtonGroupItem,
@@ -30,10 +29,10 @@ interface TopDockProps {
 
 const DAY_TABS = [
   { value: 'all', label: '全景' },
-  { value: 'd1', label: 'D1 洛阳' },
-  { value: 'd2', label: 'D2 老君山' },
-  { value: 'd3', label: 'D3 豫博' },
-  { value: 'd4', label: 'D4 少林' },
+  { value: 'd1', label: 'D1' },
+  { value: 'd2', label: 'D2' },
+  { value: 'd3', label: 'D3' },
+  { value: 'd4', label: 'D4' },
 ]
 
 export function TopDock({
@@ -65,19 +64,16 @@ export function TopDock({
               <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 text-sm font-bold text-white shadow-sm">
                 TT
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">
-                  Travel Trails
-                </span>
-                <GlassBadge className="w-16 text-[11px] font-medium">2026</GlassBadge>
-              </div>
+              <span className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">
+                Travel Trails
+              </span>
             </div>
           )}
         </div>
 
         {/* Center: Day switcher only in trip view */}
         {view === 'trip' && (
-          <div className="order-3 flex w-full justify-center overflow-x-auto thin-scroll sm:order-2 sm:w-auto">
+          <div className="order-3 flex w-full min-w-0 justify-center sm:order-2 sm:w-auto">
             <GlassTabs
               size="md"
               value={activeDay}

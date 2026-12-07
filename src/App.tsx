@@ -120,7 +120,7 @@ export function App() {
   )
 
   return (
-    <div className="spatial-canvas min-h-dvh text-[var(--ink)] transition-colors duration-300">
+    <div className="spatial-canvas min-h-dvh w-full overflow-x-clip text-[var(--ink)] transition-colors duration-300">
       <TopDock
         view={activeSlug ? 'trip' : 'portal'}
         theme={theme}
@@ -159,7 +159,7 @@ export function App() {
       )}
 
       <footer className="mx-auto max-w-[1360px] border-t border-[var(--hairline)] px-4 py-8 text-center text-xs text-[var(--ink-muted)] sm:px-6">
-        Travel Trails · Powered by Liquid Glass WebGL2 Design System · 小红书非广告帖实测复核
+        Travel Trails
       </footer>
 
       <LightboxDialog
