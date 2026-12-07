@@ -523,12 +523,8 @@ export function TripView({
             </GlassAccordionList>
 
             <div className="flex items-center justify-end gap-2">
-              <GlassAccordionPrevious size="sm" aria-label="上一条排雷记录">
-                上一条
-              </GlassAccordionPrevious>
-              <GlassAccordionNext size="sm" aria-label="下一条排雷记录">
-                下一条
-              </GlassAccordionNext>
+              <GlassAccordionPrevious size="sm" aria-label="上一条" />
+              <GlassAccordionNext size="sm" aria-label="下一条" />
             </div>
           </div>
         </GlassAccordion>
