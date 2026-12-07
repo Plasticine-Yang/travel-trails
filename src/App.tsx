@@ -33,7 +33,6 @@ export function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(readInitialTheme)
   const [activeSlug, setActiveSlug] = useState<string | null>(readInitialSlug)
   const [activeDay, setActiveDay] = useState<string>('all')
-  const [portalFilter, setPortalFilter] = useState<string>('all')
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const videoSectionRef = useRef<HTMLElement | null>(null)
 
@@ -129,8 +128,6 @@ export function App() {
         onBackHome={handleBackHome}
         activeDay={activeDay}
         onDayChange={setActiveDay}
-        portalFilter={portalFilter}
-        onPortalFilterChange={setPortalFilter}
         onOpenGallery={() => setLightboxIndex(0)}
         onScrollVideo={() =>
           videoSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -155,7 +152,6 @@ export function App() {
       ) : (
         <PortalView
           trips={TRIPS}
-          filter={portalFilter}
           onOpenTrip={handleOpenTrip}
           onOpenLightbox={setLightboxIndex}
           onCopyText={handleCopyText}

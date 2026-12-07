@@ -19,7 +19,6 @@ import { assetUrl, type TripRecord } from '@/data/trips'
 
 interface PortalViewProps {
   trips: TripRecord[]
-  filter: string
   onOpenTrip: (trip: TripRecord, triggerEl?: HTMLElement | null) => void
   onOpenLightbox: (index: number) => void
   onCopyText: (label: string, text: string) => void
@@ -27,18 +26,11 @@ interface PortalViewProps {
 
 export function PortalView({
   trips,
-  filter,
   onOpenTrip,
   onOpenLightbox,
   onCopyText,
 }: PortalViewProps) {
   const featured = trips[0]
-
-  const filteredTrips = trips.filter((t) => {
-    if (filter === 'winter') return t.tags.some((tag) => tag.includes('冰雪') || tag.includes('元旦'))
-    if (filter === 'culture') return t.destinations.some((d) => ['洛阳', '郑州', '登封'].includes(d))
-    return true
-  })
 
   return (
     <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-8 px-4 pt-6 pb-16 sm:px-6">
@@ -117,42 +109,50 @@ export function PortalView({
             </div>
           </div>
 
-          {/* Right Floating Spatial GlassCard Widgets (refracting the real snow-mountain backdrop!) */}
+          {/* Right Floating Spatial GlassCard Widgets (theme-adaptive ink so light & dark frosted glass stay crisp) */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            <GlassCard className="flex min-h-44 flex-col justify-between p-5 text-white">
+            <GlassCard className="flex min-h-44 flex-col justify-between p-5 text-[var(--ink)]">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                   老君山金顶
                 </span>
-                <HugeiconsIcon icon={Compass01Icon} className="size-4 text-sky-300" />
+                <HugeiconsIcon
+                  icon={Compass01Icon}
+                  className="size-4 text-sky-600 dark:text-sky-400"
+                />
               </div>
               <div>
-                <div className="text-4xl font-light tracking-tight tabular-nums">2,217m</div>
-                <p className="mt-1 text-xs text-white/80">
+                <div className="text-4xl font-light tracking-tight tabular-nums text-[var(--ink)]">
+                  2,217m
+                </div>
+                <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                   17:50 亮灯 · 18:10 / 18:20 两场投影秀
                 </p>
               </div>
-              <div className="text-[11px] font-medium text-white/75">
+              <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                 {featured.days} 天 {featured.nights} 晚 · 全程无牛肉
               </div>
             </GlassCard>
 
-            <GlassCard className="flex min-h-44 flex-col justify-between p-5 text-white">
+            <GlassCard className="flex min-h-44 flex-col justify-between p-5 text-[var(--ink)]">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                   行程动线
                 </span>
-                <HugeiconsIcon icon={Route01Icon} className="size-4 text-emerald-300" />
+                <HugeiconsIcon
+                  icon={Route01Icon}
+                  className="size-4 text-emerald-600 dark:text-emerald-400"
+                />
               </div>
               <div className="space-y-1.5">
-                <div className="text-lg font-semibold leading-snug">
+                <div className="text-lg font-semibold leading-snug text-[var(--ink)]">
                   洛阳 → 老君山 → 郑州 → 少林寺
                 </div>
-                <p className="text-xs text-white/80">
+                <p className="text-xs text-[var(--ink-secondary)]">
                   19 个实景站点 · 含点对点车程与高铁衔接
                 </p>
               </div>
-              <div className="text-[11px] font-medium text-white/75">
+              <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                 附 1 分 57 秒配音视频导览
               </div>
             </GlassCard>
@@ -204,7 +204,7 @@ export function PortalView({
 
       {/* Trip Dossier Grid (Apple-native plain panels with glass controls) */}
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-        {filteredTrips.map((trip) => (
+        {trips.map((trip) => (
           <article key={trip.id} className="apple-panel flex flex-col justify-between gap-5 rounded-[28px] p-6">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">

@@ -23,8 +23,6 @@ interface TopDockProps {
   onBackHome: () => void
   activeDay: string
   onDayChange: (day: string) => void
-  portalFilter: string
-  onPortalFilterChange: (filter: string) => void
   onOpenGallery: () => void
   onScrollVideo: () => void
   onCopySummary: () => void
@@ -38,12 +36,6 @@ const DAY_TABS = [
   { value: 'd4', label: 'D4 少林' },
 ]
 
-const PORTAL_TABS = [
-  { value: 'all', label: '全部路线' },
-  { value: 'winter', label: '冰雪山岳' },
-  { value: 'culture', label: '人文古迹' },
-]
-
 export function TopDock({
   view,
   theme,
@@ -51,8 +43,6 @@ export function TopDock({
   onBackHome,
   activeDay,
   onDayChange,
-  portalFilter,
-  onPortalFilterChange,
   onOpenGallery,
   onScrollVideo,
   onCopySummary,
@@ -85,9 +75,9 @@ export function TopDock({
           )}
         </div>
 
-        {/* Center: Primary Navigation Tabs (travelling WebGL2 magnifying lens) */}
-        <div className="order-3 flex w-full justify-center overflow-x-auto thin-scroll sm:order-2 sm:w-auto">
-          {view === 'trip' ? (
+        {/* Center: Day switcher only in trip view */}
+        {view === 'trip' && (
+          <div className="order-3 flex w-full justify-center overflow-x-auto thin-scroll sm:order-2 sm:w-auto">
             <GlassTabs
               size="md"
               value={activeDay}
@@ -95,16 +85,8 @@ export function TopDock({
               options={DAY_TABS}
               aria-label="按天切换行程"
             />
-          ) : (
-            <GlassTabs
-              size="md"
-              value={portalFilter}
-              onValueChange={onPortalFilterChange}
-              options={PORTAL_TABS}
-              aria-label="筛选旅行主题"
-            />
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Trailing: Grouped utility actions + Theme switch (gap-2 = 8px minimum between separate glass controls) */}
         <div className="order-2 flex items-center gap-2 sm:order-3">

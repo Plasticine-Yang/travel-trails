@@ -266,19 +266,23 @@ export function TripView({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <GlassCard className="p-4 text-white">
-              <div className="text-[11px] font-medium uppercase tracking-wider text-white/75">
+            <GlassCard className="p-4 text-[var(--ink)]">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
                 去程 / 回程
               </div>
-              <div className="mt-1.5 text-lg font-semibold tabular-nums">CZ3363 / 3395</div>
-              <div className="mt-1 text-[11px] text-white/80">广州 ⇄ 洛阳 · 郑州直飞</div>
+              <div className="mt-1.5 text-lg font-semibold tabular-nums text-[var(--ink)]">
+                CZ3363 / 3395
+              </div>
+              <div className="mt-1 text-[11px] text-[var(--ink-muted)]">广州 ⇄ 洛阳 · 郑州直飞</div>
             </GlassCard>
-            <GlassCard className="p-4 text-white">
-              <div className="text-[11px] font-medium uppercase tracking-wider text-white/75">
+            <GlassCard className="p-4 text-[var(--ink)]">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
                 路线规模
               </div>
-              <div className="mt-1.5 text-lg font-semibold tabular-nums">4 天 · 19 站</div>
-              <div className="mt-1 text-[11px] text-white/80">含高铁、直通车与包车</div>
+              <div className="mt-1.5 text-lg font-semibold tabular-nums text-[var(--ink)]">
+                4 天 · 19 站
+              </div>
+              <div className="mt-1 text-[11px] text-[var(--ink-muted)]">含高铁、直通车与包车</div>
             </GlassCard>
           </div>
         </div>
