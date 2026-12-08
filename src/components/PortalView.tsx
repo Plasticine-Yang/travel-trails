@@ -1,20 +1,18 @@
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowRight02Icon, Camera01Icon, Copy01Icon } from '@hugeicons/core-free-icons'
-import { GlassActionButton, GlassButton } from '@/components/liquid-glass'
+import { ArrowRight02Icon, Camera01Icon } from '@hugeicons/core-free-icons'
+import { GlassButton } from '@/components/liquid-glass'
 import { assetUrl, type TripRecord } from '@/data/trips'
 
 interface PortalViewProps {
   trips: TripRecord[]
   onOpenTrip: (trip: TripRecord) => void
   onOpenLightbox: (index: number) => void
-  onCopyText: (label: string, text: string) => void
 }
 
 export function PortalView({
   trips,
   onOpenTrip,
   onOpenLightbox,
-  onCopyText,
 }: PortalViewProps) {
   const featured = trips[0]
 
@@ -39,37 +37,24 @@ export function PortalView({
           </p>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-2">
-            <GlassActionButton
+            <GlassButton
               size="lg"
               material="tinted"
               className="bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]"
-              onAction={async () => {
-                await new Promise((r) => setTimeout(r, 120))
-                onOpenTrip(featured)
-              }}
+              iconPosition="end"
+              icon={<HugeiconsIcon icon={ArrowRight02Icon} aria-hidden="true" />}
+              onClick={() => onOpenTrip(featured)}
             >
               查看完整路线
-            </GlassActionButton>
-
-            <GlassButton
-              size="lg"
-              icon={<HugeiconsIcon icon={Camera01Icon} aria-hidden="true" />}
-              onClick={() => onOpenLightbox(0)}
-            >
-              实景图集 ({featured.gallery.length})
             </GlassButton>
 
             <GlassButton
               size="lg"
-              icon={<HugeiconsIcon icon={Copy01Icon} aria-hidden="true" />}
-              onClick={() =>
-                onCopyText(
-                  '行程概览',
-                  `${featured.title}\n${featured.dates}\n${featured.route}\n${featured.flights.outbound}\n${featured.flights.inbound}`
-                )
-              }
+              iconPosition="start"
+              icon={<HugeiconsIcon icon={Camera01Icon} aria-hidden="true" />}
+              onClick={() => onOpenLightbox(0)}
             >
-              复制速览
+              实景图集 ({featured.gallery.length})
             </GlassButton>
           </div>
         </div>
@@ -96,7 +81,7 @@ export function PortalView({
 
       {/* Four-day outline — pure editorial hairline list */}
       <section aria-labelledby="outline-heading" className="border-t border-[var(--pd-color-border)] pt-8">
-        <div className="mb-5 flex items-baseline justify-between gap-4">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="outline-heading" className="text-lg font-semibold tracking-tight text-[var(--pd-color-ink)]">
             行程概要
           </h2>
@@ -118,7 +103,7 @@ export function PortalView({
                 <span className="font-mono text-xs font-semibold tracking-wider text-[var(--pd-color-accent)] tabular-nums">
                   {dayTag}
                 </span>
-                <p className="text-sm leading-relaxed text-[var(--pd-color-ink)]">{body}</p>
+                <p className="max-w-[40rem] text-sm leading-relaxed text-[var(--pd-color-ink)]">{body}</p>
               </li>
             )
           })}

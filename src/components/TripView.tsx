@@ -184,57 +184,70 @@ export function TripView({
           <p className="text-sm text-[var(--pd-color-ink-muted)]">{trip.route}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
           <GlassButton
             size="md"
             material="tinted"
-            className="bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]"
+            className="bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)] max-sm:h-11"
+            iconPosition="start"
             icon={<HugeiconsIcon icon={PlayIcon} aria-hidden="true" />}
             onClick={() => {
-              setVideoOpen(true)
-              requestAnimationFrame(() => {
-                videoSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              setVideoOpen((prev) => {
+                const next = !prev
+                if (next) {
+                  requestAnimationFrame(() => {
+                    videoSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  })
+                }
+                return next
               })
             }}
           >
-            视频导览 ({formatSec(trip.video.duration)})
+            {videoOpen ? '收起视频' : `视频导览 (${formatSec(trip.video.duration)})`}
           </GlassButton>
 
           <GlassButton
             size="md"
+            className="max-sm:h-11"
+            iconPosition="start"
             icon={<HugeiconsIcon icon={Camera01Icon} aria-hidden="true" />}
             onClick={() => onOpenLightbox(0)}
           >
             实景图集 ({trip.gallery.length})
           </GlassButton>
 
-          <GlassButton
-            size="md"
-            icon={<HugeiconsIcon icon={Shield01Icon} aria-hidden="true" />}
+          <button
+            type="button"
             onClick={() => {
               document.getElementById('audit-section')?.scrollIntoView({ behavior: 'smooth' })
             }}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-[var(--pd-color-ink-muted)] transition-colors duration-150 hover:text-[var(--pd-color-accent)]"
           >
-            避坑要点 ({trip.auditNotes.length})
-          </GlassButton>
+            <HugeiconsIcon icon={Shield01Icon} className="size-4 shrink-0" aria-hidden="true" />
+            <span className="tabular-nums">避坑要点 ({trip.auditNotes.length})</span>
+          </button>
         </div>
       </section>
 
-      {/* Collapsible Video Tour */}
-      <section ref={videoSectionRef} aria-label="行程视频导览">
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--pd-color-border)] pb-3">
-          <div className="flex items-baseline gap-3">
-            <h2 className="text-base font-semibold text-[var(--pd-color-ink)]">视频导览</h2>
-            <span className="font-mono text-xs tabular-nums text-[var(--pd-color-ink-muted)]">
-              {formatSec(trip.video.duration)}
-            </span>
+      {/* On-demand Video Tour — revealed directly by the hero trigger without duplicate header chrome */}
+      {videoOpen && (
+        <section ref={videoSectionRef} aria-label="行程视频导览" className="scroll-mt-20">
+          <div className="flex items-center justify-between gap-4 border-b border-[var(--pd-color-border)] pb-3">
+            <div className="flex items-baseline gap-3">
+              <h2 className="text-base font-semibold text-[var(--pd-color-ink)]">视频导览</h2>
+              <span className="font-mono text-xs tabular-nums text-[var(--pd-color-ink-muted)]">
+                {formatSec(trip.video.duration)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setVideoOpen(false)}
+              className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)]"
+            >
+              收起
+            </button>
           </div>
-          <GlassButton size="sm" onClick={() => setVideoOpen((v) => !v)}>
-            {videoOpen ? '收起' : '展开播放'}
-          </GlassButton>
-        </div>
 
-        {videoOpen && (
           <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <div className="overflow-hidden rounded-[var(--pd-radius-md)] bg-[var(--pd-color-surface)]">
               <video
@@ -273,11 +286,11 @@ export function TripView({
               })}
             </div>
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* Minimalist 4-Day Timeline */}
-      <TimelineBoard days={trip.timeline} onSelectStop={handleSelectStop} />
+      <TimelineBoard days={trip.timeline} activeDay={activeDay} onSelectStop={handleSelectStop} />
 
       {/* Day-by-Day Vertical Editorial Itinerary */}
       <section className="flex flex-col gap-14" aria-label="分日行程详单">
@@ -296,9 +309,13 @@ export function TripView({
                 </p>
               </div>
               {activeDay !== 'all' && (
-                <GlassButton size="sm" onClick={() => onDayChange('all')}>
+                <button
+                  type="button"
+                  onClick={() => onDayChange('all')}
+                  className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-[var(--pd-color-accent)] hover:underline"
+                >
                   查看全部 4 天
-                </GlassButton>
+                </button>
               )}
             </header>
 

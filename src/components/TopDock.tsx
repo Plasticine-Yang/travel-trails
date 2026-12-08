@@ -35,12 +35,14 @@ export function TopDock({
   onCopySummary,
 }: TopDockProps) {
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--pd-color-border)] bg-[var(--pd-color-bg)]/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--pd-color-border)] bg-[var(--pd-color-bg)]/96">
       <div className="mx-auto flex max-w-[920px] flex-wrap items-center justify-between gap-2.5 px-5 py-2.5">
         <div className="flex items-center">
           {view === 'trip' ? (
             <GlassButton
               size="md"
+              className="max-sm:h-11"
+              iconPosition="start"
               icon={<HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden="true" />}
               onClick={onBackHome}
             >
@@ -57,6 +59,7 @@ export function TopDock({
           <div className="order-3 flex w-full justify-center pt-1 sm:order-2 sm:w-auto sm:pt-0">
             <GlassTabs
               size="md"
+              className="max-sm:[&_button]:h-11 max-sm:[&_button]:min-w-11"
               value={activeDay}
               onValueChange={onDayChange}
               options={DAY_TABS}
@@ -66,18 +69,16 @@ export function TopDock({
         )}
 
         <div className="order-2 flex items-center gap-2 sm:order-3">
-          {view === 'trip' && (
-            <GlassButton
-              size="md"
-              className="w-10 !px-0"
-              aria-label="复制行程速览"
-              icon={<HugeiconsIcon icon={Copy01Icon} aria-hidden="true" />}
-              onClick={onCopySummary}
-            />
-          )}
           <GlassButton
             size="md"
-            className="w-10 !px-0"
+            className="h-11 w-11 !px-0 sm:h-10 sm:w-10"
+            aria-label="复制行程速览"
+            icon={<HugeiconsIcon icon={Copy01Icon} aria-hidden="true" />}
+            onClick={onCopySummary}
+          />
+          <GlassButton
+            size="md"
+            className="h-11 w-11 !px-0 sm:h-10 sm:w-10"
             aria-label={theme === 'dark' ? '切换浅色外观' : '切换深色外观'}
             icon={
               <HugeiconsIcon

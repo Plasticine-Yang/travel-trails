@@ -108,7 +108,7 @@ export function App() {
   )
 
   return (
-    <div className="ice-canvas min-h-dvh w-full text-[var(--pd-color-ink)] transition-colors duration-200">
+    <div className="ice-canvas min-h-dvh w-full text-[var(--pd-color-ink)]">
       <TopDock
         view={activeSlug ? 'trip' : 'portal'}
         theme={theme}
@@ -137,7 +137,6 @@ export function App() {
           trips={TRIPS}
           onOpenTrip={handleOpenTrip}
           onOpenLightbox={setLightboxIndex}
-          onCopyText={handleCopyText}
         />
       )}
 

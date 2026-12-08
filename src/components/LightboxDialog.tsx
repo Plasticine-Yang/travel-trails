@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowLeft02Icon, ArrowRight02Icon, Camera01Icon } from '@hugeicons/core-free-icons'
+import { ArrowLeft02Icon, ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import {
   GlassButtonGroup,
   GlassButtonGroupItem,
@@ -12,7 +12,6 @@ import {
   GlassDialogContent,
   GlassDialogDescription,
   GlassDialogFooter,
-  GlassDialogIcon,
   GlassDialogTitle,
 } from '@/components/liquid-glass/glass-dialog'
 import { assetUrl } from '@/data/trips'
@@ -60,22 +59,13 @@ export function LightboxDialog({
     >
       <GlassDialogContent className="flex max-h-[90dvh] w-[min(54rem,calc(100%-2rem))] flex-col">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <GlassDialogIcon>
-              <HugeiconsIcon
-                icon={Camera01Icon}
-                className="size-5 text-[var(--pd-color-accent)]"
-                aria-hidden="true"
-              />
-            </GlassDialogIcon>
-            <div className="flex min-w-0 flex-col gap-1">
-              <GlassDialogTitle className="!mb-0 text-base font-semibold leading-snug tabular-nums">
-                实景摄影 · {index !== null ? `${index + 1} / ${images.length}` : ''}
-              </GlassDialogTitle>
-              <GlassDialogDescription className="!mt-0 text-xs leading-relaxed text-[var(--pd-color-ink-muted)] sm:text-sm">
-                {current?.caption ?? ''}
-              </GlassDialogDescription>
-            </div>
+          <div className="flex min-w-0 flex-col gap-1">
+            <GlassDialogTitle className="!mb-0 text-base font-semibold leading-snug tabular-nums">
+              实景摄影 · {index !== null ? `${index + 1} / ${images.length}` : ''}
+            </GlassDialogTitle>
+            <GlassDialogDescription className="!mt-0 text-xs leading-relaxed text-[var(--pd-color-ink-muted)] sm:text-sm">
+              {current?.caption ?? ''}
+            </GlassDialogDescription>
           </div>
 
           {images.length > 1 && index !== null && (
@@ -97,12 +87,12 @@ export function LightboxDialog({
           )}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-hidden rounded-[var(--pd-radius-md)] border border-[var(--pd-color-border)] bg-[var(--pd-color-surface)]">
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
           {current && (
             <img
               src={assetUrl(current.src)}
               alt={current.caption}
-              className="max-h-[60dvh] w-full object-contain"
+              className="max-h-[60dvh] w-auto max-w-full rounded-[var(--pd-radius-md)] object-contain"
             />
           )}
         </div>
