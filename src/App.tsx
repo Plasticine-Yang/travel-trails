@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
-import { sweepPage } from '@/components/liquid-glass/glass-sweep'
 import { TopDock } from '@/components/TopDock'
 import { PortalView } from '@/components/PortalView'
 import { TripView } from '@/components/TripView'
@@ -8,7 +7,7 @@ import { LightboxDialog } from '@/components/LightboxDialog'
 import { TRIPS, type TripRecord } from '@/data/trips'
 
 function readInitialTheme(): 'light' | 'dark' {
-  if (typeof window === 'undefined') return 'dark'
+  if (typeof window === 'undefined') return 'light'
   const attr = document.documentElement.getAttribute('data-theme')
   if (attr === 'light' || attr === 'dark') return attr
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
@@ -34,7 +33,6 @@ export function App() {
   const [activeSlug, setActiveSlug] = useState<string | null>(readInitialSlug)
   const [activeDay, setActiveDay] = useState<string>('all')
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  const videoSectionRef = useRef<HTMLElement | null>(null)
 
   const currentTrip: TripRecord =
     TRIPS.find((t) => t.slug === activeSlug) ?? TRIPS[0]
@@ -66,36 +64,26 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  const navigateWithSweep = useCallback((nextSlug: string | null) => {
-    const apply = () => {
-      setActiveSlug(nextSlug)
-      setActiveDay('all')
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
-      const nextHash = nextSlug ? `#/trip/${nextSlug}` : '#/'
-      if (window.location.hash !== nextHash) {
-        window.history.pushState(null, '', nextHash)
-      }
+  const navigate = useCallback((nextSlug: string | null) => {
+    setActiveSlug(nextSlug)
+    setActiveDay('all')
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    const nextHash = nextSlug ? `#/trip/${nextSlug}` : '#/'
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash)
     }
-
-    const swept = sweepPage({
-      from: nextSlug ? 'bottom' : 'top',
-      at: { x: window.innerWidth / 2, y: nextSlug ? window.innerHeight * 0.65 : 32 },
-      work: new Promise<void>((resolve) => setTimeout(resolve, 60)),
-      change: apply,
-    })
-    if (!swept) apply()
   }, [])
 
   const handleOpenTrip = useCallback(
     (trip: TripRecord) => {
-      navigateWithSweep(trip.slug)
+      navigate(trip.slug)
     },
-    [navigateWithSweep]
+    [navigate]
   )
 
   const handleBackHome = useCallback(() => {
-    navigateWithSweep(null)
-  }, [navigateWithSweep])
+    navigate(null)
+  }, [navigate])
 
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
@@ -104,7 +92,7 @@ export function App() {
   const handleCopyText = useCallback((label: string, text: string) => {
     if (navigator.clipboard?.writeText) {
       void navigator.clipboard.writeText(text).then(() => {
-        toast({ title: `已复制${label}`, description: '可直接粘贴到微信或备忘录分享' })
+        toast({ title: `已复制${label}`, description: '可直接粘贴分享' })
       })
     } else {
       toast({ title: `已准备好${label}`, description: text.slice(0, 48) })
@@ -120,7 +108,7 @@ export function App() {
   )
 
   return (
-    <div className="spatial-canvas min-h-dvh w-full overflow-x-clip text-[var(--ink)] transition-colors duration-300">
+    <div className="ice-canvas min-h-dvh w-full text-[var(--pd-color-ink)] transition-colors duration-200">
       <TopDock
         view={activeSlug ? 'trip' : 'portal'}
         theme={theme}
@@ -128,10 +116,6 @@ export function App() {
         onBackHome={handleBackHome}
         activeDay={activeDay}
         onDayChange={setActiveDay}
-        onOpenGallery={() => setLightboxIndex(0)}
-        onScrollVideo={() =>
-          videoSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
         onCopySummary={() =>
           handleCopyText(
             '行程速览',
@@ -147,7 +131,6 @@ export function App() {
           onDayChange={setActiveDay}
           onOpenLightbox={setLightboxIndex}
           onOpenImageBySrc={handleOpenImageBySrc}
-          videoSectionRef={videoSectionRef}
         />
       ) : (
         <PortalView
@@ -158,7 +141,7 @@ export function App() {
         />
       )}
 
-      <footer className="mx-auto max-w-[1360px] border-t border-[var(--hairline)] px-4 py-8 text-center text-xs text-[var(--ink-muted)] sm:px-6">
+      <footer className="mx-auto max-w-[920px] border-t border-[var(--pd-color-border)] px-5 py-8 text-xs text-[var(--pd-color-ink-muted)]">
         Travel Trails
       </footer>
 

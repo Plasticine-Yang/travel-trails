@@ -1,32 +1,15 @@
 import { useRef, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Airplane01Icon,
-  ArrowRight02Icon,
-  Building03Icon,
-  Bus01Icon,
+  ArrowDown01Icon,
   Camera01Icon,
   Location01Icon,
   PlayIcon,
-  Restaurant01Icon,
   Shield01Icon,
-  SparklesIcon,
 } from '@hugeicons/core-free-icons'
-import {
-  GlassButton,
-  GlassCard,
-} from '@/components/liquid-glass'
-import {
-  GlassAccordion,
-  GlassAccordionContent,
-  GlassAccordionItem,
-  GlassAccordionList,
-  GlassAccordionNext,
-  GlassAccordionPrevious,
-  GlassAccordionTrigger,
-} from '@/components/liquid-glass/glass-accordion'
+import { GlassButton } from '@/components/liquid-glass'
 import { TimelineBoard } from '@/components/TimelineBoard'
-import { assetUrl, type StopItem, type StopKind, type TripRecord } from '@/data/trips'
+import { assetUrl, type StopItem, type TripRecord } from '@/data/trips'
 
 interface TripViewProps {
   trip: TripRecord
@@ -34,33 +17,6 @@ interface TripViewProps {
   onDayChange: (day: string) => void
   onOpenLightbox: (index: number) => void
   onOpenImageBySrc: (src: string) => void
-  videoSectionRef: React.RefObject<HTMLElement | null>
-}
-
-const KIND_META: Record<
-  StopKind,
-  { icon: typeof Location01Icon; pill: string }
-> = {
-  flight: {
-    icon: Airplane01Icon,
-    pill: 'bg-violet-500/14 text-violet-700 dark:text-violet-300',
-  },
-  hotel: {
-    icon: Building03Icon,
-    pill: 'bg-slate-500/14 text-slate-700 dark:text-slate-300',
-  },
-  food: {
-    icon: Restaurant01Icon,
-    pill: 'bg-amber-500/14 text-amber-800 dark:text-amber-300',
-  },
-  spot: {
-    icon: Camera01Icon,
-    pill: 'bg-sky-500/14 text-sky-700 dark:text-sky-300',
-  },
-  transit: {
-    icon: Bus01Icon,
-    pill: 'bg-emerald-500/14 text-emerald-700 dark:text-emerald-300',
-  },
 }
 
 function formatSec(sec: number): string {
@@ -75,10 +31,10 @@ export function TripView({
   onDayChange,
   onOpenLightbox,
   onOpenImageBySrc,
-  videoSectionRef,
 }: TripViewProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const [videoOpen, setVideoOpen] = useState(true)
+  const videoSectionRef = useRef<HTMLElement | null>(null)
+  const [videoOpen, setVideoOpen] = useState(false)
   const [activeChapter, setActiveChapter] = useState(0)
   const [highlightedStop, setHighlightedStop] = useState<string | null>(null)
 
@@ -121,201 +77,166 @@ export function TripView({
     if (idx !== activeChapter) setActiveChapter(idx)
   }
 
-  const renderStopCard = (stop: StopItem, dayAccent: string) => {
-    const meta = KIND_META[stop.kind]
+  const renderStop = (stop: StopItem) => {
     const isHighlighted = highlightedStop === stop.id
 
     return (
-      <article
-        key={stop.id}
-        id={stop.id}
-        className={`apple-panel flex flex-col justify-between gap-3.5 rounded-[24px] p-4 transition-all duration-300 ${
-          isHighlighted ? 'stop-highlight ring-2 ring-sky-500/60' : ''
-        }`}
-      >
-        <div className="space-y-3">
-          {/* Card Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-2">
-              <span
-                className="inline-flex size-6 items-center justify-center rounded-full text-[11px] font-bold text-white tabular-nums"
-                style={{ backgroundColor: dayAccent }}
-              >
+      <li key={stop.id} className="list-none">
+        <article
+          id={stop.id}
+          className={`grid grid-cols-1 gap-3 rounded-[var(--pd-radius-md)] py-6 transition-colors duration-200 sm:grid-cols-[172px_minmax(0,1fr)] sm:gap-8 ${
+            isHighlighted ? 'stop-highlight px-3 -mx-3' : ''
+          }`}
+        >
+          {/* Left meta column: step number, time, duration */}
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:flex-col sm:gap-1">
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono text-xs font-semibold text-[var(--pd-color-accent)] tabular-nums">
                 {stop.stepNo}
               </span>
-              <span className="text-xs font-semibold tabular-nums text-[var(--ink)]">
+              <span className="font-mono text-sm font-medium text-[var(--pd-color-ink)] tabular-nums">
                 {stop.timeSpan}
               </span>
             </div>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${meta.pill}`}
-            >
-              <HugeiconsIcon icon={meta.icon} className="size-3" />
+            <span className="text-xs text-[var(--pd-color-ink-muted)]">
               {stop.duration} · {stop.badge}
             </span>
           </div>
 
-          {/* Title & Location */}
-          <div>
-            <h3 className="text-[15.5px] font-semibold leading-snug text-[var(--ink)]">
-              {stop.title}
-            </h3>
-            <div className="mt-1 flex items-center gap-1 text-xs text-[var(--ink-muted)]">
-              <HugeiconsIcon icon={Location01Icon} className="size-3.5 shrink-0" />
-              <span>{stop.location}</span>
+          {/* Right editorial content */}
+          <div className="min-w-0 space-y-3">
+            <div>
+              <h3 className="text-[17px] font-semibold leading-snug text-[var(--pd-color-ink)]">
+                {stop.title}
+              </h3>
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--pd-color-ink-muted)]">
+                <HugeiconsIcon icon={Location01Icon} className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{stop.location}</span>
+              </p>
+            </div>
+
+            <ul className="max-w-[64ch] space-y-1.5 text-sm leading-[1.65] text-[var(--pd-color-ink)]">
+              {stop.lines.map((line, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="mt-2.5 size-1 shrink-0 rounded-full bg-[var(--pd-color-ink-muted)]"
+                  />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+
+            {stop.image && (
+              <figure className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => onOpenImageBySrc(stop.image!)}
+                  className="group block aspect-[16/10] w-full max-w-[540px] overflow-hidden rounded-[var(--pd-radius-md)] bg-[var(--pd-color-surface)] text-left"
+                >
+                  <img
+                    src={assetUrl(stop.image)}
+                    alt={stop.imageCaption ?? stop.title}
+                    className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                </button>
+                {stop.imageCaption && (
+                  <figcaption className="mt-2 max-w-[540px] text-xs text-[var(--pd-color-ink-muted)]">
+                    {stop.imageCaption}
+                  </figcaption>
+                )}
+              </figure>
+            )}
+          </div>
+        </article>
+
+        {/* Quiet transit connector between stops */}
+        {stop.connectorAfter && (
+          <div className="grid grid-cols-1 border-t border-dashed border-[var(--pd-color-border)] py-2.5 text-xs text-[var(--pd-color-ink-muted)] sm:grid-cols-[172px_minmax(0,1fr)] sm:gap-8">
+            <span className="hidden sm:inline" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-2 tabular-nums">
+              <span className="font-medium text-[var(--pd-color-ink)]">
+                ↓ {stop.connectorAfter.distance}
+              </span>
+              <span>·</span>
+              <span>{stop.connectorAfter.duration}</span>
             </div>
           </div>
-
-          {/* Real Scenic Photo (click to open GlassDialog Lightbox) */}
-          {stop.image && (
-            <button
-              type="button"
-              onClick={() => onOpenImageBySrc(stop.image!)}
-              className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--hairline)] bg-black/10 text-left"
-            >
-              <img
-                src={assetUrl(stop.image)}
-                alt={stop.imageCaption ?? stop.title}
-                loading="lazy"
-                className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <span className="absolute right-2.5 bottom-2.5 rounded-full border border-white/25 bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md transition group-hover:bg-black/65">
-                放大实景
-              </span>
-            </button>
-          )}
-
-          {/* Details */}
-          <ul className="space-y-1.5 text-[12.5px] leading-relaxed text-[var(--ink-secondary)]">
-            {stop.lines.map((line, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <span
-                  className="mt-1.5 size-1.5 shrink-0 rounded-full opacity-80"
-                  style={{ backgroundColor: dayAccent }}
-                />
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </article>
+        )}
+      </li>
     )
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-8 px-4 pt-6 pb-20 sm:px-6">
-      {/* Trip Hero Stage — vivid Lao Jun Shan panorama behind clear WebGL2 GlassCards & GlassButtons */}
-      <section className="relative overflow-hidden rounded-[34px] border border-[var(--hairline-strong)] shadow-xl">
-        <img
-          src={assetUrl(trip.cover)}
-          alt={trip.title}
-          className="absolute inset-0 size-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/48 to-black/30"
-        />
+    <main className="mx-auto flex w-full max-w-[920px] flex-col gap-12 px-5 py-8 sm:gap-14 sm:py-12">
+      {/* Clean Editorial Trip Header with unified 40px Liquid Glass utility controls */}
+      <section aria-labelledby="trip-title" className="flex flex-col gap-5">
+        <div className="space-y-3">
+          <p className="text-sm font-medium tabular-nums text-[var(--pd-color-ink-muted)]">
+            {trip.dates} · {trip.days} 天 {trip.nights} 晚 · 全程无牛肉
+          </p>
+          <h1
+            id="trip-title"
+            className="text-[clamp(1.75rem,3.8vw,2.5rem)] font-semibold leading-[1.2] tracking-tight text-[var(--pd-color-ink)]"
+          >
+            {trip.title}
+          </h1>
+          <p className="text-sm text-[var(--pd-color-ink-muted)]">{trip.route}</p>
+        </div>
 
-        <div className="relative z-10 grid gap-6 p-5 sm:p-9 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-end">
-          <div className="min-w-0 space-y-4 text-white">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-white/90">
-              <span className="rounded-full border border-white/20 bg-white/12 px-3 py-1 backdrop-blur-md">
-                {trip.dates}
-              </span>
-              <span className="rounded-full border border-white/20 bg-white/12 px-3 py-1 backdrop-blur-md">
-                全程无牛肉
-              </span>
-            </div>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <GlassButton
+            size="md"
+            material="tinted"
+            className="bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]"
+            icon={<HugeiconsIcon icon={PlayIcon} aria-hidden="true" />}
+            onClick={() => {
+              setVideoOpen(true)
+              requestAnimationFrame(() => {
+                videoSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              })
+            }}
+          >
+            视频导览 ({formatSec(trip.video.duration)})
+          </GlassButton>
 
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">{trip.title}</h1>
-            <p className="max-w-2xl text-xs leading-relaxed text-white/85 sm:text-sm">
-              {trip.route}
-            </p>
+          <GlassButton
+            size="md"
+            icon={<HugeiconsIcon icon={Camera01Icon} aria-hidden="true" />}
+            onClick={() => onOpenLightbox(0)}
+          >
+            实景图集 ({trip.gallery.length})
+          </GlassButton>
 
-            {/* Unified 40px (md) GlassButton row with gap-2 (8px) */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <GlassButton
-                size="md"
-                material="tinted"
-                className="bg-sky-500 text-white"
-                icon={<HugeiconsIcon icon={PlayIcon} />}
-                onClick={() => {
-                  setVideoOpen(true)
-                  videoSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }}
-              >
-                视频导览
-              </GlassButton>
-              <GlassButton
-                size="md"
-                icon={<HugeiconsIcon icon={Camera01Icon} />}
-                onClick={() => onOpenLightbox(0)}
-              >
-                实景图集 ({trip.gallery.length})
-              </GlassButton>
-              <GlassButton
-                size="md"
-                icon={<HugeiconsIcon icon={Shield01Icon} />}
-                onClick={() => {
-                  document.getElementById('audit-section')?.scrollIntoView({ behavior: 'smooth' })
-                }}
-              >
-                避坑要点
-              </GlassButton>
-            </div>
-          </div>
-
-          <div className="grid min-w-0 grid-cols-2 gap-3">
-            <GlassCard className="p-4 text-[var(--ink)]">
-              <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
-                去程 / 回程
-              </div>
-              <div className="mt-1.5 text-lg font-semibold tabular-nums text-[var(--ink)]">
-                CZ3363 / 3395
-              </div>
-              <div className="mt-1 text-[11px] text-[var(--ink-muted)]">广州 ⇄ 洛阳 · 郑州直飞</div>
-            </GlassCard>
-            <GlassCard className="p-4 text-[var(--ink)]">
-              <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
-                路线规模
-              </div>
-              <div className="mt-1.5 text-lg font-semibold tabular-nums text-[var(--ink)]">
-                4 天 · 19 站
-              </div>
-              <div className="mt-1 text-[11px] text-[var(--ink-muted)]">含高铁、直通车与包车</div>
-            </GlassCard>
-          </div>
+          <GlassButton
+            size="md"
+            icon={<HugeiconsIcon icon={Shield01Icon} aria-hidden="true" />}
+            onClick={() => {
+              document.getElementById('audit-section')?.scrollIntoView({ behavior: 'smooth' })
+            }}
+          >
+            避坑要点 ({trip.auditNotes.length})
+          </GlassButton>
         </div>
       </section>
 
-      {/* Video Tour Panel */}
-      <section
-        ref={videoSectionRef}
-        className="apple-panel rounded-[28px] p-5 sm:p-6"
-        aria-label="行程视频导览"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
-              <HugeiconsIcon icon={PlayIcon} className="size-4" />
-            </div>
-            <div>
-              <h2 className="text-[17px] font-semibold tracking-tight text-[var(--ink)]">
-                视频导览
-              </h2>
-              <p className="text-xs text-[var(--ink-muted)] tabular-nums">
-                {formatSec(trip.video.duration)}
-              </p>
-            </div>
+      {/* Collapsible Video Tour */}
+      <section ref={videoSectionRef} aria-label="行程视频导览">
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--pd-color-border)] pb-3">
+          <div className="flex items-baseline gap-3">
+            <h2 className="text-base font-semibold text-[var(--pd-color-ink)]">视频导览</h2>
+            <span className="font-mono text-xs tabular-nums text-[var(--pd-color-ink-muted)]">
+              {formatSec(trip.video.duration)}
+            </span>
           </div>
           <GlassButton size="sm" onClick={() => setVideoOpen((v) => !v)}>
-            {videoOpen ? '收起视频' : '展开视频'}
+            {videoOpen ? '收起' : '展开播放'}
           </GlassButton>
         </div>
 
         {videoOpen && (
-          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.9fr)]">
-            <div className="overflow-hidden rounded-2xl border border-[var(--hairline)] bg-black">
+          <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <div className="overflow-hidden rounded-[var(--pd-radius-md)] bg-[var(--pd-color-surface)]">
               <video
                 ref={videoRef}
                 controls
@@ -329,205 +250,161 @@ export function TripView({
               </video>
             </div>
 
-            <aside className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-subtle)] p-3.5">
-              <div className="px-1 pb-1">
-                <span className="text-xs font-semibold text-[var(--ink)]">分日章节</span>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                {trip.video.chapters.map((ch, idx) => {
-                  const isActive = idx === activeChapter
-                  return (
-                    <button
-                      key={ch.label}
-                      type="button"
-                      onClick={() => handleSeekChapter(idx, ch.start)}
-                      className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all ${
-                        isActive
-                          ? 'border-sky-500/45 bg-sky-500/14 text-[var(--ink)] shadow-xs'
-                          : 'border-transparent bg-transparent text-[var(--ink-secondary)] hover:border-[var(--hairline)] hover:bg-[var(--surface)]'
-                      }`}
-                    >
-                      <span
-                        className="size-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: `var(--${ch.day})` }}
-                      />
-                      <span className="w-11 shrink-0 font-mono text-xs tabular-nums opacity-75">
-                        {formatSec(ch.start)}
-                      </span>
-                      <span className="truncate text-xs font-medium">{ch.label}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </aside>
+            <div className="flex flex-col divide-y divide-[var(--pd-color-border)] border-y border-[var(--pd-color-border)]">
+              {trip.video.chapters.map((ch, idx) => {
+                const isActive = idx === activeChapter
+                return (
+                  <button
+                    key={ch.label}
+                    type="button"
+                    onClick={() => handleSeekChapter(idx, ch.start)}
+                    className={`flex min-h-11 items-center gap-3 px-2 py-2 text-left text-sm transition-colors duration-150 ${
+                      isActive
+                        ? 'font-medium text-[var(--pd-color-accent)]'
+                        : 'text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)]'
+                    }`}
+                  >
+                    <span className="w-12 shrink-0 font-mono text-xs tabular-nums">
+                      {formatSec(ch.start)}
+                    </span>
+                    <span className="truncate">{ch.label}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
         )}
       </section>
 
-      {/* 4-Day Timeline Matrix */}
+      {/* Minimalist 4-Day Timeline */}
       <TimelineBoard days={trip.timeline} onSelectStop={handleSelectStop} />
 
-      {/* Day-by-Day Route Flow */}
-      <section className="flex flex-col gap-8" aria-label="分日实景路线">
+      {/* Day-by-Day Vertical Editorial Itinerary */}
+      <section className="flex flex-col gap-14" aria-label="分日行程详单">
         {visibleDays.map((day) => (
-          <div key={day.id} id={`day-${day.id}`} className="flex flex-col gap-4">
-            {/* Day Header */}
-            <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+          <div key={day.id} id={`day-${day.id}`} className="flex flex-col">
+            <header className="flex flex-wrap items-end justify-between gap-4 border-t-2 border-[var(--pd-color-ink)] pt-6 pb-4">
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="rounded-full px-3 py-0.5 text-xs font-bold tracking-wide text-white"
-                    style={{ backgroundColor: day.accent }}
-                  >
-                    {day.label}
-                  </span>
-                  <span className="text-xs font-medium text-[var(--ink-muted)]">{day.date}</span>
-                </div>
-                <h2 className="text-xl font-semibold tracking-tight text-[var(--ink)] sm:text-2xl">
+                <p className="font-mono text-xs font-semibold tracking-wider text-[var(--pd-color-accent)]">
+                  {day.label} · {day.date}
+                </p>
+                <h2 className="text-xl font-semibold tracking-tight text-[var(--pd-color-ink)] sm:text-2xl">
                   {day.title}
                 </h2>
-                <p className="text-xs text-[var(--ink-secondary)] sm:text-sm">{day.subtitle}</p>
+                <p className="max-w-[66ch] text-sm text-[var(--pd-color-ink-muted)]">
+                  {day.subtitle}
+                </p>
               </div>
               {activeDay !== 'all' && (
                 <GlassButton size="sm" onClick={() => onDayChange('all')}>
                   查看全部 4 天
                 </GlassButton>
               )}
-            </div>
+            </header>
 
-            {/* Responsive Stop Cards Grid with Distance & Duration Connector Pills */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {day.stops.map((stop) => (
-                <div key={stop.id} className="flex flex-col gap-2">
-                  {renderStopCard(stop, day.accent)}
-                  {stop.connectorAfter && (
-                    <div className="flex items-center justify-center gap-2 py-0.5 text-[11.5px] text-[var(--ink-muted)]">
-                      <span className="h-px flex-1 bg-[var(--hairline)]" />
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface)] px-3 py-1 font-medium text-[var(--ink-secondary)]">
-                        <span className="font-semibold" style={{ color: day.accent }}>
-                          {stop.connectorAfter.distance}
-                        </span>
-                        <span>·</span>
-                        <span>{stop.connectorAfter.duration}</span>
-                        <HugeiconsIcon icon={ArrowRight02Icon} className="size-3 opacity-65" />
-                      </span>
-                      <span className="h-px flex-1 bg-[var(--hairline)]" />
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+            <ol className="divide-y divide-[var(--pd-color-border)] border-t border-[var(--pd-color-border)]">
+              {day.stops.map((stop) => renderStop(stop))}
+            </ol>
 
-            {/* Day Branch Alternatives / Comparison via GlassAccordion (tiles variant) */}
+            {/* Optional Day Branch Alternatives via native <details> */}
             {day.branch && (
-              <div className="apple-panel min-w-0 overflow-hidden rounded-[24px] p-4 sm:p-5">
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <HugeiconsIcon icon={SparklesIcon} className="size-4 text-sky-500" />
-                  <span className="text-sm font-semibold text-[var(--ink)]">
-                    {day.branch.tag}
-                  </span>
-                </div>
-
-                <GlassAccordion
-                  variant="tiles"
-                  defaultValue={day.branch.items[0] ? [day.branch.items[0].title] : []}
-                >
-                  <GlassAccordionList>
+              <details className="group mt-4 border-y border-[var(--pd-color-border)]">
+                <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 text-sm font-medium text-[var(--pd-color-ink)] hover:text-[var(--pd-color-accent)]">
+                  <span>{day.branch.tag}</span>
+                  <HugeiconsIcon
+                    icon={ArrowDown01Icon}
+                    className="size-4 shrink-0 text-[var(--pd-color-ink-muted)] transition-transform duration-200 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="space-y-4 pb-5 pt-1">
+                  <p className="text-xs leading-relaxed text-[var(--pd-color-ink-muted)]">
+                    {day.branch.note}
+                  </p>
+                  <ul className="divide-y divide-[var(--pd-color-border)] border-t border-[var(--pd-color-border)]">
                     {day.branch.items.map((item) => (
-                      <GlassAccordionItem key={item.title} value={item.title}>
-                        <GlassAccordionTrigger className="text-sm font-semibold">
-                          {item.title}
-                        </GlassAccordionTrigger>
-                        <GlassAccordionContent>
-                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                            {item.image && (
-                              <button
-                                type="button"
-                                onClick={() => onOpenImageBySrc(item.image!)}
-                                className="group relative h-24 w-36 shrink-0 overflow-hidden rounded-xl border border-[var(--hairline)]"
-                              >
-                                <img
-                                  src={assetUrl(item.image)}
-                                  alt={item.imageCaption ?? item.title}
-                                  loading="lazy"
-                                  className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                />
-                              </button>
-                            )}
-                            <p className="text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-[13px]">
-                              {item.detail}
-                            </p>
-                          </div>
-                        </GlassAccordionContent>
-                      </GlassAccordionItem>
+                      <li key={item.title} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start">
+                        {item.image && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenImageBySrc(item.image!)}
+                            className="aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-surface)]"
+                          >
+                            <img
+                              src={assetUrl(item.image)}
+                              alt={item.imageCaption ?? item.title}
+                              loading="lazy"
+                              className="size-full object-cover"
+                            />
+                          </button>
+                        )}
+                        <div className="min-w-0 space-y-1">
+                          <h3 className="text-sm font-semibold text-[var(--pd-color-ink)]">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs leading-relaxed text-[var(--pd-color-ink-muted)] sm:text-sm">
+                            {item.detail}
+                          </p>
+                        </div>
+                      </li>
                     ))}
-                  </GlassAccordionList>
-                </GlassAccordion>
-              </div>
+                  </ul>
+                </div>
+              </details>
             )}
 
-            {/* Day-to-Day U-Turn Bridge (shown in全景 mode) */}
+            {/* Quiet day-to-day bridge note */}
             {activeDay === 'all' && day.uturnAfter && (
-              <div className="flex items-center justify-center py-2">
-                <div className="inline-flex flex-col items-center gap-1 rounded-3xl border border-[var(--hairline-strong)] bg-[var(--surface)] px-6 py-3 text-center shadow-xs sm:flex-row sm:gap-3 sm:text-left">
-                  <span className="text-xs font-semibold text-[var(--ink)]">
-                    {day.uturnAfter.title}
-                  </span>
-                  <span className="hidden text-[var(--hairline-strong)] sm:inline">|</span>
-                  <span className="text-xs text-[var(--ink-muted)]">{day.uturnAfter.detail}</span>
-                </div>
+              <div className="mt-6 rounded-[var(--pd-radius-md)] bg-[var(--pd-color-surface)] px-4 py-3.5 text-xs leading-relaxed text-[var(--pd-color-ink-muted)]">
+                <span className="font-semibold text-[var(--pd-color-ink)]">
+                  {day.uturnAfter.title}
+                </span>
+                <span className="mx-2">—</span>
+                <span>{day.uturnAfter.detail}</span>
               </div>
             )}
           </div>
         ))}
       </section>
 
-      {/* Audit & Adjustments Section */}
+      {/* Audit & Adjustments — clean native <details> hairline list */}
       <section
         id="audit-section"
-        aria-label="避坑与行程调整"
-        className="apple-panel min-w-0 overflow-hidden rounded-[28px] p-5 sm:p-7"
+        aria-labelledby="audit-heading"
+        className="border-t-2 border-[var(--pd-color-ink)] pt-6"
       >
-        <div className="mb-4 flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/14 text-emerald-600 dark:text-emerald-400">
-            <HugeiconsIcon icon={Shield01Icon} className="size-4.5" />
-          </div>
-          <h2 className="text-lg font-semibold tracking-tight text-[var(--ink)]">
-            避坑与行程调整
-          </h2>
-        </div>
-
-        <GlassAccordion
-          variant="tiles"
-          defaultValue={trip.auditNotes[0] ? [trip.auditNotes[0].id] : []}
+        <h2
+          id="audit-heading"
+          className="mb-4 text-xl font-semibold tracking-tight text-[var(--pd-color-ink)]"
         >
-          <div className="flex flex-col gap-4">
-            <GlassAccordionList>
-              {trip.auditNotes.map((note, idx) => (
-                <GlassAccordionItem key={note.id} value={note.id}>
-                  <GlassAccordionTrigger className="text-sm font-semibold">
-                    {idx + 1}. {note.title}
-                  </GlassAccordionTrigger>
-                  <GlassAccordionContent>
-                    <div className="space-y-2 pt-1">
-                      <div className="text-[11.5px] font-medium text-sky-600 dark:text-sky-400">
-                        实测来源：{note.source}
-                      </div>
-                      <p className="text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-[13.5px]">
-                        {note.summary}
-                      </p>
-                    </div>
-                  </GlassAccordionContent>
-                </GlassAccordionItem>
-              ))}
-            </GlassAccordionList>
+          避坑与行程调整
+        </h2>
 
-            <div className="flex items-center justify-end gap-2">
-              <GlassAccordionPrevious size="sm" aria-label="上一条" />
-              <GlassAccordionNext size="sm" aria-label="下一条" />
-            </div>
-          </div>
-        </GlassAccordion>
+        <div className="divide-y divide-[var(--pd-color-border)] border-y border-[var(--pd-color-border)]">
+          {trip.auditNotes.map((note, idx) => (
+            <details key={note.id} open={idx === 0} className="group">
+              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3.5 text-sm font-medium text-[var(--pd-color-ink)] hover:text-[var(--pd-color-accent)]">
+                <span>
+                  <span className="mr-2 font-mono text-xs text-[var(--pd-color-accent)] tabular-nums">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  {note.title}
+                </span>
+                <HugeiconsIcon
+                  icon={ArrowDown01Icon}
+                  className="size-4 shrink-0 text-[var(--pd-color-ink-muted)] transition-transform duration-200 group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="space-y-1.5 pb-4 pl-6 text-sm leading-relaxed">
+                <p className="text-xs text-[var(--pd-color-ink-muted)]">
+                  来源：{note.source}
+                </p>
+                <p className="max-w-[66ch] text-[var(--pd-color-ink)]">{note.summary}</p>
+              </div>
+            </details>
+          ))}
+        </div>
       </section>
     </main>
   )

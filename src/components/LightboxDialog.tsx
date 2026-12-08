@@ -58,17 +58,21 @@ export function LightboxDialog({
         if (!nextOpen) onClose()
       }}
     >
-      <GlassDialogContent className="w-[min(54rem,calc(100%-2rem))] max-h-[90dvh] flex flex-col">
+      <GlassDialogContent className="flex max-h-[90dvh] w-[min(54rem,calc(100%-2rem))] flex-col">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <GlassDialogIcon>
-              <HugeiconsIcon icon={Camera01Icon} className="size-5 text-sky-500" />
+              <HugeiconsIcon
+                icon={Camera01Icon}
+                className="size-5 text-[var(--pd-color-accent)]"
+                aria-hidden="true"
+              />
             </GlassDialogIcon>
             <div className="flex min-w-0 flex-col gap-1">
-              <GlassDialogTitle className="!mb-0 text-base font-semibold leading-snug">
+              <GlassDialogTitle className="!mb-0 text-base font-semibold leading-snug tabular-nums">
                 实景摄影 · {index !== null ? `${index + 1} / ${images.length}` : ''}
               </GlassDialogTitle>
-              <GlassDialogDescription className="!mt-0 text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
+              <GlassDialogDescription className="!mt-0 text-xs leading-relaxed text-[var(--pd-color-ink-muted)] sm:text-sm">
                 {current?.caption ?? ''}
               </GlassDialogDescription>
             </div>
@@ -80,20 +84,20 @@ export function LightboxDialog({
                 aria-label="上一张"
                 onClick={() => onChangeIndex((index - 1 + images.length) % images.length)}
               >
-                <HugeiconsIcon icon={ArrowLeft02Icon} />
+                <HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden="true" />
               </GlassButtonGroupItem>
               <GlassButtonGroupSeparator />
               <GlassButtonGroupItem
                 aria-label="下一张"
                 onClick={() => onChangeIndex((index + 1) % images.length)}
               >
-                <HugeiconsIcon icon={ArrowRight02Icon} />
+                <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden="true" />
               </GlassButtonGroupItem>
             </GlassButtonGroup>
           )}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-[var(--hairline)] bg-black/25">
+        <div className="min-h-0 flex-1 overflow-hidden rounded-[var(--pd-radius-md)] border border-[var(--pd-color-border)] bg-[var(--pd-color-surface)]">
           {current && (
             <img
               src={assetUrl(current.src)}
@@ -109,16 +113,17 @@ export function LightboxDialog({
               <button
                 key={img.src}
                 type="button"
+                aria-label={`切换到第 ${i + 1} 张`}
                 onClick={() => onChangeIndex(i)}
-                className={`relative h-12 w-18 shrink-0 overflow-hidden rounded-xl border transition-all ${
+                className={`h-11 w-16 shrink-0 overflow-hidden rounded-[var(--pd-radius-sm)] border transition-opacity duration-150 ${
                   i === index
-                    ? 'border-sky-500 ring-2 ring-sky-500/35 opacity-100'
-                    : 'border-[var(--hairline)] opacity-60 hover:opacity-100'
+                    ? 'border-[var(--pd-color-accent)] opacity-100'
+                    : 'border-[var(--pd-color-border)] opacity-55 hover:opacity-100'
                 }`}
               >
                 <img
                   src={assetUrl(img.src)}
-                  alt={img.caption}
+                  alt=""
                   className="size-full object-cover"
                 />
               </button>

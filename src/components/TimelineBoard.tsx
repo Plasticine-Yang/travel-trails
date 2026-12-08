@@ -1,6 +1,4 @@
 import { useState } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Clock01Icon } from '@hugeicons/core-free-icons'
 import { GlassTabs } from '@/components/liquid-glass'
 import type { StopKind, TimelineDay } from '@/data/trips'
 
@@ -15,32 +13,12 @@ const SPAN_MIN = END_MIN - START_MIN
 
 const TICKS = [7, 9, 11, 13, 15, 17, 19, 21, 23]
 
-const KIND_STYLES: Record<StopKind, { bg: string; dot: string; label: string }> = {
-  spot: {
-    bg: 'bg-sky-500/18 text-sky-900 dark:bg-sky-400/22 dark:text-sky-100 border-sky-500/30',
-    dot: 'bg-sky-500',
-    label: '景点游玩',
-  },
-  food: {
-    bg: 'bg-amber-500/18 text-amber-950 dark:bg-amber-400/22 dark:text-amber-100 border-amber-500/30',
-    dot: 'bg-amber-500',
-    label: '地道美食',
-  },
-  transit: {
-    bg: 'bg-emerald-500/16 text-emerald-950 dark:bg-emerald-400/20 dark:text-emerald-100 border-emerald-500/30',
-    dot: 'bg-emerald-500',
-    label: '索道 / 交通',
-  },
-  flight: {
-    bg: 'bg-violet-500/18 text-violet-950 dark:bg-violet-400/22 dark:text-violet-100 border-violet-500/30',
-    dot: 'bg-violet-500',
-    label: '往返航班',
-  },
-  hotel: {
-    bg: 'bg-slate-500/14 text-slate-900 dark:bg-slate-400/18 dark:text-slate-100 border-slate-500/25',
-    dot: 'bg-slate-500',
-    label: '酒店住宿',
-  },
+const KIND_LABEL: Record<StopKind, string> = {
+  spot: '景点',
+  food: '餐食',
+  transit: '交通',
+  flight: '航班',
+  hotel: '住宿',
 }
 
 function toMin(hhmm: string): number {
@@ -49,61 +27,58 @@ function toMin(hhmm: string): number {
 }
 
 export function TimelineBoard({ days, onSelectStop }: TimelineBoardProps) {
-  const [readout, setReadout] = useState('07:00 – 24:00 · 悬停或点击时段查看详情')
+  const [readout, setReadout] = useState('07:00 – 24:00 · 悬停或点击时段跳转至对应站点')
   const [mobileDay, setMobileDay] = useState<string>(days[0]?.dayId ?? 'd1')
 
   const activeMobile = days.find((d) => d.dayId === mobileDay) ?? days[0]
 
   return (
-    <section
-      aria-label="四天时间轴总览"
-      className="apple-panel rounded-[28px] p-5 sm:p-6"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
-            <HugeiconsIcon icon={Clock01Icon} className="size-4" />
-          </div>
-          <div>
-            <h2 className="text-[17px] font-semibold tracking-tight text-[var(--ink)]">
-              四天时间轴
-            </h2>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ink-secondary)]">
-          {(['spot', 'food', 'transit', 'flight', 'hotel'] as StopKind[]).map((k) => (
-            <span key={k} className="inline-flex items-center gap-1.5">
-              <i className={`size-2 rounded-full ${KIND_STYLES[k].dot}`} />
-              {KIND_STYLES[k].label}
-            </span>
-          ))}
+    <section aria-labelledby="timeline-heading" className="space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--pd-color-border)] pb-3">
+        <h2 id="timeline-heading" className="text-base font-semibold text-[var(--pd-color-ink)]">
+          四天时间轴
+        </h2>
+        <div className="flex items-center gap-4 text-xs text-[var(--pd-color-ink-muted)]">
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="accent-tint inline-block size-2.5 rounded-[2px] border"
+            />
+            核心景点
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="inline-block size-2.5 rounded-[2px] border border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)]"
+            />
+            交通 · 餐食 · 住宿
+          </span>
         </div>
       </div>
 
-      {/* Desktop horizontal ruler matrix */}
+      {/* Desktop horizontal ruler */}
       <div className="hidden md:block">
-        <div className="mb-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-subtle)] px-4 py-2.5 text-xs font-medium text-[var(--ink-secondary)]">
+        <p className="mb-3 truncate text-xs text-[var(--pd-color-ink-muted)] tabular-nums">
           {readout}
-        </div>
+        </p>
 
         <div className="overflow-x-auto thin-scroll">
-          <div className="min-w-[880px]">
-            {/* Ruler row */}
-            <div className="mb-2 grid grid-cols-[148px_minmax(0,1fr)] items-center gap-3">
-              <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
-                日期 / 主阵地
-              </div>
-              <div className="relative h-5">
+          <div className="min-w-[820px]">
+            {/* Ruler ticks */}
+            <div className="mb-2 grid grid-cols-[128px_minmax(0,1fr)] items-center gap-4">
+              <span className="text-[11px] font-medium text-[var(--pd-color-ink-muted)]">
+                日期
+              </span>
+              <div className="relative h-4">
                 {TICKS.map((hr) => {
                   const pct = ((hr * 60 - START_MIN) / SPAN_MIN) * 100
                   return (
                     <span
                       key={hr}
                       style={{ left: `${pct.toFixed(2)}%` }}
-                      className="absolute -translate-x-1/2 text-[11px] font-medium tabular-nums text-[var(--ink-muted)]"
+                      className="absolute -translate-x-1/2 font-mono text-[11px] tabular-nums text-[var(--pd-color-ink-muted)]"
                     >
-                      {String(hr).padStart(2, '0')}:00
+                      {String(hr).padStart(2, '0')}
                     </span>
                   )
                 })}
@@ -111,31 +86,30 @@ export function TimelineBoard({ days, onSelectStop }: TimelineBoardProps) {
             </div>
 
             {/* Day rows */}
-            <div className="flex flex-col gap-2.5">
+            <div className="divide-y divide-[var(--pd-color-border)] border-y border-[var(--pd-color-border)]">
               {days.map((day) => (
                 <div
                   key={day.dayId}
-                  className="grid grid-cols-[148px_minmax(0,1fr)] items-center gap-3"
+                  className="grid grid-cols-[128px_minmax(0,1fr)] items-center gap-4 py-2.5"
                 >
-                  <div className="flex flex-col">
-                    <span
-                      className="text-xs font-semibold tracking-tight"
-                      style={{ color: day.accent }}
-                    >
+                  <div className="min-w-0">
+                    <div className="font-mono text-xs font-semibold text-[var(--pd-color-ink)] tabular-nums">
                       {day.dayLabel}
-                    </span>
-                    <span className="text-[11px] text-[var(--ink-muted)]">{day.placeHint}</span>
+                    </div>
+                    <div className="truncate text-[11px] text-[var(--pd-color-ink-muted)]">
+                      {day.placeHint}
+                    </div>
                   </div>
 
-                  <div className="relative h-12 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-subtle)]">
-                    {/* Subtle vertical 2-hour guide lines */}
+                  <div className="relative h-12 rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-surface)]">
                     {TICKS.slice(1).map((hr) => {
                       const pct = ((hr * 60 - START_MIN) / SPAN_MIN) * 100
                       return (
                         <span
                           key={hr}
+                          aria-hidden="true"
                           style={{ left: `${pct.toFixed(2)}%` }}
-                          className="pointer-events-none absolute inset-y-0 w-px bg-[var(--hairline)]"
+                          className="pointer-events-none absolute inset-y-0 w-px bg-[var(--pd-color-border)]/70"
                         />
                       )
                     })}
@@ -143,11 +117,11 @@ export function TimelineBoard({ days, onSelectStop }: TimelineBoardProps) {
                     {day.segments.map((seg, idx) => {
                       const m0 = Math.max(START_MIN, toMin(seg.start))
                       const m1 = Math.min(END_MIN, toMin(seg.end))
-                      const dur = Math.max(25, m1 - m0)
+                      const dur = Math.max(42, m1 - m0)
                       const leftPct = ((m0 - START_MIN) / SPAN_MIN) * 100
                       const widthPct = (dur / SPAN_MIN) * 100
-                      const info = `${day.dayShort} · ${seg.start}–${seg.end} ｜ ${seg.detail}`
-                      const style = KIND_STYLES[seg.kind]
+                      const info = `${day.dayShort} · ${seg.start}–${seg.end} [${KIND_LABEL[seg.kind]}] ${seg.detail}`
+                      const isSpot = seg.kind === 'spot'
 
                       return (
                         <button
@@ -155,19 +129,23 @@ export function TimelineBoard({ days, onSelectStop }: TimelineBoardProps) {
                           type="button"
                           title={info}
                           style={{
-                            left: `calc(${leftPct.toFixed(3)}% + 2px)`,
-                            width: `calc(${widthPct.toFixed(3)}% - 4px)`,
+                            left: `calc(${leftPct.toFixed(3)}% + 1px)`,
+                            width: `calc(${widthPct.toFixed(3)}% - 2px)`,
                           }}
                           onMouseEnter={() => setReadout(info)}
                           onFocus={() => setReadout(info)}
                           onClick={() => onSelectStop(seg.stopId, day.dayId)}
-                          className={`group absolute top-1.5 bottom-1.5 flex flex-col justify-center overflow-hidden rounded-xl border px-2 text-left transition-all duration-150 hover:z-10 hover:scale-[1.02] hover:shadow-md focus-visible:outline-2 focus-visible:outline-sky-500 ${style.bg}`}
+                          className={`absolute top-0.5 bottom-0.5 flex min-w-7 flex-col justify-center overflow-hidden rounded-[var(--pd-radius-sm)] border px-2 text-left transition-colors duration-150 hover:z-10 ${
+                            isSpot
+                              ? 'accent-tint accent-tint-hover text-[var(--pd-color-ink)]'
+                              : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink)] hover:border-[var(--pd-color-ink-muted)]'
+                          }`}
                         >
-                          <span className="truncate text-[11.5px] font-semibold leading-tight">
+                          <span className="truncate text-[11px] font-medium leading-tight">
                             {seg.label}
                           </span>
-                          {dur >= 100 && (
-                            <span className="truncate text-[10px] opacity-75 tabular-nums">
+                          {dur >= 105 && (
+                            <span className="truncate font-mono text-[10px] text-[var(--pd-color-ink-muted)] tabular-nums">
                               {seg.start}–{seg.end}
                             </span>
                           )}
@@ -182,7 +160,7 @@ export function TimelineBoard({ days, onSelectStop }: TimelineBoardProps) {
         </div>
       </div>
 
-      {/* Mobile day switcher using GlassTabs */}
+      {/* Mobile GlassTabs day switcher + clean hairline schedule */}
       <div className="md:hidden">
         <div className="mb-3 flex justify-center">
           <GlassTabs
@@ -198,29 +176,38 @@ export function TimelineBoard({ days, onSelectStop }: TimelineBoardProps) {
         </div>
 
         {activeMobile && (
-          <div className="flex flex-col gap-2">
-            {activeMobile.segments.map((seg, idx) => {
-              const style = KIND_STYLES[seg.kind]
-              return (
-                <button
-                  key={`${seg.stopId}-${idx}`}
-                  type="button"
-                  onClick={() => onSelectStop(seg.stopId, activeMobile.dayId)}
-                  className="flex items-start gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-subtle)] p-3 text-left transition active:scale-[0.99]"
-                >
-                  <span className="w-20 shrink-0 pt-0.5 text-xs font-semibold tabular-nums text-[var(--ink-secondary)]">
-                    {seg.start}–{seg.end}
-                  </span>
-                  <span className={`mt-1.5 size-2 shrink-0 rounded-full ${style.dot}`} />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-[var(--ink)]">{seg.label}</div>
-                    <div className="mt-0.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-                      {seg.detail}
-                    </div>
+          <div className="divide-y divide-[var(--pd-color-border)] border-y border-[var(--pd-color-border)]">
+            {activeMobile.segments.map((seg, idx) => (
+              <button
+                key={`${seg.stopId}-${idx}`}
+                type="button"
+                onClick={() => onSelectStop(seg.stopId, activeMobile.dayId)}
+                className="flex min-h-11 w-full items-baseline gap-3 py-3 text-left transition-colors duration-150 hover:bg-[var(--pd-color-surface)]"
+              >
+                <span className="w-22 shrink-0 font-mono text-xs tabular-nums text-[var(--pd-color-ink-muted)]">
+                  {seg.start}–{seg.end}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline gap-2">
+                    <span
+                      className={`text-sm font-medium ${
+                        seg.kind === 'spot'
+                          ? 'text-[var(--pd-color-accent)]'
+                          : 'text-[var(--pd-color-ink)]'
+                      }`}
+                    >
+                      {seg.label}
+                    </span>
+                    <span className="text-[11px] text-[var(--pd-color-ink-muted)]">
+                      {KIND_LABEL[seg.kind]}
+                    </span>
                   </div>
-                </button>
-              )
-            })}
+                  <p className="mt-0.5 text-xs leading-relaxed text-[var(--pd-color-ink-muted)]">
+                    {seg.detail}
+                  </p>
+                </div>
+              </button>
+            ))}
           </div>
         )}
       </div>
