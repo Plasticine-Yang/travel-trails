@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Copy01Icon, Location01Icon } from '@hugeicons/core-free-icons'
+import { Location01Icon } from '@hugeicons/core-free-icons'
 import { Checkbox, GlassButton, GlassTabs } from '@/components/liquid-glass'
 import type { TicketCategory, TicketItem } from '@/data/trips'
 
@@ -8,9 +8,7 @@ interface TicketChecklistSectionProps {
   tickets: TicketItem[]
   checkedIds: Record<string, boolean>
   onToggleChecked: (id: string) => void
-  highlightedTicketId: string | null
   onOpenStopDetail: (stopId: string) => void
-  onCopyChannel: (label: string, text: string) => void
 }
 
 type TicketFilter = 'all' | 'advance' | TicketCategory
@@ -33,9 +31,7 @@ export function TicketChecklistSection({
   tickets,
   checkedIds,
   onToggleChecked,
-  highlightedTicketId,
   onOpenStopDetail,
-  onCopyChannel,
 }: TicketChecklistSectionProps) {
   const [filter, setFilter] = useState<TicketFilter>('all')
 
@@ -51,9 +47,9 @@ export function TicketChecklistSection({
     <section
       id="tickets-section"
       aria-labelledby="tickets-heading"
-      className="scroll-mt-36 space-y-6 border-t-2 border-[var(--pd-color-ink)] pt-6 sm:scroll-mt-24"
+      className="scroll-mt-36 space-y-5 border-t-2 border-[var(--pd-color-ink)] pt-6 sm:scroll-mt-24"
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <p className="font-mono text-xs font-semibold tracking-wider text-[var(--pd-color-accent)] tabular-nums">
             已备妥 {readyCount} / {tickets.length} 项
@@ -64,9 +60,6 @@ export function TicketChecklistSection({
           >
             全程购票与预约清单
           </h2>
-          <p className="max-w-[64ch] text-sm text-[var(--pd-color-ink-muted)]">
-            独立梳理景点门票、景区内索道/小交通/讲解/演艺、白马寺接驳专线与跨城包车乘车票，勾选状态本地保存。
-          </p>
         </div>
 
         <div className="flex">
@@ -84,15 +77,12 @@ export function TicketChecklistSection({
       <ul className="divide-y divide-[var(--pd-color-border)] border-y border-[var(--pd-color-border)]">
         {visibleTickets.map((item) => {
           const checked = Boolean(checkedIds[item.id])
-          const isHighlighted = highlightedTicketId === item.id
 
           return (
             <li
               key={item.id}
               id={`ticket-${item.id}`}
-              className={`scroll-mt-24 space-y-3 py-4 transition-colors duration-200 ${
-                isHighlighted ? 'stop-highlight -mx-3 rounded-[var(--pd-radius-sm)] px-3' : ''
-              }`}
+              className="scroll-mt-24 space-y-3 px-3 py-4"
             >
               <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-x-4">
                 <div className="min-w-0 flex-1 space-y-1.5">
@@ -135,18 +125,6 @@ export function TicketChecklistSection({
               </dl>
 
               <div className="flex flex-wrap items-center gap-2.5 pl-8 pt-0.5">
-                {item.copyKeyword && (
-                  <GlassButton
-                    size="sm"
-                    className="max-sm:h-11"
-                    iconPosition="start"
-                    icon={<HugeiconsIcon icon={Copy01Icon} aria-hidden="true" />}
-                    onClick={() => onCopyChannel('购票渠道名', item.copyKeyword!)}
-                  >
-                    复制「{item.copyKeyword}」
-                  </GlassButton>
-                )}
-
                 <GlassButton
                   size="sm"
                   className="max-sm:h-11"

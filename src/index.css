@@ -53,6 +53,12 @@
       0 0 0 2px var(--pd-color-bg),
       0 0 0 4px var(--pd-color-accent);
   }
+
+  svg [role="button"]:focus,
+  svg [role="button"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 }
 
 /* Single soft monochromatic top wash derived from DESIGN.md tokens for Liquid Glass refraction */
@@ -88,35 +94,35 @@
 }
 
 .kind-spot-tint {
-  background-color: color-mix(in oklch, var(--pd-color-kind-spot) 13%, var(--pd-color-surface-raised));
-  border-color: color-mix(in oklch, var(--pd-color-kind-spot) 38%, transparent);
+  background-color: color-mix(in oklch, var(--pd-color-kind-spot) 24%, var(--pd-color-surface-raised));
+  border-color: color-mix(in oklch, var(--pd-color-kind-spot) 68%, transparent);
 }
 .kind-spot-tint:hover {
-  background-color: color-mix(in oklch, var(--pd-color-kind-spot) 21%, var(--pd-color-surface-raised));
+  background-color: color-mix(in oklch, var(--pd-color-kind-spot) 32%, var(--pd-color-surface-raised));
 }
 
 .kind-transit-tint {
-  background-color: color-mix(in oklch, var(--pd-color-kind-transit) 13%, var(--pd-color-surface-raised));
-  border-color: color-mix(in oklch, var(--pd-color-kind-transit) 38%, transparent);
+  background-color: color-mix(in oklch, var(--pd-color-kind-transit) 24%, var(--pd-color-surface-raised));
+  border-color: color-mix(in oklch, var(--pd-color-kind-transit) 68%, transparent);
 }
 .kind-transit-tint:hover {
-  background-color: color-mix(in oklch, var(--pd-color-kind-transit) 21%, var(--pd-color-surface-raised));
+  background-color: color-mix(in oklch, var(--pd-color-kind-transit) 32%, var(--pd-color-surface-raised));
 }
 
 .kind-food-tint {
-  background-color: color-mix(in oklch, var(--pd-color-kind-food) 14%, var(--pd-color-surface-raised));
-  border-color: color-mix(in oklch, var(--pd-color-kind-food) 40%, transparent);
+  background-color: color-mix(in oklch, var(--pd-color-kind-food) 24%, var(--pd-color-surface-raised));
+  border-color: color-mix(in oklch, var(--pd-color-kind-food) 68%, transparent);
 }
 .kind-food-tint:hover {
-  background-color: color-mix(in oklch, var(--pd-color-kind-food) 22%, var(--pd-color-surface-raised));
+  background-color: color-mix(in oklch, var(--pd-color-kind-food) 32%, var(--pd-color-surface-raised));
 }
 
 .kind-hotel-tint {
-  background-color: color-mix(in oklch, var(--pd-color-kind-hotel) 13%, var(--pd-color-surface-raised));
-  border-color: color-mix(in oklch, var(--pd-color-kind-hotel) 38%, transparent);
+  background-color: color-mix(in oklch, var(--pd-color-kind-hotel) 24%, var(--pd-color-surface-raised));
+  border-color: color-mix(in oklch, var(--pd-color-kind-hotel) 68%, transparent);
 }
 .kind-hotel-tint:hover {
-  background-color: color-mix(in oklch, var(--pd-color-kind-hotel) 21%, var(--pd-color-surface-raised));
+  background-color: color-mix(in oklch, var(--pd-color-kind-hotel) 32%, var(--pd-color-surface-raised));
 }
 
 .luggage-tint {

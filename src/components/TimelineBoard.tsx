@@ -45,11 +45,11 @@ const KIND_LABEL: Record<StopKind, string> = {
   hotel: '住宿',
 }
 
-const LEGEND_ITEMS: { label: string; kindClass: string; colorVar: string }[] = [
-  { label: '核心景点', kindClass: 'kind-spot-tint', colorVar: 'var(--pd-color-kind-spot)' },
-  { label: '交通 / 航班', kindClass: 'kind-transit-tint', colorVar: 'var(--pd-color-kind-transit)' },
-  { label: '餐食', kindClass: 'kind-food-tint', colorVar: 'var(--pd-color-kind-food)' },
-  { label: '住宿', kindClass: 'kind-hotel-tint', colorVar: 'var(--pd-color-kind-hotel)' },
+const LEGEND_ITEMS: { label: string; colorVar: string }[] = [
+  { label: '核心景点', colorVar: 'var(--pd-color-kind-spot)' },
+  { label: '交通 / 航班', colorVar: 'var(--pd-color-kind-transit)' },
+  { label: '餐食', colorVar: 'var(--pd-color-kind-food)' },
+  { label: '住宿', colorVar: 'var(--pd-color-kind-hotel)' },
 ]
 
 function toMin(hhmm: string): number {
@@ -67,34 +67,32 @@ function approxLabelWidth(text: string): number {
 
 export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoardProps) {
   const [zoomPct, setZoomPct] = useState<number>(100)
-  const [readout, setReadout] = useState(
-    '07:00 – 24:00 · 默认完整展开支持横向滚动，拖窄滑块可缩略看四天全貌 · 点击任意色块弹出站点详情',
-  )
+  const [readout, setReadout] = useState<string>('')
 
   const isCompactOverview = zoomPct <= 45
   const expandFullLabels = zoomPct >= 85
-  const trackPx = Math.round(920 + ((Math.max(45, zoomPct) - 45) / (130 - 45)) * 2180)
+  const trackPx = Math.round(920 + ((Math.max(45, zoomPct) - 45) / (130 - 45)) * 2280)
 
   return (
-    <section aria-labelledby="timeline-heading" className="space-y-4">
+    <section aria-labelledby="timeline-heading" className="space-y-3">
       <div className="flex flex-col gap-3 border-b border-[var(--pd-color-border)] pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <h2 id="timeline-heading" className="text-base font-semibold text-[var(--pd-color-ink)]">
             四天时间轴
           </h2>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--pd-color-ink-muted)]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--pd-color-ink)]">
             {LEGEND_ITEMS.map((item) => (
               <span key={item.label} className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className={`inline-block size-2.5 rounded-[3px] border ${item.kindClass}`}
-                  style={{ borderColor: item.colorVar }}
+                  className="inline-block size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.colorVar }}
                 />
                 <span>{item.label}</span>
               </span>
             ))}
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 text-[var(--pd-color-ink-muted)]">
               <HugeiconsIcon
                 icon={Luggage01Icon}
                 className="size-3.5 text-[var(--pd-color-luggage)]"
@@ -160,7 +158,9 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
         </div>
       </div>
 
-      <p className="truncate text-xs text-[var(--pd-color-ink-muted)] tabular-nums">{readout}</p>
+      {readout && (
+        <p className="truncate text-xs text-[var(--pd-color-ink-muted)] tabular-nums">{readout}</p>
+      )}
 
       <div className="overflow-x-auto rounded-[var(--pd-radius-md)] border border-[var(--pd-color-border)] bg-[var(--pd-color-bg)] thin-scroll">
         <div
@@ -197,7 +197,6 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
             {days.map((day) => {
               const isDimmed = activeDay !== 'all' && activeDay !== day.dayId
 
-              // Compute geometry: full mode guarantees minimum widths so text never clips or collides
               const laidOut = (() => {
                 if (isCompactOverview) {
                   return day.segments.map((seg) => {
@@ -219,7 +218,7 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
                   const naturalLeft = ((m0 - START_MIN) / SPAN_MIN) * trackPx
                   const naturalW = Math.max(24, ((m1 - m0) / SPAN_MIN) * trackPx - 4)
                   const neededW = expandFullLabels
-                    ? approxLabelWidth(seg.label) + (seg.luggagePointId ? 24 : 0) + 20
+                    ? approxLabelWidth(seg.label) + 14 + (seg.luggagePointId ? 20 : 0) + 20
                     : naturalW
                   let leftPx = Math.max(naturalLeft, cursorRight)
                   const widthPx = Math.max(naturalW, neededW)
@@ -279,12 +278,18 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
                             width: widthStyle,
                           }}
                           onMouseEnter={() => setReadout(info)}
+                          onMouseLeave={() => setReadout('')}
                           onFocus={() => setReadout(info)}
                           onClick={() => onOpenStopDetail(seg.stopId)}
-                          className={`absolute top-1.5 bottom-1.5 flex items-center gap-1 rounded-[var(--pd-radius-sm)] border px-2 text-left text-[var(--pd-color-ink)] transition-colors duration-150 hover:z-10 ${KIND_CLASS[seg.kind]} ${
+                          className={`absolute top-1.5 bottom-1.5 flex items-center gap-1.5 rounded-[var(--pd-radius-sm)] border-[1.5px] px-2 text-left text-[var(--pd-color-ink)] transition-colors duration-150 hover:z-10 ${KIND_CLASS[seg.kind]} ${
                             isCompactOverview ? 'overflow-hidden' : ''
                           }`}
                         >
+                          <span
+                            aria-hidden="true"
+                            className="size-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: KIND_COLOR_VAR[seg.kind] }}
+                          />
                           {seg.luggagePointId && (
                             <HugeiconsIcon
                               icon={Luggage01Icon}

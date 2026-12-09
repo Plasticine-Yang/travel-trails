@@ -1,7 +1,6 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   ArrowLeft02Icon,
-  Copy01Icon,
   Moon02Icon,
   Sun03Icon,
 } from '@hugeicons/core-free-icons'
@@ -14,7 +13,6 @@ interface TopDockProps {
   onBackHome: () => void
   activeDay: string
   onDayChange: (day: string) => void
-  onCopySummary: () => void
 }
 
 const DAY_TABS = [
@@ -32,7 +30,6 @@ export function TopDock({
   onBackHome,
   activeDay,
   onDayChange,
-  onCopySummary,
 }: TopDockProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[var(--pd-color-border)] bg-[var(--pd-color-bg)]/96">
@@ -69,13 +66,6 @@ export function TopDock({
         )}
 
         <div className="order-2 flex items-center gap-2 sm:order-3">
-          <GlassButton
-            size="md"
-            className="h-11 w-11 !px-0 sm:h-10 sm:w-10"
-            aria-label="复制行程速览"
-            icon={<HugeiconsIcon icon={Copy01Icon} aria-hidden="true" />}
-            onClick={onCopySummary}
-          />
           <GlassButton
             size="md"
             className="h-11 w-11 !px-0 sm:h-10 sm:w-10"

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
 import { TopDock } from '@/components/TopDock'
 import { PortalView } from '@/components/PortalView'
 import { TripView } from '@/components/TripView'
@@ -89,16 +88,6 @@ export function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
   }, [])
 
-  const handleCopyText = useCallback((label: string, text: string) => {
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(text).then(() => {
-        toast({ title: `已复制${label}`, description: '可直接粘贴分享' })
-      })
-    } else {
-      toast({ title: `已准备好${label}`, description: text.slice(0, 48) })
-    }
-  }, [])
-
   const handleOpenImageBySrc = useCallback(
     (src: string) => {
       const idx = currentTrip.gallery.findIndex((g) => g.src === src)
@@ -116,20 +105,14 @@ export function App() {
         onBackHome={handleBackHome}
         activeDay={activeDay}
         onDayChange={setActiveDay}
-        onCopySummary={() =>
-          handleCopyText(
-            '行程速览',
-            `${currentTrip.title}\n${currentTrip.dates}\n${currentTrip.route}\n${currentTrip.flights.outbound}\n${currentTrip.flights.inbound}`
-          )
-        }
       />
 
       {activeSlug ? (
         <TripView
           trip={currentTrip}
           activeDay={activeDay}
+          lightboxOpen={lightboxIndex !== null}
           onOpenImageBySrc={handleOpenImageBySrc}
-          onCopyText={handleCopyText}
         />
       ) : (
         <PortalView
@@ -149,8 +132,6 @@ export function App() {
         onClose={() => setLightboxIndex(null)}
         onChangeIndex={setLightboxIndex}
       />
-
-      <GlassToaster side="top" align="end" />
     </div>
   )
 }

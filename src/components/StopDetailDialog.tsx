@@ -4,7 +4,6 @@ import {
   ArrowLeft02Icon,
   ArrowRight02Icon,
   Camera01Icon,
-  Copy01Icon,
   Location01Icon,
   Luggage01Icon,
   Ticket02Icon,
@@ -42,8 +41,6 @@ interface StopDetailDialogProps {
   onSelectStop: (stopId: string) => void
   onClose: () => void
   onOpenImageBySrc: (src: string) => void
-  onCopyText: (label: string, text: string) => void
-  onJumpToChecklist: (ticketId: string) => void
   onOpenLuggage: (luggageId: string) => void
 }
 
@@ -82,8 +79,6 @@ export function StopDetailDialog({
   onSelectStop,
   onClose,
   onOpenImageBySrc,
-  onCopyText,
-  onJumpToChecklist,
   onOpenLuggage,
 }: StopDetailDialogProps) {
   const flatStops = useMemo<FlatStopEntry[]>(() => {
@@ -162,7 +157,7 @@ export function StopDetailDialog({
                 <GlassDialogDescription className="!mt-0 flex items-center gap-1.5 text-xs text-[var(--pd-color-ink-muted)]">
                   <HugeiconsIcon icon={Location01Icon} className="size-3.5 shrink-0" aria-hidden="true" />
                   <span>
-                    {current.stop.location} · 预计 {current.stop.duration}
+                    {current.stop.location} · {current.stop.duration}
                   </span>
                 </GlassDialogDescription>
               </div>
@@ -186,7 +181,7 @@ export function StopDetailDialog({
               </GlassButtonGroup>
             </div>
 
-            <div className="min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto border-y border-[var(--pd-color-border)] py-4 pr-1 thin-scroll">
+            <div className="min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto border-y border-[var(--pd-color-border)] px-4 py-4 thin-scroll">
               {luggagePoint && (
                 <div className="luggage-tint flex flex-col gap-2.5 rounded-[var(--pd-radius-md)] border p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -261,7 +256,7 @@ export function StopDetailDialog({
                       className="size-4 shrink-0 text-[var(--pd-color-accent)]"
                       aria-hidden="true"
                     />
-                    <span>本站点购票与预约指引（{stopTickets.length} 项）</span>
+                    <span>本站点购票与预约（{stopTickets.length} 项）</span>
                   </div>
 
                   <div className="divide-y divide-[var(--pd-color-border)] border-t border-[var(--pd-color-border)]">
@@ -301,27 +296,6 @@ export function StopDetailDialog({
                             <dt className="font-medium text-[var(--pd-color-ink-muted)]">防坑提示</dt>
                             <dd className="text-[var(--pd-color-ink-muted)]">{item.tip}</dd>
                           </dl>
-
-                          <div className="flex flex-wrap items-center gap-2 pl-8">
-                            {item.copyKeyword && (
-                              <GlassButton
-                                size="sm"
-                                iconPosition="start"
-                                icon={<HugeiconsIcon icon={Copy01Icon} aria-hidden="true" />}
-                                onClick={() => onCopyText('购票渠道名', item.copyKeyword!)}
-                              >
-                                复制「{item.copyKeyword}」
-                              </GlassButton>
-                            )}
-                            <GlassButton
-                              size="sm"
-                              iconPosition="start"
-                              icon={<HugeiconsIcon icon={Location01Icon} aria-hidden="true" />}
-                              onClick={() => onJumpToChecklist(item.id)}
-                            >
-                              定位到购票总清单
-                            </GlassButton>
-                          </div>
                         </div>
                       )
                     })}
@@ -332,7 +306,7 @@ export function StopDetailDialog({
               {current.stop.connectorAfter && nextEntry && (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[var(--pd-color-border)] pt-3.5 text-xs">
                   <span className="text-[var(--pd-color-ink-muted)] tabular-nums">
-                    下一程衔接：{current.stop.connectorAfter.distance} · {current.stop.connectorAfter.duration}
+                    下一程：{current.stop.connectorAfter.distance} · {current.stop.connectorAfter.duration}
                   </span>
                   <GlassButton
                     size="sm"
@@ -348,7 +322,7 @@ export function StopDetailDialog({
 
             <GlassDialogFooter className="flex items-center justify-between gap-2 pt-1">
               <span className="font-mono text-xs text-[var(--pd-color-ink-muted)] tabular-nums">
-                {currentIdx + 1} / {flatStops.length} 站 · 支持 ← / → 键切换
+                {currentIdx + 1} / {flatStops.length}
               </span>
               <GlassDialogClose variant="quiet">关闭</GlassDialogClose>
             </GlassDialogFooter>

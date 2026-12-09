@@ -73,11 +73,8 @@ export function LuggageDialog({
                 className="size-4 shrink-0 text-[var(--pd-color-luggage)]"
                 aria-hidden="true"
               />
-              <span>全程行李寄存与随车转运点（{luggagePoints.length} 处）</span>
+              <span>行李寄存点（{luggagePoints.length} 处）</span>
             </GlassDialogTitle>
-            <GlassDialogDescription className="!mt-0 text-xs text-[var(--pd-color-ink-muted)]">
-              不折返酒店取箱，D1–D4 每天大件行李衔接位置、免费额度与非包车兜底寄存点一览
-            </GlassDialogDescription>
           </div>
 
           <GlassTabs
@@ -89,7 +86,7 @@ export function LuggageDialog({
           />
         </div>
 
-        <div className="min-h-0 flex-1 divide-y divide-[var(--pd-color-border)] overflow-x-hidden overflow-y-auto border-y border-[var(--pd-color-border)] pr-1 thin-scroll">
+        <div className="min-h-0 flex-1 divide-y divide-[var(--pd-color-border)] overflow-x-hidden overflow-y-auto border-y border-[var(--pd-color-border)] px-4 thin-scroll">
           {visiblePoints.map((lp) => {
             const isFocused = lp.id === focusedLuggageId
             return (
