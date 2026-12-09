@@ -52,7 +52,7 @@ motion:
 
 ## Component & Layout Rules
 
-- **素面面板，玻璃控件**：大块内容区、时间轴、行程详单、备选折叠区全部保持素面平铺与 1px 淡蓝分割线，绝不堆砌 `GlassCard` 或嵌套卡片；WebGL2 Liquid Glass 仅用于真实交互控件（`GlassButton`、`GlassTabs`、`GlassButtonGroup`、`GlassDialog`、`GlassToaster`）。
+- **素面面板，玻璃控件**：大块内容区、矢量路线地图、时间轴、分日行程详单与全程购票清单全部保持素面平铺与 1px 淡蓝分割线，绝不堆砌 `GlassCard` 或嵌套卡片；WebGL2 Liquid Glass 仅用于真实交互控件（`GlassButton`、`GlassTabs`、`GlassButtonGroup`、`GlassDialog`、`GlassToaster`）及站点票务指引浮层（`TicketSheetDialog`）。
 - **行高与间距统一**：同一行玻璃控件统一 `size="md"`（40px）或 `size="lg"`，相邻玻璃按钮间距 ≥ `8px`（`gap-2`）。
 - **单栏极简秩序**：主体内容约束在 `max-w-[920px]`，时间段、价格、车程与航班号统一 `tabular-nums`。
 - **无障碍与降级**：纯图标按钮必带 `aria-label`，提供清晰 `:focus-visible` 焦点环及 `prefers-reduced-motion` 降级。

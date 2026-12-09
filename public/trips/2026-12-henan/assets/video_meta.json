@@ -1,5 +1,5 @@
 {
-  "duration": 117.3,
+  "duration": 117.0,
   "chapters": [
     {
       "label": "行程总览",
@@ -13,17 +13,17 @@
     },
     {
       "label": "D2 · 老君山冰雪金顶",
-      "start": 47.98,
+      "start": 47.38,
       "day": "d2"
     },
     {
-      "label": "D3 · 河南博物院与华夏古乐",
-      "start": 68.27,
+      "label": "D3 · 顺路访古与河南博物院",
+      "start": 68.0,
       "day": "d3"
     },
     {
       "label": "D4 · 少林寺与返程",
-      "start": 90.62,
+      "start": 89.85,
       "day": "d4"
     }
   ]

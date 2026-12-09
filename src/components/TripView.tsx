@@ -1,15 +1,18 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  ArrowDown01Icon,
   Camera01Icon,
   Location01Icon,
   PlayIcon,
-  Shield01Icon,
+  Route01Icon,
+  Ticket02Icon,
 } from '@hugeicons/core-free-icons'
 import { GlassButton } from '@/components/liquid-glass'
+import { RouteMapSection } from '@/components/RouteMapSection'
+import { TicketChecklistSection } from '@/components/TicketChecklistSection'
+import { TicketSheetDialog } from '@/components/TicketSheetDialog'
 import { TimelineBoard } from '@/components/TimelineBoard'
-import { assetUrl, type StopItem, type TripRecord } from '@/data/trips'
+import { assetUrl, type StopItem, type TicketItem, type TripRecord } from '@/data/trips'
 
 interface TripViewProps {
   trip: TripRecord
@@ -17,6 +20,14 @@ interface TripViewProps {
   onDayChange: (day: string) => void
   onOpenLightbox: (index: number) => void
   onOpenImageBySrc: (src: string) => void
+  onCopyText: (label: string, text: string) => void
+}
+
+interface TicketDialogState {
+  stopTitle: string
+  dayLabel: string
+  tickets: TicketItem[]
+  focusedTicketId: string
 }
 
 function formatSec(sec: number): string {
@@ -31,12 +42,28 @@ export function TripView({
   onDayChange,
   onOpenLightbox,
   onOpenImageBySrc,
+  onCopyText,
 }: TripViewProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const videoSectionRef = useRef<HTMLElement | null>(null)
   const [videoOpen, setVideoOpen] = useState(false)
   const [activeChapter, setActiveChapter] = useState(0)
   const [highlightedStop, setHighlightedStop] = useState<string | null>(null)
+  const [highlightedTicketId, setHighlightedTicketId] = useState<string | null>(null)
+  const [ticketDialog, setTicketDialog] = useState<TicketDialogState | null>(null)
+
+  const ticketsByStop = useMemo(() => {
+    const map = new Map<string, TicketItem[]>()
+    for (const ticket of trip.tickets) {
+      const list = map.get(ticket.stopId)
+      if (list) {
+        list.push(ticket)
+      } else {
+        map.set(ticket.stopId, [ticket])
+      }
+    }
+    return map
+  }, [trip.tickets])
 
   const visibleDays =
     activeDay === 'all' ? trip.dayPlans : trip.dayPlans.filter((d) => d.id === activeDay)
@@ -54,6 +81,20 @@ export function TripView({
           setTimeout(() => setHighlightedStop((cur) => (cur === stopId ? null : cur)), 1500)
         }
       }, 60)
+    })
+  }
+
+  const handleJumpToChecklist = (ticketId: string) => {
+    setTicketDialog(null)
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        const el = document.getElementById(`ticket-${ticketId}`) ?? document.getElementById('tickets-section')
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          setHighlightedTicketId(ticketId)
+          setTimeout(() => setHighlightedTicketId((cur) => (cur === ticketId ? null : cur)), 1600)
+        }
+      }, 80)
     })
   }
 
@@ -77,8 +118,9 @@ export function TripView({
     if (idx !== activeChapter) setActiveChapter(idx)
   }
 
-  const renderStop = (stop: StopItem) => {
+  const renderStop = (stop: StopItem, dayLabel: string) => {
     const isHighlighted = highlightedStop === stop.id
+    const stopTickets = ticketsByStop.get(stop.id) ?? []
 
     return (
       <li key={stop.id} className="list-none">
@@ -126,6 +168,44 @@ export function TripView({
                 </li>
               ))}
             </ul>
+
+            {/* Decoupled per-stop interactive ticket bar */}
+            {stopTickets.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--pd-color-border)] pt-3">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--pd-color-ink-muted)]">
+                  <HugeiconsIcon
+                    icon={Ticket02Icon}
+                    className="size-3.5 shrink-0 text-[var(--pd-color-accent)]"
+                    aria-hidden="true"
+                  />
+                  <span>怎么买票</span>
+                </span>
+                {stopTickets.map((ticket) => (
+                  <button
+                    key={ticket.id}
+                    type="button"
+                    onClick={() =>
+                      setTicketDialog({
+                        stopTitle: stop.title,
+                        dayLabel,
+                        tickets: stopTickets,
+                        focusedTicketId: ticket.id,
+                      })
+                    }
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 sm:min-h-8 ${
+                      ticket.required
+                        ? 'accent-tint accent-tint-hover text-[var(--pd-color-ink)]'
+                        : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink)] hover:border-[var(--pd-color-accent)]'
+                    }`}
+                  >
+                    <span>{ticket.name.split('（')[0]}</span>
+                    <span className="font-mono text-[var(--pd-color-accent)] tabular-nums">
+                      {ticket.price.split('（')[0]}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             {stop.image && (
               <figure className="pt-1">
@@ -219,19 +299,30 @@ export function TripView({
           <button
             type="button"
             onClick={() => {
-              document.getElementById('audit-section')?.scrollIntoView({ behavior: 'smooth' })
+              document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth' })
             }}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-[var(--pd-color-ink-muted)] transition-colors duration-150 hover:text-[var(--pd-color-accent)]"
           >
-            <HugeiconsIcon icon={Shield01Icon} className="size-4 shrink-0" aria-hidden="true" />
-            <span className="tabular-nums">避坑要点 ({trip.auditNotes.length})</span>
+            <HugeiconsIcon icon={Route01Icon} className="size-4 shrink-0" aria-hidden="true" />
+            <span>路线地图</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              document.getElementById('tickets-section')?.scrollIntoView({ behavior: 'smooth' })
+            }}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-[var(--pd-color-ink-muted)] transition-colors duration-150 hover:text-[var(--pd-color-accent)]"
+          >
+            <HugeiconsIcon icon={Ticket02Icon} className="size-4 shrink-0" aria-hidden="true" />
+            <span className="tabular-nums">购票清单 ({trip.tickets.length})</span>
           </button>
         </div>
       </section>
 
-      {/* On-demand Video Tour — revealed directly by the hero trigger without duplicate header chrome */}
+      {/* On-demand Video Tour */}
       {videoOpen && (
-        <section ref={videoSectionRef} aria-label="行程视频导览" className="scroll-mt-20">
+        <section ref={videoSectionRef} aria-label="行程视频导览" className="scroll-mt-32 sm:scroll-mt-24">
           <div className="flex items-center justify-between gap-4 border-b border-[var(--pd-color-border)] pb-3">
             <div className="flex items-baseline gap-3">
               <h2 className="text-base font-semibold text-[var(--pd-color-ink)]">视频导览</h2>
@@ -289,6 +380,14 @@ export function TripView({
         </section>
       )}
 
+      {/* Interactive 4-Day & Per-Day Route Map with Distance & Duration Labels */}
+      <RouteMapSection
+        nodes={trip.mapNodes}
+        legs={trip.mapLegs}
+        activeDay={activeDay}
+        onSelectStop={handleSelectStop}
+      />
+
       {/* Minimalist 4-Day Timeline */}
       <TimelineBoard days={trip.timeline} activeDay={activeDay} onSelectStop={handleSelectStop} />
 
@@ -320,55 +419,8 @@ export function TripView({
             </header>
 
             <ol className="divide-y divide-[var(--pd-color-border)] border-t border-[var(--pd-color-border)]">
-              {day.stops.map((stop) => renderStop(stop))}
+              {day.stops.map((stop) => renderStop(stop, `${day.label} · ${day.date.split(' · ')[0]}`))}
             </ol>
-
-            {/* Optional Day Branch Alternatives via native <details> */}
-            {day.branch && (
-              <details className="group mt-4 border-y border-[var(--pd-color-border)]">
-                <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 text-sm font-medium text-[var(--pd-color-ink)] hover:text-[var(--pd-color-accent)]">
-                  <span>{day.branch.tag}</span>
-                  <HugeiconsIcon
-                    icon={ArrowDown01Icon}
-                    className="size-4 shrink-0 text-[var(--pd-color-ink-muted)] transition-transform duration-200 group-open:rotate-180"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div className="space-y-4 pb-5 pt-1">
-                  <p className="text-xs leading-relaxed text-[var(--pd-color-ink-muted)]">
-                    {day.branch.note}
-                  </p>
-                  <ul className="divide-y divide-[var(--pd-color-border)] border-t border-[var(--pd-color-border)]">
-                    {day.branch.items.map((item) => (
-                      <li key={item.title} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start">
-                        {item.image && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenImageBySrc(item.image!)}
-                            className="aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-surface)]"
-                          >
-                            <img
-                              src={assetUrl(item.image)}
-                              alt={item.imageCaption ?? item.title}
-                              loading="lazy"
-                              className="size-full object-cover"
-                            />
-                          </button>
-                        )}
-                        <div className="min-w-0 space-y-1">
-                          <h3 className="text-sm font-semibold text-[var(--pd-color-ink)]">
-                            {item.title}
-                          </h3>
-                          <p className="text-xs leading-relaxed text-[var(--pd-color-ink-muted)] sm:text-sm">
-                            {item.detail}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-            )}
 
             {/* Quiet day-to-day bridge note */}
             {activeDay === 'all' && day.uturnAfter && (
@@ -384,45 +436,26 @@ export function TripView({
         ))}
       </section>
 
-      {/* Audit & Adjustments — clean native <details> hairline list */}
-      <section
-        id="audit-section"
-        aria-labelledby="audit-heading"
-        className="border-t-2 border-[var(--pd-color-ink)] pt-6"
-      >
-        <h2
-          id="audit-heading"
-          className="mb-4 text-xl font-semibold tracking-tight text-[var(--pd-color-ink)]"
-        >
-          避坑与行程调整
-        </h2>
+      {/* Dedicated All-Scenario Ticket & Booking Checklist */}
+      <TicketChecklistSection
+        tripSlug={trip.slug}
+        tickets={trip.tickets}
+        highlightedTicketId={highlightedTicketId}
+        onSelectStop={handleSelectStop}
+        onCopyChannel={onCopyText}
+      />
 
-        <div className="divide-y divide-[var(--pd-color-border)] border-y border-[var(--pd-color-border)]">
-          {trip.auditNotes.map((note, idx) => (
-            <details key={note.id} open={idx === 0} className="group">
-              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3.5 text-sm font-medium text-[var(--pd-color-ink)] hover:text-[var(--pd-color-accent)]">
-                <span>
-                  <span className="mr-2 font-mono text-xs text-[var(--pd-color-accent)] tabular-nums">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  {note.title}
-                </span>
-                <HugeiconsIcon
-                  icon={ArrowDown01Icon}
-                  className="size-4 shrink-0 text-[var(--pd-color-ink-muted)] transition-transform duration-200 group-open:rotate-180"
-                  aria-hidden="true"
-                />
-              </summary>
-              <div className="space-y-1.5 pb-4 pl-6 text-sm leading-relaxed">
-                <p className="text-xs text-[var(--pd-color-ink-muted)]">
-                  来源：{note.source}
-                </p>
-                <p className="max-w-[66ch] text-[var(--pd-color-ink)]">{note.summary}</p>
-              </div>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* Per-Stop Ticket & Reservation GlassDialog */}
+      <TicketSheetDialog
+        open={ticketDialog !== null}
+        stopTitle={ticketDialog?.stopTitle ?? ''}
+        dayLabel={ticketDialog?.dayLabel ?? ''}
+        tickets={ticketDialog?.tickets ?? []}
+        focusedTicketId={ticketDialog?.focusedTicketId ?? null}
+        onClose={() => setTicketDialog(null)}
+        onCopyChannel={onCopyText}
+        onJumpToChecklist={handleJumpToChecklist}
+      />
     </main>
   )
 }

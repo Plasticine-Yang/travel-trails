@@ -131,6 +131,7 @@ export function App() {
           onDayChange={setActiveDay}
           onOpenLightbox={setLightboxIndex}
           onOpenImageBySrc={handleOpenImageBySrc}
+          onCopyText={handleCopyText}
         />
       ) : (
         <PortalView
