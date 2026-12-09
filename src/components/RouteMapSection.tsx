@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Location01Icon, Route01Icon } from '@hugeicons/core-free-icons'
+import { Route01Icon } from '@hugeicons/core-free-icons'
 import { GlassTabs } from '@/components/liquid-glass'
 import type { MapLeg, MapNode } from '@/data/trips'
 
 export type MapDayFilter = 'all' | 'd1' | 'd2' | 'd3' | 'd4'
+type DayId = 'd1' | 'd2' | 'd3' | 'd4'
 
 interface RouteMapSectionProps {
   nodes: MapNode[]
   legs: MapLeg[]
   activeDay: string
-  onSelectStop: (stopId: string, dayId: string) => void
+  onSelectStopFromMap: (stopId: string, dayId: string) => void
 }
 
 interface Point2D {
@@ -49,6 +50,20 @@ interface ProjectedNode {
   anchor: 'start' | 'end' | 'middle'
 }
 
+const DAY_COLOR: Record<DayId, string> = {
+  d1: 'var(--pd-color-day-1)',
+  d2: 'var(--pd-color-day-2)',
+  d3: 'var(--pd-color-day-3)',
+  d4: 'var(--pd-color-day-4)',
+}
+
+const DAY_LEGEND: { id: DayId; label: string }[] = [
+  { id: 'd1', label: 'D1 · 12.31 洛阳' },
+  { id: 'd2', label: 'D2 · 01.01 老君山' },
+  { id: 'd3', label: 'D3 · 01.02 白马寺·汉魏·豫博' },
+  { id: 'd4', label: 'D4 · 01.03 少林寺·返穗' },
+]
+
 const DAY_FILTER_OPTIONS: { value: MapDayFilter; label: string }[] = [
   { value: 'all', label: '全部 4 天' },
   { value: 'd1', label: 'D1' },
@@ -58,10 +73,10 @@ const DAY_FILTER_OPTIONS: { value: MapDayFilter; label: string }[] = [
 ]
 
 const DAY_TITLES: Record<MapDayFilter, string> = {
-  all: '4 天全景路线图 · 广州往返河南全线',
+  all: '4 天全景路线图 · 分日四色动线与跨城里程',
   d1: 'DAY 1 · 洛阳机场 → 美仑酒店 → 龙门石窟 → 应天门 → 西工',
   d2: 'DAY 2 · 洛阳美仑 → 寻迹民宿(云景索道) ⇋ 老君山金顶',
-  d3: 'DAY 3 · 寻迹民宿 → 洛阳古墓博 → 巩义石窟 → 郑州东 → 豫博',
+  d3: 'DAY 3 · 寻迹民宿 → 洛阳白马寺 → 汉魏故城博 → 郑州东 → 豫博',
   d4: 'DAY 4 · 郑州东 → 嵩山少林寺 → 萧记烩面 → 新郑机场',
 }
 
@@ -71,8 +86,8 @@ const OVERVIEW_PRIMARY_NODE_IDS = new Set([
   'longmen',
   'xunji-homestay',
   'laojun-summit',
-  'gumu-museum',
-  'gongyi-shiku',
+  'baimasi',
+  'hanwei-museum',
   'zz-east-hotel',
   'henan-museum',
   'shaolin',
@@ -81,9 +96,8 @@ const OVERVIEW_PRIMARY_NODE_IDS = new Set([
 
 const OVERVIEW_MOBILE_PILL_IDS = new Set([
   'leg-d2-1', // 148 km · 2h20m
-  'leg-d3-1', // 156 km · 2h10m
-  'leg-d3-2', // 65 km · 55分
-  'leg-d3-4', // 82 km · 1h10m
+  'leg-d3-1', // 162 km · 2h15m
+  'leg-d3-3', // 122 km · 1h35m
   'leg-d4-1', // 88 km · 1.5h
   'leg-d4-3', // 86 km · 1.5h
   'leg-d4-4', // 34 km · 40分
@@ -131,10 +145,8 @@ function projectNodesAndLegs(
   const visibleNodes = allNodes.filter((n) => usedIds.has(n.id))
   if (visibleNodes.length === 0) return { nodes: [], legs: [] }
 
-  // Active leg endpoints always show labels
   const activeLegObj = activeLegId ? visibleLegs.find((l) => l.id === activeLegId) ?? null : null
 
-  // Project WGS84 coordinates; compress empty southern highway gap in 4-day overview so urban corridor spreads out
   const cosLat = Math.cos((34.3 * Math.PI) / 180)
   const rawPts = new Map<string, Point2D>()
   let minX = Infinity
@@ -179,13 +191,12 @@ function projectNodesAndLegs(
     })
   }
 
-  // Deterministic free pairwise relaxation so dense urban nodes separate cleanly before safe-area re-fit
   const minNodeDist = isMobile
     ? dayFilter === 'all'
       ? 44
       : 74
     : dayFilter === 'all'
-      ? 70
+      ? 72
       : 116
   const ids = visibleNodes.map((n) => n.id)
   for (let iter = 0; iter < 75; iter++) {
@@ -209,7 +220,6 @@ function projectNodesAndLegs(
     }
   }
 
-  // Smoothly re-map relaxed bounding box back inside the safe canvas area
   let rMinX = Infinity
   let rMaxX = -Infinity
   let rMinY = Infinity
@@ -247,7 +257,6 @@ function projectNodesAndLegs(
     if (!orderMap.has(leg.toNodeId)) orderMap.set(leg.toNodeId, seq++)
   }
 
-  // Compute leg geometry
   const pillFontSize = isMobile ? 10.5 : 11
   const legGeom = visibleLegs.map((leg) => {
     const from = posMap.get(leg.fromNodeId)!
@@ -265,7 +274,7 @@ function projectNodesAndLegs(
     const mid = evalBezier(from, ctrl, to, 0.5)
     const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI
     const pillText = `${leg.distance} · ${leg.duration}`
-    const pillW = Math.ceil(approxTextWidth(pillText, pillFontSize) + 14)
+    const pillW = Math.ceil(approxTextWidth(pillText, pillFontSize) + 24)
     const pillH = isMobile ? 21 : 22
 
     const showPill =
@@ -276,14 +285,12 @@ function projectNodesAndLegs(
     return { leg, from, to, ctrl, mid, nx, ny, angleDeg, pillW, pillH, showPill }
   })
 
-  // Obstacle boxes initialized with all node circles
   const nodeR = isMobile ? 8 : 9
   const occupiedBoxes: Box2D[] = visibleNodes.map((n) => {
     const p = posMap.get(n.id)!
     return { x0: p.x - nodeR - 4, y0: p.y - nodeR - 4, x1: p.x + nodeR + 4, y1: p.y + nodeR + 4 }
   })
 
-  // 1) Place node labels first using 8 candidate directions with zero-overlap scoring
   const nodeFontSize = isMobile ? 11 : 12
   const labelOffsets: { dx: number; dy: number; anchor: 'start' | 'end' | 'middle' }[] = [
     { dx: 0, dy: -16, anchor: 'middle' },
@@ -334,7 +341,6 @@ function projectNodesAndLegs(
       for (const occ of occupiedBoxes) {
         score += boxOverlapArea(box, occ) * 20
       }
-      // Prefer keeping label near curve outside
       for (const g of legGeom) {
         const distToMid = Math.hypot((box.x0 + box.x1) / 2 - g.mid.x, (box.y0 + box.y1) / 2 - g.mid.y)
         if (distToMid < 24) score += 180
@@ -365,7 +371,6 @@ function projectNodesAndLegs(
     }
   })
 
-  // 2) Place visible distance/duration pills using 9 candidate positions per leg
   const projectedLegs: ProjectedLeg[] = legGeom.map((g) => {
     if (!g.showPill) {
       return {
@@ -460,7 +465,7 @@ export function RouteMapSection({
   nodes,
   legs,
   activeDay,
-  onSelectStop,
+  onSelectStopFromMap,
 }: RouteMapSectionProps) {
   const [mapDay, setMapDay] = useState<MapDayFilter>(
     activeDay === 'd1' || activeDay === 'd2' || activeDay === 'd3' || activeDay === 'd4'
@@ -536,10 +541,11 @@ export function RouteMapSection({
         </g>
       ))}
 
-      {/* Curved directed route legs */}
+      {/* Curved directed route legs colored by day */}
       {layout.legs.map((item) => {
         const isActive = item.leg.id === activeLegId
         const isTransitLong = item.leg.distanceKm >= 30
+        const legColor = DAY_COLOR[item.leg.dayId]
         const d = `M ${item.from.x.toFixed(1)} ${item.from.y.toFixed(1)} Q ${item.ctrl.x.toFixed(
           1,
         )} ${item.ctrl.y.toFixed(1)} ${item.to.x.toFixed(1)} ${item.to.y.toFixed(1)}`
@@ -549,18 +555,19 @@ export function RouteMapSection({
             <path
               d={d}
               fill="none"
-              stroke="var(--pd-color-accent)"
-              strokeWidth={isActive ? 2.8 : isTransitLong ? 2 : 1.5}
-              strokeOpacity={activeLegId ? (isActive ? 1 : 0.28) : isTransitLong ? 0.8 : 0.52}
+              stroke={legColor}
+              strokeWidth={isActive ? 3.2 : isTransitLong ? 2.2 : 1.7}
+              strokeOpacity={activeLegId ? (isActive ? 1 : 0.28) : isTransitLong ? 0.9 : 0.74}
               strokeDasharray={item.leg.mode.includes('索道') ? '5 3' : undefined}
               className="cursor-pointer transition-opacity duration-150"
               onMouseEnter={() => setActiveLegId(item.leg.id)}
-              onClick={() => setActiveLegId((cur) => (cur === item.leg.id ? null : item.leg.id))}
+              onMouseLeave={() => setActiveLegId((cur) => (cur === item.leg.id ? null : cur))}
+              onClick={() => onSelectStopFromMap(item.leg.stopId, item.leg.dayId)}
             />
             <polygon
               points="-4,-3 4,0 -4,3"
-              fill="var(--pd-color-accent)"
-              fillOpacity={activeLegId ? (isActive ? 1 : 0.3) : 0.85}
+              fill={legColor}
+              fillOpacity={activeLegId ? (isActive ? 1 : 0.3) : 0.9}
               transform={`translate(${item.mid.x.toFixed(1)}, ${item.mid.y.toFixed(1)}) rotate(${item.angleDeg.toFixed(1)})`}
               className="pointer-events-none"
             />
@@ -568,23 +575,25 @@ export function RouteMapSection({
         )
       })}
 
-      {/* Node markers + collision-free labels */}
+      {/* Node markers colored by day + collision-free labels */}
       {layout.nodes.map(({ node, pos, orderBadge, showLabel, labelX, labelY, anchor }) => {
         const isHighlightNode = node.kind === 'spot' || node.kind === 'flight'
         const r = isMobile ? 7.5 : 8.5
+        const nodeDay = mapDay !== 'all' ? mapDay : node.primaryDayId
+        const nodeColor = DAY_COLOR[nodeDay]
 
         return (
           <g
             key={node.id}
             role="button"
             tabIndex={0}
-            aria-label={`${node.label}（${node.city}），点击定位至行程站点`}
+            aria-label={`${node.label}（${node.city}），点击跳转至行程站点`}
             className="cursor-pointer"
-            onClick={() => onSelectStop(node.primaryStopId, node.primaryDayId)}
+            onClick={() => onSelectStopFromMap(node.primaryStopId, node.primaryDayId)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
-                onSelectStop(node.primaryStopId, node.primaryDayId)
+                onSelectStopFromMap(node.primaryStopId, node.primaryDayId)
               }
             }}
           >
@@ -592,9 +601,9 @@ export function RouteMapSection({
               cx={pos.x}
               cy={pos.y}
               r={r}
-              fill={isHighlightNode ? 'var(--pd-color-accent)' : 'var(--pd-color-surface-raised)'}
-              stroke="var(--pd-color-accent)"
-              strokeWidth={1.75}
+              fill={isHighlightNode ? nodeColor : 'var(--pd-color-surface-raised)'}
+              stroke={nodeColor}
+              strokeWidth={1.85}
             />
             <text
               x={pos.x}
@@ -628,12 +637,13 @@ export function RouteMapSection({
         )
       })}
 
-      {/* Distance + duration pills rendered cleanly */}
+      {/* Distance + duration pills with per-day color dot & click-to-stop */}
       {layout.legs
         .filter((item) => item.showPill)
         .sort((a, b) => (a.leg.id === activeLegId ? 1 : b.leg.id === activeLegId ? -1 : 0))
         .map((item) => {
           const isActive = item.leg.id === activeLegId
+          const legColor = DAY_COLOR[item.leg.dayId]
           const pillText = `${item.leg.distance} · ${item.leg.duration}`
           const distFromMid = Math.hypot(item.pillX - item.mid.x, item.pillY - item.mid.y)
           return (
@@ -641,7 +651,8 @@ export function RouteMapSection({
               key={`pill-${item.leg.id}`}
               className="cursor-pointer"
               onMouseEnter={() => setActiveLegId(item.leg.id)}
-              onClick={() => onSelectStop(item.leg.stopId, item.leg.dayId)}
+              onMouseLeave={() => setActiveLegId((cur) => (cur === item.leg.id ? null : cur))}
+              onClick={() => onSelectStopFromMap(item.leg.stopId, item.leg.dayId)}
             >
               {distFromMid > 22 && (
                 <line
@@ -649,9 +660,9 @@ export function RouteMapSection({
                   y1={item.mid.y}
                   x2={item.pillX}
                   y2={item.pillY}
-                  stroke="var(--pd-color-accent)"
+                  stroke={legColor}
                   strokeWidth={1}
-                  strokeOpacity={isActive ? 0.85 : 0.45}
+                  strokeOpacity={isActive ? 0.9 : 0.48}
                   strokeDasharray="2 2"
                   className="pointer-events-none"
                 />
@@ -662,12 +673,19 @@ export function RouteMapSection({
                 width={item.pillW}
                 height={item.pillH}
                 rx={item.pillH / 2}
-                fill={isActive ? 'var(--pd-color-accent)' : 'var(--pd-color-surface-raised)'}
-                stroke={isActive ? 'var(--pd-color-accent)' : 'var(--pd-color-border)'}
-                strokeWidth={1}
+                fill={isActive ? legColor : 'var(--pd-color-surface-raised)'}
+                stroke={legColor}
+                strokeWidth={isActive ? 1.5 : 1.2}
+              />
+              <circle
+                cx={item.pillX - item.pillW / 2 + 9}
+                cy={item.pillY}
+                r={3.2}
+                fill={isActive ? 'var(--pd-color-accent-ink)' : legColor}
+                className="pointer-events-none"
               />
               <text
-                x={item.pillX}
+                x={item.pillX + 4}
                 y={item.pillY + 0.5}
                 textAnchor="middle"
                 dominantBaseline="central"
@@ -722,6 +740,37 @@ export function RouteMapSection({
         </div>
       </div>
 
+      {/* Interactive 4-day color legend */}
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="路线分日图例">
+        {DAY_LEGEND.map((item) => {
+          const isSelected = mapDay === item.id
+          const isDimmed = mapDay !== 'all' && !isSelected
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => {
+                setMapDay((cur) => (cur === item.id ? 'all' : item.id))
+                setActiveLegId(null)
+              }}
+              className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition-opacity duration-150 ${
+                isSelected
+                  ? 'border-[var(--pd-color-ink)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink)]'
+                  : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] text-[var(--pd-color-ink)] hover:border-[var(--pd-color-ink-muted)]'
+              } ${isDimmed ? 'opacity-50 hover:opacity-100' : ''}`}
+            >
+              <span
+                aria-hidden="true"
+                className="inline-block size-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: DAY_COLOR[item.id] }}
+              />
+              <span className="tabular-nums">{item.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
       {/* Plain surface map canvas (desktop & mobile 1:1 viewBoxes) */}
       <div className="overflow-hidden rounded-[var(--pd-radius-md)] border border-[var(--pd-color-border)] bg-[var(--pd-color-surface)]">
         <div className="hidden md:block">
@@ -734,69 +783,12 @@ export function RouteMapSection({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] px-4 py-2.5 text-xs text-[var(--pd-color-ink-muted)]">
           <span className="truncate tabular-nums">
             {activeLeg
-              ? `${activeLeg.fromLabel} → ${activeLeg.toLabel} · ${activeLeg.mode} · ${activeLeg.distance} · ${activeLeg.duration}`
+              ? `${activeLeg.dayId.toUpperCase()} · ${activeLeg.fromLabel} → ${activeLeg.toLabel}（${activeLeg.mode} · ${activeLeg.distance} · ${activeLeg.duration}），点击跳转对应行程`
               : mapDay === 'all'
-                ? '总览展示核心地标与跨城干线；点击 D1–D4 或下方路段可查看每段微距耗时'
-                : '单日视图已标记全部路段公里数与耗时，点击节点或路段可定位行程'}
+                ? '点击地图上的任意站点或里程胶囊，即可直接跳至下方对应行程细节'
+                : '单日视图已标记全部路段公里数与耗时，点击站点或胶囊可直接跳至行程细节'}
           </span>
-          {activeLegId && (
-            <button
-              type="button"
-              onClick={() => setActiveLegId(null)}
-              className="shrink-0 font-medium text-[var(--pd-color-accent)] hover:underline"
-            >
-              取消高亮
-            </button>
-          )}
         </div>
-      </div>
-
-      {/* Hairline segment breakdown synced with map */}
-      <div className="divide-y divide-[var(--pd-color-border)] border-y border-[var(--pd-color-border)]">
-        {visibleLegs.map((leg) => {
-          const isActive = leg.id === activeLegId
-          return (
-            <div
-              key={leg.id}
-              onMouseEnter={() => setActiveLegId(leg.id)}
-              onMouseLeave={() => setActiveLegId((cur) => (cur === leg.id ? null : cur))}
-              className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-2.5 text-xs transition-colors duration-150 ${
-                isActive ? 'rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-surface)] px-2.5' : ''
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => setActiveLegId((cur) => (cur === leg.id ? null : leg.id))}
-                className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 text-left"
-              >
-                <span className="w-10 shrink-0 font-mono font-semibold text-[var(--pd-color-accent)] tabular-nums">
-                  {leg.dayId.toUpperCase()}-{leg.order}
-                </span>
-                <span className="min-w-0 truncate font-medium text-[var(--pd-color-ink)]">
-                  {leg.fromLabel} → {leg.toLabel}
-                </span>
-                <span className="hidden shrink-0 text-[var(--pd-color-ink-muted)] sm:inline">
-                  {leg.mode}
-                </span>
-              </button>
-
-              <div className="flex shrink-0 items-center gap-3">
-                <span className="font-mono font-semibold text-[var(--pd-color-ink)] tabular-nums">
-                  {leg.distance} · {leg.duration}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`跳转到「${leg.fromLabel} 到 ${leg.toLabel}」对应行程站点`}
-                  onClick={() => onSelectStop(leg.stopId, leg.dayId)}
-                  className="inline-flex min-h-10 items-center gap-1 px-2 text-xs font-medium text-[var(--pd-color-accent)] hover:underline"
-                >
-                  <HugeiconsIcon icon={Location01Icon} className="size-3.5" aria-hidden="true" />
-                  <span>定位</span>
-                </button>
-              </div>
-            </div>
-          )
-        })}
       </div>
     </section>
   )

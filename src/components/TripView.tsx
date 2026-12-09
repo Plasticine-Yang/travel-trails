@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
+  ArrowUp02Icon,
   Camera01Icon,
   Location01Icon,
   PlayIcon,
@@ -49,8 +50,27 @@ export function TripView({
   const [videoOpen, setVideoOpen] = useState(false)
   const [activeChapter, setActiveChapter] = useState(0)
   const [highlightedStop, setHighlightedStop] = useState<string | null>(null)
+  const [mapReturnStopId, setMapReturnStopId] = useState<string | null>(null)
   const [highlightedTicketId, setHighlightedTicketId] = useState<string | null>(null)
   const [ticketDialog, setTicketDialog] = useState<TicketDialogState | null>(null)
+  const mapJumpLockUntil = useRef<number>(0)
+
+  useEffect(() => {
+    if (!mapReturnStopId) return
+    const mapEl = document.getElementById('map-section')
+    if (!mapEl || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < mapJumpLockUntil.current) return
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setMapReturnStopId(null)
+        }
+      },
+      { threshold: 0.35 },
+    )
+    observer.observe(mapEl)
+    return () => observer.disconnect()
+  }, [mapReturnStopId])
 
   const ticketsByStop = useMemo(() => {
     const map = new Map<string, TicketItem[]>()
@@ -82,6 +102,17 @@ export function TripView({
         }
       }, 60)
     })
+  }
+
+  const handleSelectStopFromMap = (stopId: string, dayId: string) => {
+    mapJumpLockUntil.current = Date.now() + 900
+    setMapReturnStopId(stopId)
+    handleSelectStop(stopId, dayId)
+  }
+
+  const handleBackToMap = () => {
+    setMapReturnStopId(null)
+    document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const handleJumpToChecklist = (ticketId: string) => {
@@ -147,14 +178,26 @@ export function TripView({
 
           {/* Right editorial content */}
           <div className="min-w-0 space-y-3">
-            <div>
-              <h3 className="text-[17px] font-semibold leading-snug text-[var(--pd-color-ink)]">
-                {stop.title}
-              </h3>
-              <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--pd-color-ink-muted)]">
-                <HugeiconsIcon icon={Location01Icon} className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>{stop.location}</span>
-              </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="text-[17px] font-semibold leading-snug text-[var(--pd-color-ink)]">
+                  {stop.title}
+                </h3>
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--pd-color-ink-muted)]">
+                  <HugeiconsIcon icon={Location01Icon} className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{stop.location}</span>
+                </p>
+              </div>
+              {mapReturnStopId === stop.id && (
+                <button
+                  type="button"
+                  onClick={handleBackToMap}
+                  className="accent-tint accent-tint-hover inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium text-[var(--pd-color-accent)] transition-colors duration-150 sm:min-h-8"
+                >
+                  <HugeiconsIcon icon={ArrowUp02Icon} className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>回到路线图</span>
+                </button>
+              )}
             </div>
 
             <ul className="max-w-[64ch] space-y-1.5 text-sm leading-[1.65] text-[var(--pd-color-ink)]">
@@ -385,7 +428,7 @@ export function TripView({
         nodes={trip.mapNodes}
         legs={trip.mapLegs}
         activeDay={activeDay}
-        onSelectStop={handleSelectStop}
+        onSelectStopFromMap={handleSelectStopFromMap}
       />
 
       {/* Minimalist 4-Day Timeline */}
@@ -456,6 +499,22 @@ export function TripView({
         onCopyChannel={onCopyText}
         onJumpToChecklist={handleJumpToChecklist}
       />
+
+      {/* Floating return-to-map GlassButton after jumping from RouteMapSection */}
+      {mapReturnStopId && (
+        <div className="fixed right-5 bottom-8 z-30 pb-[env(safe-area-inset-bottom)]">
+          <GlassButton
+            size="md"
+            material="tinted"
+            className="bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)] shadow-md max-sm:h-11"
+            iconPosition="start"
+            icon={<HugeiconsIcon icon={ArrowUp02Icon} aria-hidden="true" />}
+            onClick={handleBackToMap}
+          >
+            回到路线图
+          </GlassButton>
+        </div>
+      )}
     </main>
   )
 }

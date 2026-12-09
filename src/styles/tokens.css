@@ -10,6 +10,10 @@
   --pd-color-accent-ink: oklch(0.99 0.004 232);
   --pd-color-danger: oklch(0.55 0.19 25);
   --pd-color-success: oklch(0.52 0.12 165);
+  --pd-color-day-1: oklch(0.53 0.155 245);
+  --pd-color-day-2: oklch(0.53 0.135 168);
+  --pd-color-day-3: oklch(0.57 0.160 50);
+  --pd-color-day-4: oklch(0.54 0.168 328);
   --pd-font-display: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
   --pd-font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
   --pd-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -42,6 +46,10 @@
   --pd-color-ink-muted: oklch(0.71 0.02 234);
   --pd-color-accent: oklch(0.70 0.14 238);
   --pd-color-accent-ink: oklch(0.14 0.016 242);
+  --pd-color-day-1: oklch(0.72 0.145 242);
+  --pd-color-day-2: oklch(0.73 0.135 168);
+  --pd-color-day-3: oklch(0.76 0.148 56);
+  --pd-color-day-4: oklch(0.74 0.152 328);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -54,5 +62,9 @@
     --pd-color-ink-muted: oklch(0.71 0.02 234);
     --pd-color-accent: oklch(0.70 0.14 238);
     --pd-color-accent-ink: oklch(0.14 0.016 242);
+    --pd-color-day-1: oklch(0.72 0.145 242);
+    --pd-color-day-2: oklch(0.73 0.135 168);
+    --pd-color-day-3: oklch(0.76 0.148 56);
+    --pd-color-day-4: oklch(0.74 0.152 328);
   }
 }

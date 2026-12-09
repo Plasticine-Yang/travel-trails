@@ -17,6 +17,10 @@ colors:
   accent-ink: "oklch(0.99 0.004 232)"
   danger: "oklch(0.55 0.19 25)"
   success: "oklch(0.52 0.12 165)"
+  day-1: "oklch(0.53 0.155 245)"
+  day-2: "oklch(0.53 0.135 168)"
+  day-3: "oklch(0.57 0.160 50)"
+  day-4: "oklch(0.54 0.168 328)"
 dark:
   bg: "oklch(0.145 0.016 242)"
   surface: "oklch(0.195 0.020 242)"
@@ -26,6 +30,10 @@ dark:
   ink-muted: "oklch(0.71 0.02 234)"
   accent: "oklch(0.70 0.14 238)"
   accent-ink: "oklch(0.14 0.016 242)"
+  day-1: "oklch(0.72 0.145 242)"
+  day-2: "oklch(0.73 0.135 168)"
+  day-3: "oklch(0.76 0.148 56)"
+  day-4: "oklch(0.74 0.152 328)"
 typography:
   display: "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif"
   body: "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif"
@@ -48,7 +56,7 @@ motion:
 - **单一视觉锚点**：
   - 门户首页：单幅无遮挡实景摄影 + 干净的标题、路线摘要与一行液态玻璃操作控件。
   - 行程详情页：清晰的单栏纵向分日动线（等宽时段 + 站点要点 + 实景图 + 交通衔接），顶栏与操作区使用液态玻璃控件。
-- **色彩与层次分工**：整体以淡白蓝（Ice-White-Blue，色相 `232–242`）为主调，顶部辅以极轻柔的单色淡蓝光晕为液态玻璃提供折射层次；全站收敛为单一清透冰蓝强调色（`--pd-color-accent`）。
+- **色彩与层次分工**：整体以淡白蓝（Ice-White-Blue，色相 `232–242`）为主调，顶部辅以极轻柔的单色淡蓝光晕为液态玻璃提供折射层次；全站交互控件收敛为单一清透冰蓝强调色（`--pd-color-accent`），按用户显式需求，路线地图采用 `--pd-color-day-1` 至 `--pd-color-day-4` 四日专属语义色区分 `D1`–`D4` 动线。
 
 ## Component & Layout Rules
 
@@ -59,7 +67,7 @@ motion:
 
 ## Anti-Slop Redlines
 
-- 禁止多色彩虹渐变背景与多色分类徽章汤。
+- 禁止多色彩虹渐变背景与多色分类徽章汤（四日分色仅限路线地图动线及对应图例使用 `--pd-color-day-1` 至 `--pd-color-day-4`）。
 - 禁止卡片套卡片与无意义悬浮统计卡。
 - 禁止修改或简化 Liquid Glass UI 的 WebGL2 引擎与 shader 参数，仅通过公开 props 与语义变量定制外观。
 
