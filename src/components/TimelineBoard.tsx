@@ -158,9 +158,12 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
         </div>
       </div>
 
-      {readout && (
-        <p className="truncate text-xs text-[var(--pd-color-ink-muted)] tabular-nums">{readout}</p>
-      )}
+      <p
+        aria-live="polite"
+        className="h-5 truncate text-xs leading-5 text-[var(--pd-color-ink-muted)] tabular-nums"
+      >
+        {readout || '\u00A0'}
+      </p>
 
       <div className="overflow-x-auto rounded-[var(--pd-radius-md)] border border-[var(--pd-color-border)] bg-[var(--pd-color-bg)] thin-scroll">
         <div
@@ -280,6 +283,7 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
                           onMouseEnter={() => setReadout(info)}
                           onMouseLeave={() => setReadout('')}
                           onFocus={() => setReadout(info)}
+                          onBlur={() => setReadout('')}
                           onClick={() => onOpenStopDetail(seg.stopId)}
                           className={`absolute top-1.5 bottom-1.5 flex items-center gap-1.5 rounded-[var(--pd-radius-sm)] border-[1.5px] px-2 text-left text-[var(--pd-color-ink)] transition-colors duration-150 hover:z-10 ${KIND_CLASS[seg.kind]} ${
                             isCompactOverview ? 'overflow-hidden' : ''
