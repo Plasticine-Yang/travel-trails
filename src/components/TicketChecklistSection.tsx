@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { CheckmarkBadge01Icon, Copy01Icon, Location01Icon } from '@hugeicons/core-free-icons'
+import {
+  CheckmarkBadge01Icon,
+  Copy01Icon,
+  GlobalRefreshIcon,
+  Location01Icon,
+} from '@hugeicons/core-free-icons'
 import { Checkbox, GlassButton, GlassTabs } from '@/components/liquid-glass'
 import { BookingCalendar } from '@/components/BookingCalendar'
 import type { TicketCategory, TicketItem } from '@/data/trips'
@@ -11,6 +16,8 @@ interface TicketChecklistSectionProps {
   onToggleChecked: (id: string) => void
   onOpenStopDetail: (stopId: string) => void
   onExportConfirmations: () => Promise<string>
+  hasLocalChanges: boolean
+  onResetToBaseline: () => void
 }
 
 type TicketFilter = 'all' | 'advance' | TicketCategory
@@ -41,6 +48,8 @@ export function TicketChecklistSection({
   onToggleChecked,
   onOpenStopDetail,
   onExportConfirmations,
+  hasLocalChanges,
+  onResetToBaseline,
 }: TicketChecklistSectionProps) {
   const [filter, setFilter] = useState<TicketFilter>('all')
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
@@ -100,6 +109,17 @@ export function TicketChecklistSection({
             onClick={handleExport}
           >
             {exportedJustNow ? '已复制 JSON' : '导出确认状态'}
+          </GlassButton>
+
+          <GlassButton
+            size="md"
+            className="max-sm:h-11"
+            disabled={!hasLocalChanges}
+            iconPosition="start"
+            icon={<HugeiconsIcon icon={GlobalRefreshIcon} aria-hidden="true" />}
+            onClick={onResetToBaseline}
+          >
+            恢复基准状态
           </GlassButton>
 
           <GlassTabs

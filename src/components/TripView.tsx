@@ -52,6 +52,10 @@ export function TripView({
   const [checkedTicketIds, setCheckedTicketIds] = useState<Record<string, boolean>>(() =>
     buildInitialChecked(trip, storageKey),
   )
+  const baselineSet = new Set(trip.confirmedTicketIds)
+  const hasLocalChanges = trip.tickets.some(
+    (t) => Boolean(checkedTicketIds[t.id]) !== baselineSet.has(t.id),
+  )
 
   const [activeStopId, setActiveStopId] = useState<string | null>(null)
   const [luggageOpen, setLuggageOpen] = useState(false)
@@ -131,6 +135,18 @@ export function TripView({
       description: '直接粘贴发给我即可更新部署到所有设备',
     })
     return jsonText
+  }
+
+  const handleResetToBaseline = () => {
+    const resetMap: Record<string, boolean> = {}
+    for (const id of trip.confirmedTicketIds) {
+      resetMap[id] = true
+    }
+    setCheckedTicketIds(resetMap)
+    toast({
+      title: '已恢复基准状态',
+      description: `已还原为已部署的 ${trip.confirmedTicketIds.length}/${trip.tickets.length} 项`,
+    })
   }
 
   const handleOpenLuggageRoot = (luggageId: string | null) => {
@@ -269,6 +285,8 @@ export function TripView({
           setActiveStopId(stopId)
         }}
         onExportConfirmations={handleExportConfirmations}
+        hasLocalChanges={hasLocalChanges}
+        onResetToBaseline={handleResetToBaseline}
       />
 
       <StopDetailDialog
