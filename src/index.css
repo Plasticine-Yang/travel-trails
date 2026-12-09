@@ -133,6 +133,11 @@
   background-color: color-mix(in oklch, var(--pd-color-luggage) 19%, var(--pd-color-surface-raised));
 }
 
+.urgent-tint {
+  background-color: color-mix(in oklch, var(--pd-color-danger) 15%, var(--pd-color-surface-raised));
+  border-color: color-mix(in oklch, var(--pd-color-danger) 50%, transparent);
+}
+
 /* Native details disclosure indicator */
 details > summary {
   list-style: none;

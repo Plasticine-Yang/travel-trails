@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Luggage01Icon, Ticket02Icon } from '@hugeicons/core-free-icons'
 import { GlassButton } from '@/components/liquid-glass'
+import { toast } from '@/components/liquid-glass/glass-toast'
 import { LuggageDialog } from '@/components/LuggageDialog'
 import { RouteMapSection } from '@/components/RouteMapSection'
 import { StopDetailDialog } from '@/components/StopDetailDialog'
@@ -20,22 +21,37 @@ type ModalStackEntry =
   | { type: 'stop'; stopId: string }
   | { type: 'luggage'; luggageId: string | null }
 
+function buildInitialChecked(trip: TripRecord, storageKey: string): Record<string, boolean> {
+  const baseline = [...trip.confirmedTicketIds].sort().join(',')
+  const fromBaseline: Record<string, boolean> = {}
+  for (const id of trip.confirmedTicketIds) {
+    fromBaseline[id] = true
+  }
+  if (typeof window === 'undefined') return fromBaseline
+  try {
+    const raw = localStorage.getItem(storageKey)
+    if (!raw) return fromBaseline
+    const parsed = JSON.parse(raw) as { baseline?: string; checked?: Record<string, boolean> }
+    if (parsed && parsed.baseline === baseline && parsed.checked) {
+      return parsed.checked
+    }
+    return fromBaseline
+  } catch {
+    return fromBaseline
+  }
+}
+
 export function TripView({
   trip,
   activeDay,
   lightboxOpen,
   onOpenImageBySrc,
 }: TripViewProps) {
-  const storageKey = `travel-trails-tickets-v2-${trip.slug}`
-  const [checkedTicketIds, setCheckedTicketIds] = useState<Record<string, boolean>>(() => {
-    if (typeof window === 'undefined') return {}
-    try {
-      const raw = localStorage.getItem(storageKey)
-      return raw ? (JSON.parse(raw) as Record<string, boolean>) : {}
-    } catch {
-      return {}
-    }
-  })
+  const storageKey = `travel-trails-tickets-v3-${trip.slug}`
+  const baselineKey = [...trip.confirmedTicketIds].sort().join(',')
+  const [checkedTicketIds, setCheckedTicketIds] = useState<Record<string, boolean>>(() =>
+    buildInitialChecked(trip, storageKey),
+  )
 
   const [activeStopId, setActiveStopId] = useState<string | null>(null)
   const [luggageOpen, setLuggageOpen] = useState(false)
@@ -48,11 +64,14 @@ export function TripView({
 
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(checkedTicketIds))
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ baseline: baselineKey, checked: checkedTicketIds }),
+      )
     } catch {
       // ignore storage errors
     }
-  }, [checkedTicketIds, storageKey])
+  }, [checkedTicketIds, storageKey, baselineKey])
 
   // Restore parent StopDetailDialog cleanly whenever LightboxDialog closes
   useEffect(() => {
@@ -68,6 +87,50 @@ export function TripView({
 
   const handleToggleTicket = (ticketId: string) => {
     setCheckedTicketIds((prev) => ({ ...prev, [ticketId]: !prev[ticketId] }))
+  }
+
+  const handleExportConfirmations = async (): Promise<string> => {
+    const confirmedIds = trip.tickets
+      .filter((t) => checkedTicketIds[t.id])
+      .map((t) => t.id)
+    const payload = {
+      tripSlug: trip.slug,
+      exportedAt: new Date().toISOString(),
+      confirmedCount: confirmedIds.length,
+      totalCount: trip.tickets.length,
+      confirmedTicketIds: confirmedIds,
+      items: trip.tickets.map((t) => ({
+        id: t.id,
+        day: t.dayLabel,
+        name: t.name,
+        confirmed: Boolean(checkedTicketIds[t.id]),
+      })),
+    }
+    const jsonText = JSON.stringify(payload, null, 2)
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(jsonText)
+      } else {
+        throw new Error('Clipboard API unavailable')
+      }
+    } catch {
+      const ta = document.createElement('textarea')
+      ta.value = jsonText
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      try {
+        document.execCommand('copy')
+      } finally {
+        document.body.removeChild(ta)
+      }
+    }
+    toast({
+      title: `已复制确认状态（${confirmedIds.length}/${trip.tickets.length} 项）`,
+      description: '直接粘贴发给我即可更新部署到所有设备',
+    })
+    return jsonText
   }
 
   const handleOpenLuggageRoot = (luggageId: string | null) => {
@@ -205,6 +268,7 @@ export function TripView({
           setModalStack([])
           setActiveStopId(stopId)
         }}
+        onExportConfirmations={handleExportConfirmations}
       />
 
       <StopDetailDialog

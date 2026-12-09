@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import { TopDock } from '@/components/TopDock'
 import { PortalView } from '@/components/PortalView'
 import { TripView } from '@/components/TripView'
@@ -132,6 +133,8 @@ export function App() {
         onClose={() => setLightboxIndex(null)}
         onChangeIndex={setLightboxIndex}
       />
+
+      <GlassToaster side="top" align="end" />
     </div>
   )
 }

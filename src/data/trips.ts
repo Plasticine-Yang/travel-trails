@@ -117,6 +117,10 @@ export interface TicketItem {
   entryMethod: string
   tip: string
   required: boolean
+  bookingDate?: string
+  bookingTime?: string
+  bookingShortLabel?: string
+  bookingUrgent?: boolean
 }
 
 export interface TripRecord {
@@ -146,6 +150,7 @@ export interface TripRecord {
   summary: string
   highlights: string[]
   luggagePoints: LuggagePoint[]
+  confirmedTicketIds: string[]
   mapNodes: MapNode[]
   mapLegs: MapLeg[]
   tickets: TicketItem[]
@@ -238,6 +243,7 @@ export const TRIPS: TripRecord[] = [
       'D3：寻迹民宿包车北上 · 顺游洛阳白马寺 + 出口清澜斋素食 + 7 分车程隔壁汉魏故城遗址博物馆 → 住郑州东城际 → 17:30 华夏古乐 + 豫博夜场 + 刘世昂',
       'D4：08:00 包车赴嵩山少林寺核心区（常住院 + 10:30 武术表演 + 塔林）→ 登封午餐 → 萧记三鲜烩面 → 22:00 川航 3U4838 飞回广州',
     ],
+    confirmedTicketIds: [],
     luggagePoints: [
       {
         id: 'lug-d1-meilun',
@@ -827,6 +833,9 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '刷本人二代身份证或电子登机牌安检登机',
         tip: '07:20 早班机建议提前 90 分钟抵白云 T2；09:45 落地洛阳北郊机场打车 22 分钟即达美仑酒店',
         required: true,
+        bookingDate: '2026-12-30',
+        bookingTime: '07:20',
+        bookingShortLabel: 'CZ3363 值机',
       },
       {
         id: 't-longmen-entry',
@@ -843,6 +852,9 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '现场无常规售票窗，刷本人二代身份证原件直接检票入园',
         tip: '所有免票人群（老人/儿童）也须在公众号预约 0 元票；注意冬令 17:00 停止检票',
         required: true,
+        bookingDate: '2026-12-24',
+        bookingTime: '00:10',
+        bookingShortLabel: '龙门大门票',
       },
       {
         id: 't-longmen-guide',
@@ -905,6 +917,8 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '专车按民宿报备车牌进景区至云景索道 10 号停车场；大巴凭核销码上车',
         tip: '次日改由包车直赴郑州，大巴切记只买单程去程票，不要买往返票',
         required: true,
+        bookingDate: '2026-12-30',
+        bookingShortLabel: 'D2 赴山专车',
       },
       {
         id: 't-laojun-entry',
@@ -921,6 +935,8 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '刷本人二代身份证入园，入园后 48 小时内有效',
         tip: '从云景索道进出无须再买大门到索道口的 ¥20 景交车；免票人群亦须线上约免票',
         required: true,
+        bookingDate: '2026-12-25',
+        bookingShortLabel: '老君山门票',
       },
       {
         id: 't-laojun-yunjing',
@@ -937,6 +953,8 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '寻迹民宿步行 3 分钟到云景索道下站，直接刷身份证核验登厢',
         tip: '冬季下行末班通常保障至 20:30；买往返票比单程省 ¥5 且下山免排队买票',
         required: true,
+        bookingDate: '2026-12-25',
+        bookingShortLabel: '云景索道',
       },
       {
         id: 't-laojun-fenglin',
@@ -953,6 +971,8 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '刷身份证或购票二维码登厢',
         tip: '冬季雪天必须双程坐索道！看完 18:20 亮灯须抢先下撤，二级索道停运比一级更早',
         required: true,
+        bookingDate: '2026-12-25',
+        bookingShortLabel: '峰林索道',
       },
       {
         id: 't-laojun-slide',
@@ -984,6 +1004,8 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '按约定时间 08:00 在寻迹民宿门口上车，行李全程锁后备箱',
         tip: '务必下单时明确标注停靠「洛阳白马寺 + 午餐 + 汉魏故城遗址博物馆（两馆仅距 3.5km，合计约 4.5h）」，勿现场叫快车',
         required: true,
+        bookingDate: '2026-12-30',
+        bookingShortLabel: 'D3 跨城包车',
       },
       {
         id: 't-baimasi-entry',
@@ -1000,6 +1022,8 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '刷本人二代身份证原件过闸机入园（08:00 开园）',
         tip: '免票人群亦须提前在公众号预约；进门右转有免费赠香处可领 3 支环保香，切勿买门外高价香',
         required: true,
+        bookingDate: '2026-12-26',
+        bookingShortLabel: '白马寺门票',
       },
       {
         id: 't-baimasi-hanwei-shuttle',
@@ -1032,6 +1056,8 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '刷本人二代身份证原件入馆（60 岁以上老人免预约直入）',
         tip: '周二至周日 09:00–17:00 开放；距白马寺仅 3.5km（车程 7 分钟），可提前约 13:00–15:00 时段',
         required: true,
+        bookingDate: '2026-12-30',
+        bookingShortLabel: '汉魏博预约',
       },
       {
         id: 't-henan-museum',
@@ -1048,6 +1074,10 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '刷本人二代身份证原件核验入馆（19:30 停止检票）',
         tip: '元旦热门时段极易秒空，务必设闹钟准点抢 15:00–17:30 或延时时段；严禁轻信第三方收费代约',
         required: true,
+        bookingDate: '2026-12-29',
+        bookingTime: '16:30',
+        bookingShortLabel: '河南博物院',
+        bookingUrgent: true,
       },
       {
         id: 't-huaxia-music',
@@ -1064,6 +1094,10 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '凭购票二维码在西配楼二楼华夏古乐多功能厅检票入座',
         tip: '古乐演出不包含在免费大门票内，每天通常 1 场常态演出约 50 分钟，听完正好接晚间清静逛展',
         required: true,
+        bookingDate: '2026-12-29',
+        bookingTime: '16:30',
+        bookingShortLabel: '华夏古乐',
+        bookingUrgent: true,
       },
       {
         id: 't-d4-charter',
@@ -1080,6 +1114,8 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '酒店大堂上车，大行李箱放后备箱随车同行，下午送至萧记烩面',
         tip: '登封无高铁且直达大巴易堵误事，包车可 09:30 前进园避团且行李全程免寄存；饭后打车或东站 17 分钟城际（¥12）赴新郑 T2',
         required: true,
+        bookingDate: '2027-01-01',
+        bookingShortLabel: 'D4 少林包车',
       },
       {
         id: 't-shaolin-entry',
@@ -1096,6 +1132,8 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '刷本人二代身份证原件过山门闸机入园',
         tip: '10:30 少林寺武术馆表演已含在门票内，进馆坐普通免费观众席即可，拒绝门外/馆内付费茶座套路',
         required: true,
+        bookingDate: '2026-12-27',
+        bookingShortLabel: '少林寺通票',
       },
       {
         id: 't-shaolin-shuttle',
@@ -1112,6 +1150,8 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '扫码或凭纸质车票乘车',
         tip: '山门至常住院单程约 1.8 km 缓坡，坐观光车可把精力留给常住院与塔林深度逛赏',
         required: true,
+        bookingDate: '2026-12-27',
+        bookingShortLabel: '少林观光车',
       },
       {
         id: 't-flight-in',
@@ -1128,6 +1168,9 @@ export const TRIPS: TripRecord[] = [
         entryMethod: '刷本人二代身份证办理行李托运与安检登机',
         tip: '若在东站附近吃烩面，可从郑州东站乘 17 分钟城际高铁（12306 买 ¥12）直达新郑机场站，比地面打车更稳',
         required: true,
+        bookingDate: '2027-01-02',
+        bookingTime: '22:00',
+        bookingShortLabel: '3U4838 值机',
       },
     ],
     timeline: [
