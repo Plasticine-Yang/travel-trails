@@ -243,7 +243,7 @@ export const TRIPS: TripRecord[] = [
       'D3：寻迹民宿包车北上 · 顺游洛阳白马寺 + 出口清澜斋素食 + 7 分车程隔壁汉魏故城遗址博物馆 → 住郑州东城际 → 17:30 华夏古乐 + 豫博夜场 + 刘世昂',
       'D4：08:00 包车赴嵩山少林寺核心区（常住院 + 10:30 武术表演 + 塔林）→ 登封午餐 → 萧记三鲜烩面 → 22:00 川航 3U4838 飞回广州',
     ],
-    confirmedTicketIds: [],
+    confirmedTicketIds: ['t-flight-out', 't-luoyang-metro', 't-flight-in'],
     luggagePoints: [
       {
         id: 'lug-d1-meilun',

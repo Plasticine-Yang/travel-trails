@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   ArrowLeft02Icon,
@@ -31,8 +32,37 @@ export function TopDock({
   activeDay,
   onDayChange,
 }: TopDockProps) {
+  const [hiddenOnMobile, setHiddenOnMobile] = useState(false)
+  const lastScrollY = useRef(0)
+
+  useEffect(() => {
+    setHiddenOnMobile(false)
+    lastScrollY.current = typeof window !== 'undefined' ? window.scrollY : 0
+  }, [view])
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY
+      const delta = y - lastScrollY.current
+      if (y <= 48) {
+        setHiddenOnMobile(false)
+      } else if (delta > 8 && y > 72) {
+        setHiddenOnMobile(true)
+      } else if (delta < -6) {
+        setHiddenOnMobile(false)
+      }
+      lastScrollY.current = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--pd-color-border)] bg-[var(--pd-color-bg)]/96">
+    <header
+      className={`sticky top-0 z-40 w-full border-b border-[var(--pd-color-border)] bg-[var(--pd-color-bg)]/96 transition-transform duration-200 will-change-transform ${
+        hiddenOnMobile ? 'max-sm:-translate-y-full max-sm:pointer-events-none' : 'translate-y-0'
+      }`}
+    >
       <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-2.5 px-5 py-2.5">
         <div className="flex items-center">
           {view === 'trip' ? (
