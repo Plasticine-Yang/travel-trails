@@ -36,7 +36,7 @@ export function TopDock({
 }: TopDockProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[var(--pd-color-border)] bg-[var(--pd-color-bg)]/96">
-      <div className="mx-auto flex max-w-[920px] flex-wrap items-center justify-between gap-2.5 px-5 py-2.5">
+      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-2.5 px-5 py-2.5">
         <div className="flex items-center">
           {view === 'trip' ? (
             <GlassButton

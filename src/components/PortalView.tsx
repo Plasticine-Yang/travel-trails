@@ -1,5 +1,5 @@
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowRight02Icon, Camera01Icon } from '@hugeicons/core-free-icons'
+import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import { GlassButton } from '@/components/liquid-glass'
 import { assetUrl, type TripRecord } from '@/data/trips'
 
@@ -17,7 +17,7 @@ export function PortalView({
   const featured = trips[0]
 
   return (
-    <main className="mx-auto flex w-full max-w-[920px] flex-col gap-12 px-5 py-10 sm:gap-16 sm:py-16">
+    <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-12 px-5 py-10 sm:gap-16 sm:py-16">
       {/* Primary Editorial Feature — single visual anchor + restrained Liquid Glass action controls */}
       <section aria-labelledby="featured-trip-title" className="flex flex-col gap-6">
         <div className="flex flex-col gap-4">
@@ -46,15 +46,6 @@ export function PortalView({
               onClick={() => onOpenTrip(featured)}
             >
               查看完整路线
-            </GlassButton>
-
-            <GlassButton
-              size="lg"
-              iconPosition="start"
-              icon={<HugeiconsIcon icon={Camera01Icon} aria-hidden="true" />}
-              onClick={() => onOpenLightbox(0)}
-            >
-              实景图集 ({featured.gallery.length})
             </GlassButton>
           </div>
         </div>
@@ -168,14 +159,15 @@ export function PortalView({
           <h2 id="gallery-heading" className="text-lg font-semibold tracking-tight text-[var(--pd-color-ink)]">
             沿途实景
           </h2>
-          <button
-            type="button"
+          <GlassButton
+            size="sm"
+            className="max-sm:h-11"
+            iconPosition="end"
+            icon={<HugeiconsIcon icon={ArrowRight02Icon} aria-hidden="true" />}
             onClick={() => onOpenLightbox(0)}
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--pd-color-accent)] hover:underline"
           >
-            <span className="tabular-nums">查看全部 {featured.gallery.length} 张</span>
-            <HugeiconsIcon icon={ArrowRight02Icon} className="size-4" aria-hidden="true" />
-          </button>
+            查看全部 {featured.gallery.length} 张
+          </GlassButton>
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

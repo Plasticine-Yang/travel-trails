@@ -128,8 +128,6 @@ export function App() {
         <TripView
           trip={currentTrip}
           activeDay={activeDay}
-          onDayChange={setActiveDay}
-          onOpenLightbox={setLightboxIndex}
           onOpenImageBySrc={handleOpenImageBySrc}
           onCopyText={handleCopyText}
         />
@@ -141,7 +139,7 @@ export function App() {
         />
       )}
 
-      <footer className="mx-auto max-w-[920px] border-t border-[var(--pd-color-border)] px-5 py-8 text-xs text-[var(--pd-color-ink-muted)]">
+      <footer className="mx-auto max-w-[1120px] border-t border-[var(--pd-color-border)] px-5 py-8 text-xs text-[var(--pd-color-ink-muted)]">
         Travel Trails
       </footer>
 

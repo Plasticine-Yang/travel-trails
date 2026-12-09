@@ -87,6 +87,46 @@
   background-color: color-mix(in oklch, var(--pd-color-accent) 20%, transparent);
 }
 
+.kind-spot-tint {
+  background-color: color-mix(in oklch, var(--pd-color-kind-spot) 13%, var(--pd-color-surface-raised));
+  border-color: color-mix(in oklch, var(--pd-color-kind-spot) 38%, transparent);
+}
+.kind-spot-tint:hover {
+  background-color: color-mix(in oklch, var(--pd-color-kind-spot) 21%, var(--pd-color-surface-raised));
+}
+
+.kind-transit-tint {
+  background-color: color-mix(in oklch, var(--pd-color-kind-transit) 13%, var(--pd-color-surface-raised));
+  border-color: color-mix(in oklch, var(--pd-color-kind-transit) 38%, transparent);
+}
+.kind-transit-tint:hover {
+  background-color: color-mix(in oklch, var(--pd-color-kind-transit) 21%, var(--pd-color-surface-raised));
+}
+
+.kind-food-tint {
+  background-color: color-mix(in oklch, var(--pd-color-kind-food) 14%, var(--pd-color-surface-raised));
+  border-color: color-mix(in oklch, var(--pd-color-kind-food) 40%, transparent);
+}
+.kind-food-tint:hover {
+  background-color: color-mix(in oklch, var(--pd-color-kind-food) 22%, var(--pd-color-surface-raised));
+}
+
+.kind-hotel-tint {
+  background-color: color-mix(in oklch, var(--pd-color-kind-hotel) 13%, var(--pd-color-surface-raised));
+  border-color: color-mix(in oklch, var(--pd-color-kind-hotel) 38%, transparent);
+}
+.kind-hotel-tint:hover {
+  background-color: color-mix(in oklch, var(--pd-color-kind-hotel) 21%, var(--pd-color-surface-raised));
+}
+
+.luggage-tint {
+  background-color: color-mix(in oklch, var(--pd-color-luggage) 11%, var(--pd-color-surface-raised));
+  border-color: color-mix(in oklch, var(--pd-color-luggage) 36%, transparent);
+}
+.luggage-tint-hover:hover {
+  background-color: color-mix(in oklch, var(--pd-color-luggage) 19%, var(--pd-color-surface-raised));
+}
+
 /* Native details disclosure indicator */
 details > summary {
   list-style: none;

@@ -14,6 +14,11 @@
   --pd-color-day-2: oklch(0.53 0.135 168);
   --pd-color-day-3: oklch(0.57 0.160 50);
   --pd-color-day-4: oklch(0.54 0.168 328);
+  --pd-color-kind-spot: oklch(0.53 0.145 242);
+  --pd-color-kind-transit: oklch(0.51 0.125 192);
+  --pd-color-kind-food: oklch(0.57 0.160 52);
+  --pd-color-kind-hotel: oklch(0.54 0.145 304);
+  --pd-color-luggage: oklch(0.52 0.135 155);
   --pd-font-display: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
   --pd-font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
   --pd-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -50,6 +55,11 @@
   --pd-color-day-2: oklch(0.73 0.135 168);
   --pd-color-day-3: oklch(0.76 0.148 56);
   --pd-color-day-4: oklch(0.74 0.152 328);
+  --pd-color-kind-spot: oklch(0.72 0.140 240);
+  --pd-color-kind-transit: oklch(0.73 0.125 192);
+  --pd-color-kind-food: oklch(0.76 0.148 56);
+  --pd-color-kind-hotel: oklch(0.75 0.138 304);
+  --pd-color-luggage: oklch(0.74 0.130 155);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -66,5 +76,10 @@
     --pd-color-day-2: oklch(0.73 0.135 168);
     --pd-color-day-3: oklch(0.76 0.148 56);
     --pd-color-day-4: oklch(0.74 0.152 328);
+    --pd-color-kind-spot: oklch(0.72 0.140 240);
+    --pd-color-kind-transit: oklch(0.73 0.125 192);
+    --pd-color-kind-food: oklch(0.76 0.148 56);
+    --pd-color-kind-hotel: oklch(0.75 0.138 304);
+    --pd-color-luggage: oklch(0.74 0.130 155);
   }
 }

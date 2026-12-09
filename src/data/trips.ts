@@ -7,6 +7,7 @@ export interface TimelineSegment {
   label: string
   stopId: string
   detail: string
+  luggagePointId?: string
 }
 
 export interface TimelineDay {
@@ -35,6 +36,7 @@ export interface StopItem {
   image?: string
   imageCaption?: string
   connectorAfter?: StopConnector
+  luggagePointId?: string
 }
 
 export interface DayPlan {
@@ -52,10 +54,20 @@ export interface DayPlan {
   }
 }
 
-export interface VideoChapter {
-  label: string
-  start: number
-  day: 'd1' | 'd2' | 'd3' | 'd4'
+export interface LuggagePoint {
+  id: string
+  dayId: 'd1' | 'd2' | 'd3' | 'd4'
+  dayLabel: string
+  nodeIds: string[]
+  stopId: string
+  title: string
+  badge: string
+  location: string
+  dropWindow: string
+  pickupWindow: string
+  cost: string
+  instructions: string
+  fallbackTip: string
 }
 
 export interface MapNode {
@@ -64,10 +76,13 @@ export interface MapNode {
   city: string
   lat: number
   lng: number
+  mapX: number
+  mapY: number
   kind: StopKind
   days: ('d1' | 'd2' | 'd3' | 'd4')[]
   primaryStopId: string
   primaryDayId: 'd1' | 'd2' | 'd3' | 'd4'
+  luggagePointId?: string
 }
 
 export interface MapLeg {
@@ -132,12 +147,7 @@ export interface TripRecord {
   }[]
   summary: string
   highlights: string[]
-  video: {
-    src: string
-    poster: string
-    duration: number
-    chapters: VideoChapter[]
-  }
+  luggagePoints: LuggagePoint[]
   mapNodes: MapNode[]
   mapLegs: MapLeg[]
   tickets: TicketItem[]
@@ -166,7 +176,7 @@ export const TRIPS: TripRecord[] = [
     nights: 3,
     origin: '广州',
     destinations: ['洛阳', '老君山', '郑州', '登封'],
-    tags: ['元旦跨年', '全程无牛肉', '华住会优先', '顺路访古'],
+    tags: ['元旦跨年', '华住会优先', '顺路访古'],
     cover: `${HENAN_ASSETS}/laojunshan.jpg`,
     gallery: [
       {
@@ -230,18 +240,89 @@ export const TRIPS: TripRecord[] = [
       'D3：寻迹民宿包车北上 · 顺游洛阳白马寺 + 出口清澜斋素食 + 7 分车程隔壁汉魏故城遗址博物馆 → 住郑州东城际 → 17:30 华夏古乐 + 豫博夜场 + 刘世昂',
       'D4：08:00 包车赴嵩山少林寺核心区（常住院 + 10:30 武术表演 + 塔林）→ 登封午餐 → 萧记三鲜烩面 → 22:00 川航 3U4838 飞回广州',
     ],
-    video: {
-      src: `${HENAN_ASSETS}/overview.mp4`,
-      poster: `${HENAN_ASSETS}/video_poster.jpg`,
-      duration: 119.23,
-      chapters: [
-        { label: '行程总览', start: 0.0, day: 'd1' },
-        { label: 'D1 · 洛阳石窟与应天门', start: 14.78, day: 'd1' },
-        { label: 'D2 · 老君山冰雪金顶', start: 47.62, day: 'd2' },
-        { label: 'D3 · 白马寺·汉魏与河南博物院', start: 68.23, day: 'd3' },
-        { label: 'D4 · 少林寺与返程', start: 91.42, day: 'd4' },
-      ],
-    },
+    luggagePoints: [
+      {
+        id: 'lug-d1-meilun',
+        dayId: 'd1',
+        dayLabel: 'D1 · 12.31',
+        nodeIds: ['meilun-hotel'],
+        stopId: 'stop-02',
+        title: '洛阳王府井王城公园美仑酒店 6 楼前台寄存',
+        badge: '酒店前台免费存',
+        location: '洛阳 · 西工区中州中路 300 号三维友邻中心 F6 大堂',
+        dropWindow: '10:15–10:45 抵达先存箱',
+        pickupWindow: '20:55 回店办入住取箱',
+        cost: '住客免费',
+        instructions:
+          '落地北郊机场后直接打车到酒店 6 楼大堂寄存大行李箱领行李牌，轻装去老城喝汤、龙门石窟与应天门。',
+        fallbackTip: '无需拖箱去龙门西北服务区收费寄存柜，避免出园走回头路。',
+      },
+      {
+        id: 'lug-d2-xunji',
+        dayId: 'd2',
+        dayLabel: 'D2 · 01.01',
+        nodeIds: ['xunji-homestay'],
+        stopId: 'stop-08',
+        title: '老君山寻迹民宿（云景索道店）放箱',
+        badge: '民宿直接放房/前台',
+        location: '栾川 · 老君山景区内云景索道下站旁（近 10 号停车场）',
+        dropWindow: '11:10–11:30 到店放箱',
+        pickupWindow: '次日 08:00 退房装车',
+        cost: '住客免费',
+        instructions:
+          '提前 1 天报备专车车牌直抵云景索道 10 号停车场，步行 2–3 分钟到店将大箱放入房间或前台，仅背双肩包轻装登金顶。',
+        fallbackTip: '若早到客房未清扫完毕，大件统一免费存民宿一楼前台。',
+      },
+      {
+        id: 'lug-d3-luoyang-east',
+        dayId: 'd3',
+        dayLabel: 'D3 · 01.02',
+        nodeIds: ['baimasi', 'hanwei-museum'],
+        stopId: 'stop-11',
+        title: '白马寺 & 汉魏故城遗址博物馆 · 包车随车存 / 游客中心寄存',
+        badge: '跨城包车随车锁存',
+        location: '洛阳东郊 · 白马寺镇 / 汉魏故城遗址博物馆南门游客服务中心',
+        dropWindow: '08:00 民宿装车 · 10:15–14:40 游览期间',
+        pickupWindow: '14:40 登车直赴郑州',
+        cost: '包车后备箱免费（景区官方寄存亦免费）',
+        instructions:
+          '定制跨城包车将大件行李全程锁在后备箱，白马寺与汉魏博物馆之间零搬运。',
+        fallbackTip:
+          '若未包车改乘接驳专线，白马寺游客中心与汉魏洛阳故城遗址博物馆南门游客服务中心均设免费大件寄存处，须在 16:30 闭馆停检前取回。',
+      },
+      {
+        id: 'lug-d3-zhengzhou',
+        dayId: 'd3',
+        dayLabel: 'D3 · 01.02',
+        nodeIds: ['zz-east-hotel'],
+        stopId: 'stop-14',
+        title: '郑州东站万象城城际酒店入住卸箱',
+        badge: '入住卸箱',
+        location: '郑州 · 郑州东站旁',
+        dropWindow: '16:15–16:45 办入住卸箱',
+        pickupWindow: '次日 08:00 退房带箱',
+        cost: '住客免费',
+        instructions:
+          '连霍高速下道直抵酒店办入住，大件行李全部留客房，轻装打车去河南博物院听 17:30 华夏古乐并逛夜场。',
+        fallbackTip: '河南博物院主馆东侧寄存处支持免费寄存随身双肩包与厚外套。',
+      },
+      {
+        id: 'lug-d4-shaolin',
+        dayId: 'd4',
+        dayLabel: 'D4 · 01.03',
+        nodeIds: ['shaolin'],
+        stopId: 'stop-18',
+        title: '嵩山少林寺 · 一日包车后备箱随车存 / 游客中心寄存',
+        badge: '一日包车随车存',
+        location: '登封 · 嵩山少林景区游客中心 / 包车后备箱',
+        dropWindow: '08:00 退房装车 · 09:30–13:50 游览午餐期间',
+        pickupWindow: '19:30 新郑机场 T2 值机托运',
+        cost: '包车随车免费（景区寄存约 ¥10–20/件）',
+        instructions:
+          '退房后行李放一日包车后备箱随车往返嵩山与萧记烩面，免去回郑州东站二次折返取箱。',
+        fallbackTip: '若自由行乘大巴前往，少林寺游客中心提供官方收费大件行李寄存，出园返程时回游客中心取箱。',
+      },
+    ],
     mapNodes: [
       {
         id: 'lya-airport',
@@ -249,6 +330,8 @@ export const TRIPS: TripRecord[] = [
         city: '洛阳',
         lat: 34.7412,
         lng: 112.3878,
+        mapX: 135,
+        mapY: 90,
         kind: 'flight',
         days: ['d1'],
         primaryStopId: 'stop-01',
@@ -260,10 +343,13 @@ export const TRIPS: TripRecord[] = [
         city: '洛阳',
         lat: 34.6685,
         lng: 112.4235,
+        mapX: 215,
+        mapY: 200,
         kind: 'hotel',
         days: ['d1', 'd2'],
         primaryStopId: 'stop-02',
         primaryDayId: 'd1',
+        luggagePointId: 'lug-d1-meilun',
       },
       {
         id: 'laocheng-soup',
@@ -271,6 +357,8 @@ export const TRIPS: TripRecord[] = [
         city: '洛阳',
         lat: 34.6820,
         lng: 112.4760,
+        mapX: 350,
+        mapY: 145,
         kind: 'food',
         days: ['d1'],
         primaryStopId: 'stop-03',
@@ -282,6 +370,8 @@ export const TRIPS: TripRecord[] = [
         city: '洛阳',
         lat: 34.4585,
         lng: 112.4625,
+        mapX: 305,
+        mapY: 415,
         kind: 'spot',
         days: ['d1'],
         primaryStopId: 'stop-04',
@@ -293,6 +383,8 @@ export const TRIPS: TripRecord[] = [
         city: '洛阳',
         lat: 34.6765,
         lng: 112.4606,
+        mapX: 265,
+        mapY: 290,
         kind: 'spot',
         days: ['d1'],
         primaryStopId: 'stop-05',
@@ -304,6 +396,8 @@ export const TRIPS: TripRecord[] = [
         city: '洛阳',
         lat: 34.6725,
         lng: 112.4395,
+        mapX: 120,
+        mapY: 255,
         kind: 'food',
         days: ['d1'],
         primaryStopId: 'stop-06',
@@ -315,10 +409,13 @@ export const TRIPS: TripRecord[] = [
         city: '栾川',
         lat: 33.7580,
         lng: 111.6380,
+        mapX: 120,
+        mapY: 470,
         kind: 'hotel',
         days: ['d2', 'd3'],
         primaryStopId: 'stop-08',
         primaryDayId: 'd2',
+        luggagePointId: 'lug-d2-xunji',
       },
       {
         id: 'laojun-summit',
@@ -326,6 +423,8 @@ export const TRIPS: TripRecord[] = [
         city: '栾川',
         lat: 33.7205,
         lng: 111.6437,
+        mapX: 105,
+        mapY: 580,
         kind: 'spot',
         days: ['d2'],
         primaryStopId: 'stop-10',
@@ -337,10 +436,13 @@ export const TRIPS: TripRecord[] = [
         city: '洛阳',
         lat: 34.7239,
         lng: 112.5997,
+        mapX: 450,
+        mapY: 115,
         kind: 'spot',
         days: ['d3'],
         primaryStopId: 'stop-11',
         primaryDayId: 'd3',
+        luggagePointId: 'lug-d3-luoyang-east',
       },
       {
         id: 'hanwei-museum',
@@ -348,10 +450,13 @@ export const TRIPS: TripRecord[] = [
         city: '洛阳',
         lat: 34.7239,
         lng: 112.6288,
+        mapX: 605,
+        mapY: 115,
         kind: 'spot',
         days: ['d3'],
         primaryStopId: 'stop-13',
         primaryDayId: 'd3',
+        luggagePointId: 'lug-d3-luoyang-east',
       },
       {
         id: 'zz-east-hotel',
@@ -359,10 +464,13 @@ export const TRIPS: TripRecord[] = [
         city: '郑州',
         lat: 34.7602,
         lng: 113.7729,
+        mapX: 935,
+        mapY: 185,
         kind: 'hotel',
         days: ['d3', 'd4'],
         primaryStopId: 'stop-14',
         primaryDayId: 'd3',
+        luggagePointId: 'lug-d3-zhengzhou',
       },
       {
         id: 'henan-museum',
@@ -370,6 +478,8 @@ export const TRIPS: TripRecord[] = [
         city: '郑州',
         lat: 34.7890,
         lng: 113.6661,
+        mapX: 785,
+        mapY: 105,
         kind: 'spot',
         days: ['d3'],
         primaryStopId: 'stop-15',
@@ -381,6 +491,8 @@ export const TRIPS: TripRecord[] = [
         city: '郑州',
         lat: 34.7730,
         lng: 113.6850,
+        mapX: 745,
+        mapY: 225,
         kind: 'food',
         days: ['d3'],
         primaryStopId: 'stop-16',
@@ -392,10 +504,13 @@ export const TRIPS: TripRecord[] = [
         city: '登封',
         lat: 34.5071,
         lng: 112.9357,
+        mapX: 565,
+        mapY: 395,
         kind: 'spot',
         days: ['d4'],
         primaryStopId: 'stop-18',
         primaryDayId: 'd4',
+        luggagePointId: 'lug-d4-shaolin',
       },
       {
         id: 'dengfeng-lunch',
@@ -403,6 +518,8 @@ export const TRIPS: TripRecord[] = [
         city: '登封',
         lat: 34.4780,
         lng: 112.9780,
+        mapX: 675,
+        mapY: 465,
         kind: 'food',
         days: ['d4'],
         primaryStopId: 'stop-19',
@@ -414,6 +531,8 @@ export const TRIPS: TripRecord[] = [
         city: '郑州',
         lat: 34.7480,
         lng: 113.7150,
+        mapX: 840,
+        mapY: 345,
         kind: 'food',
         days: ['d4'],
         primaryStopId: 'stop-20',
@@ -425,6 +544,8 @@ export const TRIPS: TripRecord[] = [
         city: '郑州',
         lat: 34.5197,
         lng: 113.8408,
+        mapX: 955,
+        mapY: 515,
         kind: 'flight',
         days: ['d4'],
         primaryStopId: 'stop-20',
@@ -597,7 +718,7 @@ export const TRIPS: TripRecord[] = [
         distance: '3.5 km',
         distanceKm: 3.5,
         duration: '7分',
-        mode: '跨城包车',
+        mode: '包车 / 接驳专线',
         stopId: 'stop-13',
         curveBend: 0.22,
       },
@@ -917,6 +1038,22 @@ export const TRIPS: TripRecord[] = [
         required: true,
       },
       {
+        id: 't-baimasi-hanwei-shuttle',
+        dayId: 'd3',
+        dayLabel: 'D3 · 01.02',
+        stopId: 'stop-13',
+        stopTitle: '汉魏洛阳故城遗址博物馆（紧邻白马寺东侧）',
+        category: 'transit',
+        name: '白马寺 ⇄ 汉魏故城遗址博物馆 便民接驳专线（非包车备选）',
+        price: '¥1–2 / 人（外围停车场摆渡约 ¥5）',
+        timing: '随到随乘 · 无需提前购票（09:00–17:00 随开馆时段运行）',
+        channel: '支付宝 / 微信搜索「洛阳公交乘车码」（切换至洛阳市）或「洛阳行」App / 投币',
+        copyKeyword: '洛阳公交乘车码',
+        entryMethod: '在白马寺景区周边公交/接驳点上车，刷洛阳公交乘车码直达汉魏故城遗址博物馆南广场',
+        tip: '若已订 D3 跨城包车则直接坐包车 7 分钟抵达无需另买；若改为分段打车或公共交通，坐此便民接驳专线比现场临时叫车更稳，注意博物馆 16:30 停止入馆',
+        required: false,
+      },
+      {
         id: 't-hanwei-entry',
         dayId: 'd3',
         dayLabel: 'D3 · 01.02',
@@ -1051,6 +1188,7 @@ export const TRIPS: TripRecord[] = [
             label: '美仑存箱',
             stopId: 'stop-02',
             detail: '洛阳王府井王城公园美仑酒店先寄存大行李箱',
+            luggagePointId: 'lug-d1-meilun',
           },
           {
             start: '11:00',
@@ -1058,7 +1196,7 @@ export const TRIPS: TripRecord[] = [
             kind: 'food',
             label: '驴肉/鲫鱼汤',
             stopId: 'stop-03',
-            detail: '匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤（洛阳老城·无牛）',
+            detail: '匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤（洛阳老城老店）',
           },
           {
             start: '12:50',
@@ -1082,7 +1220,7 @@ export const TRIPS: TripRecord[] = [
             kind: 'food',
             label: '西工锅贴·卤面',
             stopId: 'stop-06',
-            detail: '西工饭庄猪肉锅贴 + 老洛阳面馆卤面（全程无牛）',
+            detail: '西工饭庄猪肉锅贴 + 老洛阳面馆卤面',
           },
           {
             start: '20:55',
@@ -1090,7 +1228,8 @@ export const TRIPS: TripRecord[] = [
             kind: 'hotel',
             label: '宿：王城公园美仑酒店',
             stopId: 'stop-02',
-            detail: '散步或地铁 1 站回王城公园美仑酒店休息',
+            detail: '散步或地铁 1 站回王城公园美仑酒店取箱办理入住休息',
+            luggagePointId: 'lug-d1-meilun',
           },
         ],
       },
@@ -1115,6 +1254,7 @@ export const TRIPS: TripRecord[] = [
             label: '寻迹放箱',
             stopId: 'stop-08',
             detail: '老君山寻迹民宿（云景索道店）放好大行李箱轻装上山',
+            luggagePointId: 'lug-d2-xunji',
           },
           {
             start: '11:35',
@@ -1139,6 +1279,7 @@ export const TRIPS: TripRecord[] = [
             label: '宿：寻迹民宿（云景索道店）',
             stopId: 'stop-08',
             detail: '步行 3 分回寻迹民宿吃农家菜、洗热水澡休息',
+            luggagePointId: 'lug-d2-xunji',
           },
         ],
       },
@@ -1155,6 +1296,7 @@ export const TRIPS: TripRecord[] = [
             label: '包车北上',
             stopId: 'stop-11',
             detail: '寻迹民宿带箱包车走洛栾转二广高速直抵洛阳东郊白马寺（162km）',
+            luggagePointId: 'lug-d3-luoyang-east',
           },
           {
             start: '10:15',
@@ -1162,7 +1304,8 @@ export const TRIPS: TripRecord[] = [
             kind: 'spot',
             label: '洛阳白马寺',
             stopId: 'stop-11',
-            detail: '中国第一古刹祖庭、齐云塔与中印缅泰四国佛殿',
+            detail: '中国第一古刹祖庭、齐云塔与中印缅泰四国佛殿（行李随车或游客中心免费存）',
+            luggagePointId: 'lug-d3-luoyang-east',
           },
           {
             start: '12:10',
@@ -1170,7 +1313,7 @@ export const TRIPS: TripRecord[] = [
             kind: 'food',
             label: '清澜斋素食 / 卤面',
             stopId: 'stop-12',
-            detail: '避开门口高价餐馆，吃出口清澜斋素食自助或老洛阳面馆（无牛）',
+            detail: '避开门口高价餐馆，吃出口清澜斋素食自助或老洛阳面馆',
           },
           {
             start: '13:05',
@@ -1179,6 +1322,7 @@ export const TRIPS: TripRecord[] = [
             label: '汉魏故城遗址博物馆',
             stopId: 'stop-13',
             detail: '7 分车程直达，室内暖和全平路看永宁寺泥塑佛头与昭君出塞铜镜',
+            luggagePointId: 'lug-d3-luoyang-east',
           },
           {
             start: '14:40',
@@ -1195,6 +1339,7 @@ export const TRIPS: TripRecord[] = [
             label: '城际卸箱',
             stopId: 'stop-14',
             detail: '郑州东站万象城城际酒店办理入住、卸下大行李箱',
+            luggagePointId: 'lug-d3-zhengzhou',
           },
           {
             start: '17:15',
@@ -1210,7 +1355,7 @@ export const TRIPS: TripRecord[] = [
             kind: 'food',
             label: '刘世昂晚餐',
             stopId: 'stop-16',
-            detail: '刘世昂粗粮小厨（烙馍卷菜 + 免费热粥，全程无牛）',
+            detail: '刘世昂粗粮小厨（烙馍卷菜 + 免费热粥）',
           },
           {
             start: '21:45',
@@ -1219,6 +1364,7 @@ export const TRIPS: TripRecord[] = [
             label: '宿：郑州东城际',
             stopId: 'stop-14',
             detail: '打车回郑州东站万象城城际酒店休息',
+            luggagePointId: 'lug-d3-zhengzhou',
           },
         ],
       },
@@ -1242,7 +1388,8 @@ export const TRIPS: TripRecord[] = [
             kind: 'spot',
             label: '嵩山少林寺核心区 + 武术表演',
             stopId: 'stop-18',
-            detail: '从容慢逛常住院、10:30 免费武术表演、千年银杏与历代塔林',
+            detail: '从容慢逛常住院、10:30 免费武术表演、千年银杏与历代塔林（行李随包车存）',
+            luggagePointId: 'lug-d4-shaolin',
           },
           {
             start: '12:45',
@@ -1250,7 +1397,7 @@ export const TRIPS: TripRecord[] = [
             kind: 'food',
             label: '登封午餐',
             stopId: 'stop-19',
-            detail: '登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋（全程无牛）',
+            detail: '登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋',
           },
           {
             start: '14:00',
@@ -1266,7 +1413,7 @@ export const TRIPS: TripRecord[] = [
             kind: 'food',
             label: '萧记烩面',
             stopId: 'stop-20',
-            detail: '无牛羊骨汤萧记三鲜烩面，饭后从容前往新郑机场 T2',
+            detail: '羊骨高汤萧记三鲜烩面，饭后从容前往新郑机场 T2',
           },
           {
             start: '19:30',
@@ -1322,6 +1469,7 @@ export const TRIPS: TripRecord[] = [
             badge: '华住会美仑',
             title: '洛阳王府井王城公园美仑酒店',
             location: '洛阳 · 西工区中州中路 300 号三维友邻中心 F6 大堂',
+            luggagePointId: 'lug-d1-meilun',
             lines: [
               '紧邻地铁 1 号线王城公园站 D 口步行 1 分钟，街对面即王城公园',
               '上午先到 6 楼大堂寄存大行李箱，轻装出门喝汤逛石窟',
@@ -1339,7 +1487,7 @@ export const TRIPS: TripRecord[] = [
             title: '匡家滋补驴肉汤 / 俊青鲫鱼豆腐汤',
             location: '洛阳 · 老城区本地老店',
             lines: [
-              '全程无牛 · 本地评论实名推荐，避开景区门前游客向商业汤馆与网红水席',
+              '本地评论实名推荐，避开景区门前游客向商业汤馆与网红水席',
               '驴肉汤加醋辣配饼丝，或选老城俊青鲫鱼豆腐汤暖身',
             ],
             connectorAfter: { distance: '约 14.5 km', duration: '打车 28 分' },
@@ -1389,7 +1537,7 @@ export const TRIPS: TripRecord[] = [
             title: '西工饭庄锅贴(猪肉) + 老洛阳面馆卤面',
             location: '洛阳 · 西工区中州中路',
             lines: [
-              '全程无牛 · 吃本地人推荐的西工饭庄现烙猪肉锅贴与老洛阳传统卤面，避开排队网红店',
+              '吃本地人推荐的西工饭庄现烙猪肉锅贴与老洛阳传统卤面，避开排队网红店',
               '饭后沿中州中路步行 15 分钟（约 1.4 km）或乘地铁 1 站即回王城公园美仑酒店',
             ],
           },
@@ -1419,7 +1567,7 @@ export const TRIPS: TripRecord[] = [
             title: '瓮记包子早餐 → 退房带箱直赴寻迹民宿',
             location: '王城公园美仑酒店 → 老君山云景索道 10 号停车场',
             lines: [
-              '07:30–08:20 美仑酒店周边吃瓮记包子配素豆腐汤（无牛），08:30 退房带全部大行李箱上车',
+              '07:30–08:20 美仑酒店周边吃瓮记包子配素豆腐汤，08:30 退房带全部大行李箱上车',
               '提前 1 天将车牌号发给寻迹民宿老板报备进景区，导航直接设「老君山云景索道停车场（10号停车场）」',
               '约 148 km / 2h20m 抵云景索道口，免去洛阳寄存与大巴换乘景交的折腾',
             ],
@@ -1434,10 +1582,11 @@ export const TRIPS: TripRecord[] = [
             badge: 'D2 住宿',
             title: '老君山寻迹民宿（云景索道店）',
             location: '栾川 · 老君山景区内云景索道下站旁（近 10 号停车场）',
+            luggagePointId: 'lug-d2-xunji',
             lines: [
               '距云景索道下站步行仅 2–3 分钟，到店先把全部大件行李放入客房/前台，仅背双肩包轻装上山',
               '山下海拔约 950m，配独立卫浴、24h 热水与暖气，彻底规避冬季山顶无独卫、水管易冻痛点',
-              '晚上看完亮灯下山步行 3 分钟回店吃农家炒土鸡、栾川山水豆腐（无牛）并洗热水澡',
+              '晚上看完亮灯下山步行 3 分钟回店吃农家炒土鸡、栾川山水豆腐并洗热水澡',
             ],
             connectorAfter: { distance: '步行 0.2 km', duration: '步行 3 分进索道下站' },
           },
@@ -1498,6 +1647,7 @@ export const TRIPS: TripRecord[] = [
             badge: '顺路第 1 站',
             title: '包车北上 → 洛阳白马寺（中国第一古刹 + 四国佛殿）',
             location: '栾川 → 洛阳白马寺镇洛白路 6 号',
+            luggagePointId: 'lug-d3-luoyang-east',
             lines: [
               '08:00 寻迹民宿退房把大行李箱锁入跨城包车后备箱，走洛栾转二广高速直达白马寺（162 km / 2h15m，不进洛阳市区堵车）',
               '10:15–12:05 游览中国第一古刹祖庭殿宇、齐云塔院（可绕塔击掌听回声）及印度、缅甸、泰国风格国际佛殿苑，冬日红墙清幽',
@@ -1517,10 +1667,10 @@ export const TRIPS: TripRecord[] = [
             title: '白马寺出口午餐：清澜斋素食自助 / 老洛阳面馆',
             location: '洛阳 · 白马寺景区出口旁',
             lines: [
-              '全程无牛 · 小红书评论区实测排雷：避开景区门口按碗算饭、专坑游客的高价炒菜馆',
+              '小红书评论区实测排雷：避开景区门口按碗算饭、专坑游客的高价炒菜馆',
               '优选出口旁明码标价的「清澜斋素食自助」（人均约 ¥38，热素菜杂粮热汤配 ¥2 海碧汽水），或出口「老洛阳面馆」点猪肉连汤肉片与卤面',
             ],
-            connectorAfter: { distance: '约 3.5 km', duration: '12:55 包车 7 分直达隔壁汉魏博' },
+            connectorAfter: { distance: '约 3.5 km', duration: '12:55 包车或乘 ¥1–2 接驳专线 7 分直达汉魏博' },
           },
           {
             id: 'stop-13',
@@ -1531,9 +1681,10 @@ export const TRIPS: TripRecord[] = [
             badge: '顺路第 2 站',
             title: '汉魏洛阳故城遗址博物馆（紧邻白马寺东侧）',
             location: '洛阳 · 瀍河区白马寺镇翟泉村南（距白马寺仅 3.5 km）',
+            luggagePointId: 'lug-d3-luoyang-east',
             lines: [
-              '与白马寺东西相望的国字号大遗址博物馆，一层三大主题展厅全平路且冬季室内暖气充足，完美缓冲前一日爬山腿力',
-              '依次看《天下河洛》1:1000 全息都城沙盘、“大吉”瓦当、铜鸠车与北魏最高木塔永宁寺塔复原模型',
+              '与白马寺东西相望的国字号大遗址博物馆：已订 D3 包车可直接 7 分开到；若非包车，可乘白马寺 ⇄ 汉魏故城遗址博物馆便民接驳专线（¥1–2 刷支付宝/微信「洛阳公交乘车码」直达南广场）',
+              '一层三大主题展厅全平路且冬季室内暖气充足，完美缓冲前一日爬山腿力；依序看《天下河洛》全息都城沙盘、“大吉”瓦当与永宁寺塔复原模型',
               '必看两大镇馆之宝：大火烧成陶质幸存的北魏「永宁寺泥塑佛头」与铭文完整的汉代「昭君出塞铜镜」',
             ],
             image: `${HENAN_ASSETS}/hanwei_museum.jpg`,
@@ -1549,6 +1700,7 @@ export const TRIPS: TripRecord[] = [
             badge: 'D3 住宿',
             title: '郑州东站万象城城际酒店（华住会）',
             location: '郑州 · 郑州东站旁',
+            luggagePointId: 'lug-d3-zhengzhou',
             lines: [
               '16:15 连霍高速直达酒店大堂办入住，彻底卸下大行李箱（约 ¥400–650/晚）',
               '16:45 轻装打车进城听古乐、慢逛博物院夜场，夜间回店早休',
@@ -1582,7 +1734,7 @@ export const TRIPS: TripRecord[] = [
             title: '刘世昂粗粮小厨（烙馍卷菜 + 免费粥）',
             location: '郑州 · 市区本地老馆',
             lines: [
-              '全程无牛 · 22 条郑州本地评论强推，现摊薄烙馍卷热炒配免费热粥暖胃解乏',
+              '22 条郑州本地评论强推，现摊薄烙馍卷热炒配免费热粥暖胃解乏',
               '21:25 饭后打车 22 分钟（约 11.2 km）回郑州东站城际酒店休息',
             ],
           },
@@ -1612,7 +1764,7 @@ export const TRIPS: TripRecord[] = [
             title: '东站胡辣汤早餐 → 带箱包车赴少林寺',
             location: '郑州东站永平路 → 登封嵩山少林景区',
             lines: [
-              '07:30 东站永平路找羊肉或素胡辣汤配猪肉韭菜水煎包（点单先确认无牛）',
+              '07:30 东站永平路找羊肉或素胡辣汤配猪肉韭菜水煎包',
               '08:00 退房带全部大行李箱上包车直奔嵩山（约 88 km / 1.5h），09:30 前进园避开旅行团大堵',
             ],
             connectorAfter: { distance: '约 88 km', duration: '08:00–09:30 一日包车 1.5h' },
@@ -1626,6 +1778,7 @@ export const TRIPS: TripRecord[] = [
             badge: '核心人文',
             title: '嵩山少林寺核心区（常住院 · 武术表演 · 塔林）',
             location: '登封 · 嵩山少林景区',
+            luggagePointId: 'lug-d4-shaolin',
             lines: [
               '乘观光车入核心区，10:30 观看少林武术馆免费功夫表演（坐普通席即可）',
               '细逛常住院山门、天王殿、大雄宝殿、千年银杏及二百余座历代高僧砖塔林，12:30 乘观光车出园',
@@ -1644,7 +1797,7 @@ export const TRIPS: TripRecord[] = [
             title: '登封焦盖烧饼 + 大锅烩羊肉 / 少林素斋',
             location: '登封 · 少林景区周边',
             lines: [
-              '全程无牛 · 现烤焦盖烧饼酥脆夹芥菜丝或卤猪肉',
+              '现烤焦盖烧饼酥脆夹芥菜丝或卤猪肉',
               '配登封大锅烩羊肉（粉皮杏鲍菇老汤）抗冻暖身，清淡可选一苇山房少林素斋',
             ],
             connectorAfter: { distance: '约 86 km', duration: '14:00–15:30 包车返郑 1.5h' },
@@ -1659,7 +1812,7 @@ export const TRIPS: TripRecord[] = [
             title: '萧记三鲜烩面 → 郑州新郑 T2 乘川航飞回广州',
             location: '郑州新郑 T2 → 广州白云 T2',
             lines: [
-              '15:45–17:30 在郑州市区吃无牛羊骨汤萧记三鲜烩面，从容休整',
+              '15:45–17:30 在郑州市区吃羊骨高汤萧记三鲜烩面，从容休整',
               '18:15 乘车 34 km / 40 分钟抵新郑机场 T2（或东站乘 17 分城际直达），19:30 前办理值机托运',
               '22:00 四川航空 3U4838 起飞 → 次日 00:30 落地广州白云 T2 结束行程',
             ],

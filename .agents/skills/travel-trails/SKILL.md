@@ -1,7 +1,7 @@
 ---
 name: travel-trails
 description: >-
-  Plan real-world travel itineraries audited against non-ad Xiaohongshu posts, video guides (SRT subtitles + key-frame visual tables/maps), and human comment sections, render them as single-canvas Anthropic Claude-styled S-curve HTML maps with embedded local photos and point-to-point taxi/transit distances, and publish them to the travel-trails multi-trip GitHub Pages portal. Use when planning a new trip, summarizing a Xiaohongshu video or post into a route, reviewing or de-shilling an existing itinerary with Xiaohongshu comments, or adding/deploying a trip in travel-trails.
+  Plan real-world travel itineraries audited against non-ad Xiaohongshu posts and human comment sections, render them as visual interactive route maps, timelines, and multi-trip portal pages with embedded local photos and point-to-point taxi/transit distances, and publish them to the travel-trails multi-trip GitHub Pages portal. Use when planning a new trip, summarizing a Xiaohongshu post into a route, reviewing or de-shilling an existing itinerary with Xiaohongshu comments, or adding/deploying a trip in travel-trails.
 ---
 
 # Travel Trails
@@ -23,11 +23,11 @@ Capture the user's non-negotiable parameters before searching:
 Read [Xiaohongshu Audit Protocol](references/xiaohongshu-audit.md) before launching `ego-browser`.
 - Claim the user's open Xiaohongshu space (or open a fresh space) and run targeted 避雷/真实/本地人 searches across: lodging, local food, key attractions, and transit bottlenecks.
 - Filter out agency/MCN/shill posts; open **2 genuine non-ad posts per topic**, scroll the modal comment list, and extract **15–25 real comments + sub-comments** per post.
-- **When processing Xiaohongshu video notes** (including user-shared links): extract official `.srt` subtitles and the MP4 stream from `window.__INITIAL_STATE__` into a scratch folder, render timestamped `ffmpeg` contact sheets to read on-screen maps/price tables/schedules via `read_file`, and cross-check every video claim against real comments (do not blindly adopt blogger shortcuts or unnamed sponsored plugs).
+- Cross-check every route pick and shop name against real human comments (do not blindly adopt blogger shortcuts or unnamed sponsored plugs).
 - Use `search_web` only for objective schedules/closures/prices (flight timetables, HSR durations, winter opening hours, cableway ticket validity, winter hotel heating/water policies).
 - Revise the route around real comment pitfalls (swap tourist traps for comment-verified local spots, replace lodging with unacceptable seasonal drawbacks, tighten cutoff buffers).
 - Always `release()` any `openedBy === "unknown"` tab and call `finish({ keep: [] })` when browser research ends.
-- **Completion criterion**: concrete pitfall list backed by named real posts/videos/comments, zero unverified food/hotel picks, user's browser tabs preserved.
+- **Completion criterion**: concrete pitfall list backed by named real posts/comments, zero unverified food/hotel picks, user's browser tabs preserved.
 
 ### 3. Gather & Visually Verify Real Scenic Photos
 Save 1 clean, text-banner-free photograph per core landmark into `trips/<slug>/assets/<spot>.jpg`:
@@ -42,7 +42,7 @@ Read [Claude UI & Portal Spec](references/claude-ui-and-portal.md) before author
   - Single continuous S-curve (L→R odd days, R→L even days) inside warm parchment (`#F5F4EF`) light-only Claude styling.
   - Inline distance (`km`) + taxi/transit duration pills on every arrow connector and U-turn bridge.
   - Inline `assets/<spot>.jpg` thumbnails with click-to-zoom lightbox, `"← 返回行程总览"` (`../../index.html`), and an inline `"小红书非广告帖 & 评论区真人排雷复核"` strip.
-  - Keep dark/light toggles and print-PDF buttons omitted, and enforce automated string checks for dietary exclusions.
+  - Omit overview video players/files (`overview.mp4`, `video_poster.jpg`, `video_meta.json`); trip pages focus on route maps, interactive timelines, photo lightboxes, luggage storage points, and ticket checklists.
 - Append the trip entry to `data/trips.json` and run `python3 scripts/build.py` to rebuild both the trip page and root `index.html`.
 - Open a **brand-new temporary** `ego-browser` TaskSpace (`taskSpace("verify travel-trails")`), inspect both `index.html` and `trips/<slug>/index.html` for `brokenCount === 0` and zero horizontal overflow, capture screenshots, visually verify via `read_file`, then close the temporary space with `finish({ keep: [] })`.
 - **Completion criterion**: `build.py` passes with zero errors, visual screenshots inspected, zero broken images.

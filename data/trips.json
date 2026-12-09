@@ -9,7 +9,7 @@
     "nights": 3,
     "origin": "广州",
     "destinations": ["洛阳", "老君山", "郑州", "登封"],
-    "tags": ["元旦跨年", "全程无牛肉", "华住会优先", "顺路访古"],
+    "tags": ["元旦跨年", "华住会优先", "顺路访古"],
     "cover": "trips/2026-12-henan/assets/laojunshan.jpg",
     "gallery": [
       "trips/2026-12-henan/assets/longmen.jpg",
