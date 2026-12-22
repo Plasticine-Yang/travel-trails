@@ -121,7 +121,7 @@ const OVERVIEW_PRIMARY_NODE_IDS = new Set([
   'lya-airport',
   'meilun-hotel',
   'longmen',
-  'xunji-homestay',
+  'laojun-cablebase',
   'laojun-summit',
   'baimasi',
   'hanwei-museum',
@@ -133,7 +133,7 @@ const OVERVIEW_PRIMARY_NODE_IDS = new Set([
 
 const LUGGAGE_SHORT_TAG: Record<string, string> = {
   'lug-d1-meilun': 'D1 存箱',
-  'lug-d2-xunji': 'D2 放箱',
+  'lug-d2-laojun-base': 'D2 过夜存箱',
   'lug-d3-luoyang-east': 'D3 随车存',
   'lug-d3-zhengzhou': 'D3 卸箱',
   'lug-d4-shaolin': 'D4 随车存',
