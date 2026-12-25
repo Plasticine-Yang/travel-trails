@@ -4,7 +4,6 @@
 @layer base {
   html {
     font-family: var(--pd-font-body);
-    font-feature-settings: "ss01" on, "cv11" on;
     background-color: var(--pd-color-bg);
     color: var(--pd-color-ink);
     color-scheme: light;
@@ -20,7 +19,7 @@
     line-height: var(--pd-leading-base);
     background-color: var(--pd-color-bg);
     color: var(--pd-color-ink);
-    caret-color: var(--pd-color-ink);
+    caret-color: var(--pd-color-ink-pure);
     overflow-x: clip;
     max-width: 100%;
   }
@@ -29,6 +28,7 @@
   h2,
   h3 {
     font-family: var(--pd-font-display);
+    font-feature-settings: "calt" 0;
     text-wrap: balance;
   }
 
@@ -42,16 +42,16 @@
   }
 
   ::selection {
-    background-color: color-mix(in oklch, var(--pd-color-ink) 14%, transparent);
-    color: var(--pd-color-ink);
+    background-color: var(--pd-color-accent);
+    color: var(--pd-color-ink-pure);
   }
 
   :focus-visible {
     outline: 2px solid transparent;
     outline-offset: 2px;
     box-shadow:
-      0 0 0 2px var(--pd-color-surface-raised),
-      0 0 0 4px var(--pd-color-ink);
+      0 0 0 2px var(--pd-color-ink-pure),
+      0 0 0 4px var(--pd-color-accent);
   }
 
   svg [role="button"]:focus,
@@ -62,38 +62,45 @@
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--pd-color-border) transparent;
+    scrollbar-color: var(--pd-color-ink) transparent;
   }
+}
+
+.fp-display {
+  font-family: var(--pd-font-display);
+  font-feature-settings: "calt" 0;
+}
+
+.fp-mono {
+  font-family: var(--pd-font-mono);
+  font-feature-settings: "calt" 0;
+  letter-spacing: 0.05em;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Exact DESIGN.md Paper Card surface with hairline border + stacked faint elevation */
-.ui-card {
-  background-color: var(--pd-color-surface-raised);
-  border: 1px solid var(--pd-color-border);
-  border-radius: var(--pd-radius-lg);
-  box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--pd-color-ink) 5%, transparent),
-    0 1px 3px color-mix(in oklch, var(--pd-color-ink) 10%, transparent),
-    0 1px 2px -1px color-mix(in oklch, var(--pd-color-ink) 10%, transparent);
+/* Flat risograph card surface — zero drop shadow */
+.fp-card {
+  border-radius: var(--pd-radius-md);
+  box-shadow: none;
 }
 
 /* Composite input shell — inner input suppresses focus box, outer shell displays focus-within ring */
 .ui-input-shell {
-  background-color: var(--pd-color-surface-recessed);
-  border: 1px solid transparent;
+  background-color: var(--pd-color-surface);
+  border: 1.5px solid var(--pd-color-ink);
   border-radius: var(--pd-radius-md);
   transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
     background-color var(--pd-motion-fast) var(--pd-motion-ease);
 }
 
 .ui-input-shell:focus-within {
-  background-color: var(--pd-color-surface-raised);
-  border-color: var(--pd-color-border);
-  box-shadow: 0 0 0 1px var(--pd-color-border);
+  border-color: var(--pd-color-ink-pure);
+  box-shadow:
+    0 0 0 2px var(--pd-color-ink-pure),
+    0 0 0 4px var(--pd-color-accent);
 }
 
 .ui-input-shell input:focus,
@@ -102,64 +109,70 @@
   box-shadow: none;
 }
 
-/* Custom monochromatic range slider */
+/* Custom riso range slider */
 .ui-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 20px;
+  height: 28px;
   background: transparent;
   cursor: pointer;
 }
 
+@media (max-width: 639px) {
+  .ui-range {
+    height: 44px;
+  }
+}
+
 .ui-range::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 999px;
+  height: 6px;
+  border-radius: var(--pd-radius-full);
   background: linear-gradient(
     to right,
-    var(--pd-color-ink) 0%,
-    var(--pd-color-ink) var(--range-pct, 0%),
-    var(--pd-color-border) var(--range-pct, 0%),
-    var(--pd-color-border) 100%
+    var(--pd-color-ink-pure) 0%,
+    var(--pd-color-ink-pure) var(--range-pct, 0%),
+    var(--pd-color-surface-recessed) var(--range-pct, 0%),
+    var(--pd-color-surface-recessed) 100%
   );
+  border: 1px solid var(--pd-color-ink-pure);
 }
 
 .ui-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
-  margin-top: -5px;
-  border-radius: 999px;
-  background-color: var(--pd-color-ink);
-  border: 2px solid var(--pd-color-surface-raised);
-  box-shadow: 0 0 0 1px var(--pd-color-ink);
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: var(--pd-radius-full);
+  background-color: var(--pd-color-accent);
+  border: 2px solid var(--pd-color-ink-pure);
 }
 
 .ui-range::-moz-range-track {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--pd-color-border);
+  height: 6px;
+  border-radius: var(--pd-radius-full);
+  background: var(--pd-color-surface-recessed);
+  border: 1px solid var(--pd-color-ink-pure);
 }
 
 .ui-range::-moz-range-progress {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--pd-color-ink);
+  height: 6px;
+  border-radius: var(--pd-radius-full);
+  background: var(--pd-color-ink-pure);
 }
 
 .ui-range::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background-color: var(--pd-color-ink);
-  border: 2px solid var(--pd-color-surface-raised);
-  box-shadow: 0 0 0 1px var(--pd-color-ink);
+  width: 18px;
+  height: 18px;
+  border-radius: var(--pd-radius-full);
+  background-color: var(--pd-color-accent);
+  border: 2px solid var(--pd-color-ink-pure);
 }
 
-/* Native dialog backdrop */
+/* Flat dialog scrim */
 dialog.ui-dialog::backdrop {
-  background-color: color-mix(in oklch, var(--pd-color-ink) 28%, transparent);
+  background-color: color-mix(in oklch, var(--pd-color-ink-pure) 58%, transparent);
 }
 
 /* Subtle scrollbar */
@@ -171,8 +184,8 @@ dialog.ui-dialog::backdrop {
   background: transparent;
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: var(--pd-color-border);
-  border-radius: 999px;
+  background: var(--pd-color-ink);
+  border-radius: var(--pd-radius-full);
 }
 
 @media (prefers-reduced-motion: reduce) {

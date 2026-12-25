@@ -86,12 +86,12 @@ const KM_PER_DEG_LAT = 111.32
 const COS_MID_LAT = Math.cos((34.3 * Math.PI) / 180)
 const KM_PER_DEG_LNG = KM_PER_DEG_LAT * COS_MID_LAT
 
-// Strictly monochromatic clinical blueprint stroke encoding per day
+// Flying Papers riso-ink stroke encoding per day
 const DAY_STROKE: Record<DayId, { color: string; dash?: string }> = {
   d1: { color: 'var(--pd-color-ink)' },
-  d2: { color: 'var(--pd-color-ink-soft)', dash: '8 4' },
-  d3: { color: 'var(--pd-color-route-3)', dash: '10 4 2 4' },
-  d4: { color: 'var(--pd-color-route-4)', dash: '4 3' },
+  d2: { color: 'var(--pd-color-stage-deep)', dash: '8 4' },
+  d3: { color: 'var(--pd-color-magenta)', dash: '10 4 2 4' },
+  d4: { color: 'var(--pd-color-danger)', dash: '4 3' },
 }
 
 const DAY_LEGEND: { id: DayId; label: string }[] = [
@@ -742,7 +742,7 @@ export function RouteMapSection({
           aria-label={`路线地图 · 共 ${visibleLegs.length} 段 · 约 ${totalKm} km`}
           className="block h-auto w-full select-none"
         >
-          {/* Blueprint coordinate hairlines */}
+          {/* Coordinate hairlines */}
           {[0.25, 0.5, 0.75].map((ratio) => (
             <g key={ratio} aria-hidden="true">
               <line
@@ -750,8 +750,9 @@ export function RouteMapSection({
                 y1={vbH * ratio}
                 x2={vbW}
                 y2={vbH * ratio}
-                stroke="var(--pd-color-border)"
-                strokeWidth={0.8}
+                stroke="var(--pd-color-ink)"
+                strokeOpacity={0.12}
+                strokeWidth={0.9}
                 strokeDasharray="3 5"
               />
               <line
@@ -759,8 +760,9 @@ export function RouteMapSection({
                 y1={0}
                 x2={vbW * ratio}
                 y2={vbH}
-                stroke="var(--pd-color-border)"
-                strokeWidth={0.8}
+                stroke="var(--pd-color-ink)"
+                strokeOpacity={0.12}
+                strokeWidth={0.9}
                 strokeDasharray="3 5"
               />
             </g>
@@ -774,20 +776,21 @@ export function RouteMapSection({
                 cy={reg.cy}
                 r={reg.r}
                 fill="var(--pd-color-bg)"
-                fillOpacity={0.7}
-                stroke="var(--pd-color-border)"
-                strokeWidth={1}
+                fillOpacity={0.14}
+                stroke="var(--pd-color-stage-deep)"
+                strokeOpacity={0.45}
+                strokeWidth={1.1}
                 strokeDasharray="4 4"
               />
               <text
                 x={reg.labelX}
                 y={reg.labelY}
                 textAnchor="middle"
-                fontSize={isMobile ? 9.5 : 11}
-                fontWeight={500}
-                fill="var(--pd-color-ink-muted)"
+                fontSize={isMobile ? 10 : 11}
+                fontWeight={600}
+                fill="var(--pd-color-ink)"
                 stroke="var(--pd-color-surface)"
-                strokeWidth={3}
+                strokeWidth={3.5}
                 paintOrder="stroke"
                 letterSpacing="0.04em"
               >
@@ -873,7 +876,7 @@ export function RouteMapSection({
                   }
                 }}
               >
-                <circle cx={pos.x} cy={pos.y} r={isMobile ? 19 : 16} fill="transparent" />
+                <circle cx={pos.x} cy={pos.y} r={isMobile ? 22 : 16} fill="transparent" />
 
                 {isKeyFocused && (
                   <circle
@@ -881,8 +884,8 @@ export function RouteMapSection({
                     cy={pos.y}
                     r={r + 5.5}
                     fill="none"
-                    stroke="var(--pd-color-ink)"
-                    strokeWidth={2}
+                    stroke="var(--pd-color-ink-pure)"
+                    strokeWidth={2.4}
                     className="pointer-events-none"
                   />
                 )}
@@ -893,8 +896,8 @@ export function RouteMapSection({
                     cy={pos.y}
                     r={r + 4.5}
                     fill="none"
-                    stroke="var(--pd-color-ink)"
-                    strokeWidth={1.6}
+                    stroke="var(--pd-color-ink-pure)"
+                    strokeWidth={1.8}
                     strokeDasharray={isSelected ? undefined : '3 2'}
                     className="pointer-events-none"
                   />
@@ -904,9 +907,9 @@ export function RouteMapSection({
                   cx={pos.x}
                   cy={pos.y}
                   r={r}
-                  fill={isHighlightNode ? 'var(--pd-color-ink)' : 'var(--pd-color-surface-raised)'}
-                  stroke="var(--pd-color-ink)"
-                  strokeWidth={1.8}
+                  fill={isHighlightNode ? 'var(--pd-color-accent)' : 'var(--pd-color-surface)'}
+                  stroke="var(--pd-color-ink-pure)"
+                  strokeWidth={2}
                 />
                 <text
                   x={pos.x}
@@ -914,9 +917,9 @@ export function RouteMapSection({
                   textAnchor="middle"
                   dominantBaseline="central"
                   fontSize={isMobile ? 8.5 : 9.5}
-                  fontWeight={600}
-                  fill={isHighlightNode ? 'var(--pd-color-accent-ink)' : 'var(--pd-color-ink)'}
-                  className="pointer-events-none font-mono"
+                  fontWeight={700}
+                  fill="var(--pd-color-ink-pure)"
+                  className="pointer-events-none fp-mono"
                 >
                   {orderBadge}
                 </text>
@@ -925,10 +928,10 @@ export function RouteMapSection({
                   <circle
                     cx={pos.x + r * 0.78}
                     cy={pos.y - r * 0.78}
-                    r={isMobile ? 3.2 : 3.8}
-                    fill="var(--pd-color-ink-soft)"
-                    stroke="var(--pd-color-surface-raised)"
-                    strokeWidth={1.5}
+                    r={isMobile ? 3.5 : 4}
+                    fill="var(--pd-color-matcha)"
+                    stroke="var(--pd-color-ink-pure)"
+                    strokeWidth={1.6}
                     className="pointer-events-none"
                   />
                 )}
@@ -939,10 +942,10 @@ export function RouteMapSection({
                     y={labelY}
                     textAnchor={anchor}
                     fontSize={isMobile ? 10 : 12}
-                    fontWeight={500}
+                    fontWeight={700}
                     fill="var(--pd-color-ink)"
                     stroke="var(--pd-color-surface)"
-                    strokeWidth={3.8}
+                    strokeWidth={4}
                     paintOrder="stroke"
                     className="pointer-events-none"
                   >
@@ -959,22 +962,24 @@ export function RouteMapSection({
                     return (
                       <g className="pointer-events-none">
                         <rect
-                          x={pos.x - 28}
+                          x={pos.x - 30}
                           y={badgeY}
-                          width={56}
-                          height={16}
-                          rx={8}
-                          fill="var(--pd-color-ink)"
+                          width={60}
+                          height={17}
+                          rx={8.5}
+                          fill="var(--pd-color-matcha)"
+                          stroke="var(--pd-color-ink-pure)"
+                          strokeWidth={1.2}
                         />
                         <text
                           x={pos.x}
-                          y={badgeY + 8}
+                          y={badgeY + 8.5}
                           textAnchor="middle"
                           dominantBaseline="central"
                           fontSize={9}
-                          fontWeight={500}
-                          fill="var(--pd-color-accent-ink)"
-                          className="font-mono"
+                          fontWeight={700}
+                          fill="var(--pd-color-ink-pure)"
+                          className="fp-mono"
                         >
                           {luggageTag}
                         </text>
@@ -1020,16 +1025,16 @@ export function RouteMapSection({
                     y={item.pillY - item.pillH / 2}
                     width={item.pillW}
                     height={item.pillH}
-                    rx={item.pillH / 2}
-                    fill={isActive ? 'var(--pd-color-ink)' : 'var(--pd-color-surface-raised)'}
-                    stroke={isActive ? 'var(--pd-color-ink)' : 'var(--pd-color-border)'}
-                    strokeWidth={1.1}
+                    rx={100}
+                    fill={isActive ? 'var(--pd-color-accent)' : 'var(--pd-color-surface)'}
+                    stroke="var(--pd-color-ink-pure)"
+                    strokeWidth={isActive ? 1.8 : 1.2}
                   />
                   <circle
                     cx={item.pillX - item.pillW / 2 + (isMobile ? 7.5 : 8.5)}
                     cy={item.pillY}
-                    r={isMobile ? 2.2 : 2.6}
-                    fill={isActive ? 'var(--pd-color-accent-ink)' : DAY_STROKE[item.leg.dayId].color}
+                    r={isMobile ? 2.4 : 2.8}
+                    fill={isActive ? 'var(--pd-color-ink-pure)' : DAY_STROKE[item.leg.dayId].color}
                     className="pointer-events-none"
                   />
                   <text
@@ -1038,9 +1043,9 @@ export function RouteMapSection({
                     textAnchor="middle"
                     dominantBaseline="central"
                     fontSize={isMobile ? 9.5 : 10.5}
-                    fontWeight={500}
-                    fill={isActive ? 'var(--pd-color-accent-ink)' : 'var(--pd-color-ink)'}
-                    className="font-mono tabular-nums"
+                    fontWeight={600}
+                    fill="var(--pd-color-ink-pure)"
+                    className="fp-mono tabular-nums"
                   >
                     {pillText}
                   </text>
@@ -1055,10 +1060,10 @@ export function RouteMapSection({
               y={barY0 - 18 * vb.hudScale}
               width={barLenVw + 12 * vb.hudScale}
               height={26 * vb.hudScale}
-              rx={5 * vb.hudScale}
-              fill="var(--pd-color-surface-raised)"
-              stroke="var(--pd-color-border)"
-              strokeWidth={0.8 * vb.hudScale}
+              rx={6 * vb.hudScale}
+              fill="var(--pd-color-surface)"
+              stroke="var(--pd-color-ink-pure)"
+              strokeWidth={1.2 * vb.hudScale}
             />
             <line
               x1={barX0}
@@ -1102,27 +1107,27 @@ export function RouteMapSection({
   }
 
   return (
-    <Card id="map-section" className="scroll-mt-24 overflow-hidden">
+    <Card id="map-section" tone="bone" className="scroll-mt-6 overflow-hidden">
       <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0 space-y-2.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <HugeiconsIcon
               icon={Route01Icon}
-              className="size-4 shrink-0 text-[var(--pd-color-ink)]"
+              className="size-5 shrink-0 text-[var(--pd-color-ink-pure)]"
               aria-hidden="true"
             />
             <h2
               id="map-heading"
-              className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] text-[var(--pd-color-ink)]"
+              className="fp-display text-[28px] leading-[0.95] font-black tracking-[0.02em] text-[var(--pd-color-ink-pure)] sm:text-[34px]"
             >
               路线地图与分段里程
             </h2>
-            <Badge variant="soft" className="font-mono tabular-nums">
+            <Badge variant="yellow" className="tabular-nums">
               {visibleLegs.length} 段 · 约 {totalKm} km
             </Badge>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--pd-color-ink-muted)]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-[var(--pd-color-ink)]">
             {DAY_LEGEND.map((item) => {
               const isDimmed = mapDay !== 'all' && mapDay !== item.id
               const style = DAY_STROKE[item.id]
@@ -1138,7 +1143,7 @@ export function RouteMapSection({
                       x2="24"
                       y2="3"
                       stroke={style.color}
-                      strokeWidth="2"
+                      strokeWidth="2.4"
                       strokeDasharray={style.dash}
                     />
                   </svg>
@@ -1151,7 +1156,7 @@ export function RouteMapSection({
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant={showLuggageOnly ? 'primary' : 'secondary'}
+            variant={showLuggageOnly ? 'yellow-pill' : 'ink-outline'}
             size="sm"
             aria-pressed={showLuggageOnly}
             iconStart={<HugeiconsIcon icon={Luggage01Icon} aria-hidden="true" />}
@@ -1173,18 +1178,18 @@ export function RouteMapSection({
 
           <div className="flex items-center gap-1" role="group" aria-label="路线图缩放控制">
             <Button
-              variant="outline"
+              variant="ink-outline"
               size="icon"
               aria-label="缩小地图"
               disabled={zoomPct <= 100}
               onClick={() => setZoomPct((cur) => Math.max(100, cur - 25))}
               iconStart={<HugeiconsIcon icon={MinusSignIcon} aria-hidden="true" />}
             />
-            <span className="min-w-[3.25rem] text-center font-mono text-xs tabular-nums text-[var(--pd-color-ink)]">
+            <span className="fp-mono min-w-[3.25rem] text-center text-xs font-semibold tabular-nums text-[var(--pd-color-ink)]">
               {zoomPct}%
             </span>
             <Button
-              variant="outline"
+              variant="ink-outline"
               size="icon"
               aria-label="放大地图"
               disabled={zoomPct >= 400}
@@ -1195,7 +1200,7 @@ export function RouteMapSection({
 
           {zoomPct > 100 && (
             <Button
-              variant="ghost"
+              variant="gate"
               size="sm"
               onClick={() => {
                 setZoomPct(100)
@@ -1208,11 +1213,7 @@ export function RouteMapSection({
         </div>
       </CardHeader>
 
-      <div
-        className={`bg-[var(--pd-color-surface)] ${
-          activeLeg || selectedNode ? '' : 'rounded-b-[var(--pd-radius-lg)]'
-        }`}
-      >
+      <div className="bg-[var(--pd-color-surface)]">
         <div className="hidden md:block">
           {renderSvgCanvas(desktopLayout, DESKTOP_W, DESKTOP_H, false)}
         </div>
@@ -1222,11 +1223,11 @@ export function RouteMapSection({
       </div>
 
       {(activeLeg || selectedNode) && (
-        <CardFooter className="flex flex-wrap items-center justify-between gap-2.5 bg-[var(--pd-color-surface-raised)]">
-          <div className="min-w-0 flex-1 text-sm tabular-nums text-[var(--pd-color-ink)]">
+        <CardFooter className="flex flex-wrap items-center justify-between gap-2.5 bg-[var(--pd-color-buttery)] text-[var(--pd-color-ink-pure)]">
+          <div className="min-w-0 flex-1 text-sm leading-5 font-medium tabular-nums">
             {activeLeg ? (
               <span>
-                <Badge variant="solid" className="mr-2 font-mono">
+                <Badge variant="ink" className="mr-2">
                   {activeLeg.dayId.toUpperCase()}
                 </Badge>
                 {activeLeg.fromLabel} → {activeLeg.toLabel}（{activeLeg.mode} · {activeLeg.distance} ·{' '}
@@ -1234,8 +1235,8 @@ export function RouteMapSection({
               </span>
             ) : selectedNode ? (
               <span>
-                <span className="font-medium">{selectedNode.label}</span>
-                <span className="text-[var(--pd-color-ink-muted)]">
+                <span className="font-bold">{selectedNode.label}</span>
+                <span>
                   {' '}
                   · {selectedNode.city}
                   {selectedNodeLuggage ? ` · ${selectedNodeLuggage.badge}` : ''}
@@ -1247,7 +1248,7 @@ export function RouteMapSection({
           <div className="flex flex-wrap items-center gap-2">
             {selectedNodeLuggage && (
               <Button
-                variant="outline"
+                variant="ink-outline"
                 size="sm"
                 iconStart={<HugeiconsIcon icon={Luggage01Icon} aria-hidden="true" />}
                 onClick={() => onOpenLuggage(selectedNodeLuggage.id)}
@@ -1256,7 +1257,7 @@ export function RouteMapSection({
               </Button>
             )}
             <Button
-              variant="primary"
+              variant="gate"
               size="sm"
               iconStart={<HugeiconsIcon icon={Location01Icon} aria-hidden="true" />}
               onClick={() =>
@@ -1266,7 +1267,7 @@ export function RouteMapSection({
               查看站点详情
             </Button>
             <Button
-              variant="ghost"
+              variant="ink-outline"
               size="icon"
               aria-label="取消高亮"
               onClick={() => {

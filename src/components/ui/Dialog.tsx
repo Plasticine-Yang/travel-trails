@@ -48,7 +48,7 @@ export function Dialog({
           onOpenChange(false)
         }
       }}
-      className={`ui-dialog ui-card m-auto max-h-[88dvh] w-[min(46rem,calc(100%-2rem))] flex-col overflow-hidden p-0 text-[var(--pd-color-ink)] open:flex ${className}`}
+      className={`ui-dialog fp-card m-auto max-h-[88dvh] w-[min(48rem,calc(100%-1.5rem))] flex-col overflow-hidden border-2 border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-surface)] p-0 text-[var(--pd-color-ink)] open:flex ${className}`}
     >
       {open ? children : null}
     </dialog>

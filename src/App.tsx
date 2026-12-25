@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CommandPalette, Toaster, type CommandAction } from '@/components/ui'
-import { AppSidebar } from '@/components/AppSidebar'
 import { TopBar } from '@/components/TopBar'
 import { PortalView } from '@/components/PortalView'
 import { TripView } from '@/components/TripView'
@@ -32,7 +31,6 @@ export function App() {
   const [activeSlug, setActiveSlug] = useState<string | null>(readInitialSlug)
   const [activeDay, setActiveDay] = useState<string>('all')
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [pendingJump, setPendingJump] = useState<PendingJump | null>(null)
 
@@ -93,7 +91,7 @@ export function App() {
     [activeSlug, currentTrip.slug, navigate],
   )
 
-  const handleOpenLuggageFromSidebar = useCallback(() => {
+  const handleOpenLuggage = useCallback(() => {
     if (!activeSlug) {
       navigate(currentTrip.slug)
     }
@@ -135,59 +133,47 @@ export function App() {
   )
 
   return (
-    <div className="flex min-h-dvh w-full bg-[var(--pd-color-bg)] text-[var(--pd-color-ink)]">
-      <AppSidebar
+    <div className="flex min-h-dvh w-full flex-col bg-[var(--pd-color-bg)] text-[var(--pd-color-ink)]">
+      <TopBar
         view={activeSlug ? 'trip' : 'portal'}
-        trips={TRIPS}
-        currentTrip={currentTrip}
         activeDay={activeDay}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-        onOpenPortal={() => navigate(null)}
-        onOpenTrip={(slug) => navigate(slug)}
         onDayChange={setActiveDay}
-        onJumpSection={handleJumpSection}
-        onOpenLuggage={handleOpenLuggageFromSidebar}
+        onBackHome={() => navigate(null)}
         onOpenSearch={() => setSearchOpen(true)}
+        onJumpSection={handleJumpSection}
+        onOpenLuggage={handleOpenLuggage}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
-          view={activeSlug ? 'trip' : 'portal'}
-          tripShortTitle={currentTrip.shortTitle}
-          activeDay={activeDay}
-          onDayChange={setActiveDay}
-          onBackHome={() => navigate(null)}
-          onOpenMenu={() => setMobileMenuOpen(true)}
-          onOpenSearch={() => setSearchOpen(true)}
-        />
-
-        <div className="flex-1">
-          {activeSlug ? (
-            <TripView
-              trip={currentTrip}
-              activeDay={activeDay}
-              lightboxOpen={lightboxIndex !== null}
-              pendingJump={pendingJump}
-              onConsumeJump={() => setPendingJump(null)}
-              onOpenImageBySrc={handleOpenImageBySrc}
-            />
-          ) : (
-            <PortalView
-              trips={TRIPS}
-              onOpenTrip={handleOpenTrip}
-              onOpenLightbox={setLightboxIndex}
-            />
-          )}
-        </div>
-
-        <footer className="mt-8 border-t border-[var(--pd-color-border)] bg-[var(--pd-color-surface)]">
-          <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-[var(--pd-color-ink-muted)] sm:px-6">
-            <span>Travel Trails · 行程路线与票务蓝图</span>
-            <span className="font-mono tabular-nums">{currentTrip.dates}</span>
-          </div>
-        </footer>
+      <div className="flex-1">
+        {activeSlug ? (
+          <TripView
+            trip={currentTrip}
+            activeDay={activeDay}
+            lightboxOpen={lightboxIndex !== null}
+            pendingJump={pendingJump}
+            onConsumeJump={() => setPendingJump(null)}
+            onOpenImageBySrc={handleOpenImageBySrc}
+          />
+        ) : (
+          <PortalView
+            trips={TRIPS}
+            onOpenTrip={handleOpenTrip}
+            onOpenLightbox={setLightboxIndex}
+          />
+        )}
       </div>
+
+      {/* Solid Dark Forest Green Footer Block */}
+      <footer className="mt-10 bg-[var(--pd-color-footer)] text-[var(--pd-color-ink-on-dark)]">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-8">
+          <span className="fp-mono text-xs leading-4 font-semibold">
+            TRAVEL TRAILS · 河南冰雪与盛唐 4D3N
+          </span>
+          <span className="fp-mono text-xs leading-4 tabular-nums">
+            {currentTrip.dates} · {currentTrip.origin}往返
+          </span>
+        </div>
+      </footer>
 
       <LightboxDialog
         images={currentTrip.gallery}

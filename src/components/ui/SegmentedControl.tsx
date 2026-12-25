@@ -10,6 +10,7 @@ interface SegmentedControlProps<T extends string> {
   'aria-label': string
   className?: string
   compact?: boolean
+  surface?: 'bone' | 'lilac'
 }
 
 export function SegmentedControl<T extends string>({
@@ -19,15 +20,26 @@ export function SegmentedControl<T extends string>({
   'aria-label': ariaLabel,
   className = '',
   compact = false,
+  surface = 'bone',
 }: SegmentedControlProps<T>) {
+  const containerTone =
+    surface === 'lilac'
+      ? 'bg-[var(--pd-color-stage-deep)] border-[1.5px] border-[var(--pd-color-ink-pure)]'
+      : 'bg-[var(--pd-color-surface)] border-[1.5px] border-[var(--pd-color-ink)]'
+
   return (
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex items-center gap-0.5 rounded-[var(--pd-radius-md)] bg-[var(--pd-color-bg)] p-1 ${className}`}
+      className={`inline-flex items-center gap-1 rounded-[var(--pd-radius-full)] p-1 ${containerTone} ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value
+        const inactiveClass =
+          surface === 'lilac'
+            ? 'text-[var(--pd-color-ink-on-dark)] hover:text-[var(--pd-color-accent)]'
+            : 'text-[var(--pd-color-ink)] hover:bg-[var(--pd-color-buttery)]'
+
         return (
           <button
             key={opt.value}
@@ -35,14 +47,14 @@ export function SegmentedControl<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onValueChange(opt.value)}
-            className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--pd-radius-md)] font-medium whitespace-nowrap transition-colors duration-150 ${
+            className={`fp-mono inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--pd-radius-full)] font-semibold whitespace-nowrap transition-colors duration-150 ${
               compact
-                ? 'h-8 px-2.5 text-[13px] max-sm:min-h-11 max-sm:min-w-11'
-                : 'h-8 px-3 text-[13px] max-sm:min-h-11 max-sm:min-w-11'
+                ? 'h-8 px-3 text-xs max-sm:min-h-11 max-sm:min-w-11'
+                : 'h-9 px-3.5 text-xs max-sm:min-h-11 max-sm:min-w-11'
             } ${
               active
-                ? 'border border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink)]'
-                : 'border border-transparent text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)]'
+                ? 'border border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-accent)] text-[var(--pd-color-ink-pure)]'
+                : `border border-transparent ${inactiveClass}`
             }`}
           >
             {opt.label}

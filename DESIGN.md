@@ -1,219 +1,274 @@
 ---
 schema: plasticine-design/v1
 name: "Travel Trails"
-mode: operate
+mode: persuade
 dials:
-  variance: 3
-  motion: 2
-  density: 7
+  variance: 8
+  motion: 4
+  density: 3
 colors:
-  bg: "oklch(0.97 0 0)"
-  surface: "oklch(0.985 0 0)"
-  surface-raised: "oklch(1 0 0)"
-  surface-recessed: "oklch(0.97 0 0)"
-  border: "oklch(0.922 0 0)"
-  ink: "oklch(0.145 0 0)"
-  ink-soft: "oklch(0.205 0 0)"
-  ink-muted: "oklch(0.515 0 0)"
-  accent: "oklch(0.145 0 0)"
-  accent-ink: "oklch(0.985 0 0)"
-  danger: "oklch(0.54 0.235 27.325)"
-  route-3: "oklch(0.37 0 0)"
-  route-4: "oklch(0.45 0 0)"
+  bg: "oklch(0.6364 0.0849 284.52)"
+  surface: "oklch(0.9724 0.0059 59.65)"
+  surface-raised: "oklch(0.9724 0.0059 59.65)"
+  surface-recessed: "oklch(0.935 0.012 59.65)"
+  stage-deep: "oklch(0.5154 0.0908 283.53)"
+  ink: "oklch(0.2178 0 0)"
+  ink-pure: "oklch(0 0 0)"
+  ink-muted: "oklch(0.235 0.035 284.52)"
+  ink-secondary: "oklch(0.41 0.035 284.52)"
+  ink-on-dark: "oklch(0.9724 0.0059 59.65)"
+  border: "oklch(0.2178 0 0)"
+  border-hairline: "oklch(0.9724 0.0059 59.65)"
+  accent: "oklch(0.9229 0.1854 107.21)"
+  accent-ink: "oklch(0 0 0)"
+  buttery: "oklch(0.8664 0.119 83.06)"
+  pink: "oklch(0.8581 0.0643 26.81)"
+  matcha: "oklch(0.8075 0.0736 125.1)"
+  magenta: "oklch(0.5694 0.1508 336.33)"
+  danger: "oklch(0.5719 0.1711 23.15)"
+  danger-ink: "oklch(0.46 0.175 23.15)"
+  footer: "oklch(0.3998 0.0713 134.32)"
 typography:
-  display: "'Geist', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif"
-  body: "'Geist', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif"
-  mono: "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-  base-size: "14px"
-  line-height: 1.43
+  display: "'ObviouslyVariable', 'Barlow Condensed', 'Noto Sans SC', 'PingFang SC', sans-serif"
+  body: "'DegularVariable', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif"
+  mono: "'bergen_monoregular', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+  base-size: "16px"
+  line-height: 1.45
 radius:
   sm: "6px"
-  nested: "10px"
-  md: "18px"
-  lg: "24px"
+  md: "6px"
+  lg: "6px"
+  full: "100px"
 motion:
   fast: "120ms"
   base: "180ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
 ---
 
-# Ui — Style Reference
-> clinical blueprint on frosted paper
+# Flying Papers — Style Reference
+> Saturday morning cartoon confessional
 
 **Theme:** light
 
 Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
 
-shadcn/ui is a monochromatic design-system workshop: pure white canvas, soft warm-gray surfaces, and large-radius cards floating on hairline borders. The interface is almost entirely achromatic — black text, white surfaces, gray secondary tones — with a single destructive red reserved for error states and nothing else. Typography leans on Geist's geometric neutrality with tight letter-spacing on display sizes, creating a quiet, code-adjacent feel that reads as developer infrastructure rather than consumer product.
+Flying Papers operates like a Saturday-morning cartoon printed on thick riso cardstock: a flat muted-violet stage, a small cast of saturated confetti colors, and type so oversized it eats the viewport. The brand voice is loud, cheeky, and unrepentant — it doesn't ask for attention, it takes it. Every screen should feel like a single bold poster: one dominant display headline, one supporting character illustration, one inline action, and generous breathing room. Borders do the heavy lifting instead of shadows; color is used as paint, not data. Surfaces stay flat, edges stay sharp at 6px, and the only soft thing in the system is the 100px pill on the gate button.
 
-## Colors
+## Tokens — Colors
 
-| Name | Value | Role |
-|------|-------|------|
-| Canvas | `#f5f5f5` | Page background, muted surface fills, secondary buttons |
-| Paper | `#ffffff` | Card surfaces, popover backgrounds, primary button fills |
-| Surface Alt | `#fafafa` | Sidebar background, subtle card variant, input resting state |
-| Ink | `#0a0a0a` | Primary text, headings, button labels, icon strokes |
-| Ink Soft | `#171717` | Filled button backgrounds, secondary text on light surfaces |
-| Mid Gray | `#737373` | Muted body text, placeholder text, helper labels, icon fills at rest |
-| Hairline | `#e5e5e5` | Borders, input outlines, card edges, badge outlines |
-| Ember | `#e7000b` | Red decorative accent for icons, marks, and small graphic details. Use as a supporting accent, not as a status color |
+| Name | Value | Token | Role |
+|------|-------|-------|------|
+| Dusk Violet | `#8584bd` | `--color-dusk-violet` | Primary canvas and hero background — the stage that every other color performs on |
+| Hi-Vis Yellow | `#f4ed36` | `--color-hi-vis-yellow` | Yellow accent for outlined action borders, linked labels, and lightweight interactive emphasis. Do not promote it to the primary CTA color |
+| Buttery Yellow | `#f9cc73` | `--color-buttery-yellow` | Secondary display text and softer borders — a mellower sibling of Hi-Vis for when Hi-Vis would be too much |
+| Lilac Shadow | `#61609a` | `--color-lilac-shadow` | Card and block backgrounds — a deeper violet for nested surfaces on the violet stage |
+| Bubblegum Pink | `#f8c1ba` | `--color-bubblegum-pink` | Decorative borders and confetti accent — a warm pink used sparingly for pop |
+| Matcha Cream | `#b5c995` | `--color-matcha-cream` | Decorative borders and confetti accent — a dusty sage for the secondary cast of cards |
+| Magenta Punch | `#ac4f98` | `--color-magenta-punch` | Accent card surface — reserved for standout blocks that need to scream louder than the stage |
+| Firecracker Red | `#c94245` | `--color-firecracker-red` | Red wash for highlight backgrounds, decorative bands, and soft emphasis behind content |
+| Bone White | `#f9f5f2` | `--color-bone-white` | Hairline borders, dividers, input outlines, and card edges on light surfaces. Do not promote it to the primary CTA color |
+| Ink Black | `#1a1a1a` | `--color-ink-black` | Body text, primary borders, and outlined button strokes — the near-black that does typographic work on cream surfaces |
+| Pure Black | `#000000` | `--color-pure-black` | Hard borders, icons, and text on yellow surfaces — pure black where maximum edge contrast is needed |
 
-## Typography
+## Tokens — Typography
 
-### Geist — All interface text — body at 14px/400, headings ranging 24–48px/600, buttons at 13–14px/500. Geist's geometric letterforms and uniform stroke width create a developer-tool neutrality; weight 600 at 48px with -0.05em tracking produces tight, confident display headlines that feel engineered rather than editorial.
+### ObviouslyVariable — Display and large heading family — the only font loud enough for the system. Sizes scale from 18px body uses up to 341px poster-scale display. Tight 0.80–1.00 leading makes multi-line headlines stack into solid color blocks; calt is disabled so the wide geometric forms stay unornamented. Substitute: Founders Grotesk Condensed, Knockout, or Druk Wide. · `--font-obviouslyvariable`
+- **Substitute:** Founders Grotesk Condensed
+- **Weights:** 800, 900
+- **Sizes:** 18, 20, 30, 100, 113, 130, 133, 149, 184, 241, 244, 341
+- **Line height:** 0.80–1.00
+- **Letter spacing:** 0.02em
+- **OpenType features:** `"calt" 0`
+- **Role:** Display and large heading family — the only font loud enough for the system. Sizes scale from 18px body uses up to 341px poster-scale display. Tight 0.80–1.00 leading makes multi-line headlines stack into solid color blocks; calt is disabled so the wide geometric forms stay unornamented. Substitute: Founders Grotesk Condensed, Knockout, or Druk Wide.
+
+### DegularVariable — Ultra-small UI text — nav, footer micro-copy, and inline labels at 10px. The neutral workhorse that disappears next to the display voice. Substitute: Inter, IBM Plex Sans. · `--font-degularvariable`
 - **Substitute:** Inter
-- **Weights:** 400, 500, 600
-- **Sizes:** 12, 13, 14, 16, 18, 24, 30, 36, 48
-- **Line height:** 1.10, 1.11, 1.20, 1.33, 1.43, 1.50, 1.56, 1.63, 2.00
-- **Letter spacing:** -0.0500em at display (48px), -0.0250em at subheading (24–30px), 0.0500em at caption (12px uppercase). Tracking tightens aggressively at large sizes and loosens slightly at small uppercase labels.
-- **OpenType features:** `"ss01" on, "cv11" on`
+- **Weights:** 400
+- **Sizes:** 10
+- **Line height:** 1.00
+- **Letter spacing:** normal
+- **Role:** Ultra-small UI text — nav, footer micro-copy, and inline labels at 10px. The neutral workhorse that disappears next to the display voice. Substitute: Inter, IBM Plex Sans.
+
+### bergen_monoregular — Monospaced micro-type for nav, tags, and small data labels — provides a typewriter rhythm against the rounded display. The 0.80 leading on monospace is signature: mono stacked tight feels like a receipt. Substitute: JetBrains Mono, IBM Plex Mono. · `--font-bergenmonoregular`
+- **Substitute:** JetBrains Mono
+- **Weights:** 400, 600
+- **Sizes:** 12, 14
+- **Line height:** 0.80, 1.00
+- **Letter spacing:** normal
+- **OpenType features:** `"calt" 0`
+- **Role:** Monospaced micro-type for nav, tags, and small data labels — provides a typewriter rhythm against the rounded display. The 0.80 leading on monospace is signature: mono stacked tight feels like a receipt. Substitute: JetBrains Mono, IBM Plex Mono.
+
+### DegularDisplay-Bold — Small bold body text for CTAs, button labels, and emphasized micro-copy. The 0.05em tracking opens the letterforms enough to read at 16px without crowding. Substitute: Degular Bold, Söhne Bold. · `--font-degulardisplay-bold`
+- **Substitute:** Söhne Bold
+- **Weights:** 700
+- **Sizes:** 16
+- **Line height:** 1.00
+- **Letter spacing:** 0.05em
+- **Role:** Small bold body text for CTAs, button labels, and emphasized micro-copy. The 0.05em tracking opens the letterforms enough to read at 16px without crowding. Substitute: Degular Bold, Söhne Bold.
 
 ### Type Scale
 
-| Role | Family | Weight | Size | Line Height | Letter Spacing |
-|------|--------|--------|------|-------------|----------------|
-| caption | — | — | 12px | 1.33 | 0.6px |
-| body | — | — | 14px | 1.43 | — |
-| body-lg | — | — | 16px | 1.5 | — |
-| subheading | — | — | 18px | 1.56 | — |
-| heading-sm | — | — | 24px | 1.33 | -0.6px |
-| heading | — | — | 30px | 1.2 | -0.75px |
-| heading-lg | — | — | 36px | 1.11 | -0.9px |
-| display | — | — | 48px | 1.1 | -2.4px |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 10px | 1 | 0px | `--text-caption` |
+| body | — | — | 16px | 1 | 0.8px | `--text-body` |
+| body-lg | — | — | 18px | 0.9 | 0.36px | `--text-body-lg` |
+| subheading | — | — | 30px | 0.9 | 0.6px | `--text-subheading` |
+| heading-sm | — | — | 100px | 0.9 | 2px | `--text-heading-sm` |
+| heading | — | — | 149px | 0.85 | 2.98px | `--text-heading` |
+| heading-lg | — | — | 184px | 0.85 | 3.68px | `--text-heading-lg` |
+| display | — | — | 341px | 0.8 | 6.82px | `--text-display` |
 
-## Spacing & Layout
+## Tokens — Spacing & Shapes
 
 **Base unit:** 4px
 
-**Density:** compact
+**Density:** comfortable
 
-- **Page max-width:** 1280px
-- **Section gap:** 48-80px
-- **Card padding:** 20px
-- **Element gap:** 8px
+### Spacing Scale
+
+| Name | Value | Token |
+|------|-------|-------|
+| 16 | 16px | `--spacing-16` |
+| 20 | 20px | `--spacing-20` |
+| 40 | 40px | `--spacing-40` |
+| 60 | 60px | `--spacing-60` |
+| 80 | 80px | `--spacing-80` |
+| 160 | 160px | `--spacing-160` |
 
 ### Border Radius
 
-- **cards:** 24px
-- **small:** 6px
-- **badges:** 18px
-- **inputs:** 18px
-- **nested:** 10px
-- **buttons:** 18px
+| Element | Value |
+|---------|-------|
+| tags | 100px |
+| cards | 6px |
+| buttons | 100px |
+
+### Layout
+
+- **Section gap:** 40px
+- **Card padding:** 17px
+- **Element gap:** 17px
 
 ## Components
 
-### Primary Filled Button
-**Role:** High-emphasis action (Submit, Save, Create)
+### Gate Pill Button
+**Role:** Primary age-gate / entry action
 
-Background #0a0a0a, text #fafafa, border none, radius 18px, padding 0px 12px (compact) or 8px 16px (comfortable), font 14px Geist weight 500. Height ≈ 36–40px. The dark-on-light inversion is the only chromatic interaction in the system; the fully rounded radius (18px on a ~36px height) produces perfect pill geometry.
+The system's only primary action. Cream (#f9f5f2) fill, 100px border-radius, 17px horizontal padding, DegularDisplay-Bold 16px / 0.05em tracking in Pure Black (#000000). No drop shadow; the rounded pill shape and high contrast against the violet stage do all the work.
 
-### Secondary Ghost Button
-**Role:** Low-emphasis action (Cancel, Back)
+### Outlined Display Button
+**Role:** Secondary action placed on hero surfaces
 
-Background #f5f5f5, text #0a0a0a, no border, radius 18px, padding 0px 12px or 8px 16px, font 14px weight 500. Soft gray fill reads as a tonal sibling to the primary rather than a muted alternative — both buttons share shape and type, differing only in lightness.
+Transparent fill with a 2–3px Hi-Vis Yellow (#f4ed36) border. Hi-Vis Yellow text, DegularDisplay-Bold 16px, 17px horizontal padding, 100px radius. The border does the job of a fill — this is a chromatic outlined action, not a filled CTA.
 
-### Outline Button
-**Role:** Tertiary action with visible boundary
+### Underline Text Link
+**Role:** Tertiary action (e.g. age-decline link)
 
-Background transparent, text #0a0a0a, border 1px solid #e5e5e5, radius 18px, padding 0px 12px or 8px 10px. The hairline border defines the shape without weight — preferred when the button sits inside a card or alongside filled controls.
+Bone White (#f9f5f2) on the violet stage, no background, 1px underline. Bergen Mono 12px / 0.80 leading. Letter-spaced wide enough to feel like a disclaimer, not a button.
 
-### Card
-**Role:** Content container for blocks, previews, dashboard panels
+### Hero Display Headline
+**Role:** Main page statement
 
-Background #ffffff, radius 24px, border 1px solid #e5e5e5, shadow oklab(0.145/.05) 0 0 0 1px + rgba(0,0,0,0.1) 0 1px 3px + rgba(0,0,0,0.1) 0 1px 2px -1px, padding 20px. The 1px hairline shadow stacks with a faint elevation layer — cards sit visually raised but remain flat and understated.
+ObviouslyVariable 800–900 at 184–341px, line-height 0.80–0.85, tracking 0.02em. Color alternates between Hi-Vis Yellow (#f4ed36) and Buttery Yellow (#f9cc73). Sized to fill 60–80% of viewport height. No max-width — type bleeds to the canvas edges.
 
-### Nested Card Header/Footer
-**Role:** Header or footer strip inside a card
+### Brand Wordmark
+**Role:** Site identification in nav
 
-Asymmetric radius — top corners 24px on header, bottom corners 24px on footer. Padding 20px horizontal, transparent fill. Provides a subtle tonal band within card boundaries without introducing a new color.
+ObviouslyVariable 800 in Hi-Vis Yellow, 30px, centered above the hero. Acts as a single-line logo — the brand name IS the mark, no separate logotype.
 
-### Input Field
-**Role:** Text entry, search, form controls
+### Mascot Illustration
+**Role:** Character that accompanies the headline
 
-Background #f5f5f5 (resting) or transparent (inline), text #0a0a0a, border none at rest with 1px #e5e5e5 on focus, radius 18px, padding 8px 10px, font 14px weight 400. The soft gray fill differentiates the input from the card surface beneath it; focus replaces the fill with a 1px ring.
+Cartoon character with thick black outlines, cream fill, and flat color accents (Bone White, Hi-Vis Yellow). Renders behind or peeks through the display headline at viewport scale. No gradients, no shading — flat 2–3 color fills only.
 
-### Badge — Solid
-**Role:** Tag, status pill, counter
+### Confetti Card
+**Role:** Decorative content blocks scattered across the page
 
-Background #171717, text #fafafa, radius 18px, padding 2px 8px, font 12px weight 500. Pill-shaped at 18px radius — the minimum height creates a capsule tag.
+Square or rectangular cards in one of the accent surface colors (Matcha Cream #b5c995, Bubblegum Pink #f8c1ba, Magenta Punch #ac4f98, Firecracker Red #c94245). 6px radius, 17px padding, no shadow, no border. Each card is a flat paint swatch — the color IS the content.
 
-### Badge — Soft
-**Role:** Neutral label, category tag
+### Dark Text Card
+**Role:** Text-heavy or information blocks
 
-Background #f5f5f5, text #171717, radius 18px, padding 2px 8px, font 12px weight 500. Same capsule geometry as solid badge, tonal variant.
+Bone White (#f9f5f2) fill, 6px radius, 17px padding, Ink Black (#1a1a1a) text. 1px Ink Black border optional. Uses DegularVariable or bergen_mono for body.
 
-### Badge — Outline
-**Role:** Subtle tag with no fill
+### Color Swatch Card
+**Role:** Brand palette showcase
 
-Transparent background, text #0a0a0a, radius 18px, padding 2px 8px. The lightest-weight tag — used when the label is informational rather than categorical.
+Solid fill in one of the brand or accent colors, 6px radius, 17px padding, with the color name and hex set in DegularDisplay-Bold 16px. Acts as both decoration and legend.
 
-### Sidebar Surface
-**Role:** Left navigation panel
+### Top Nav Bar
+**Role:** Minimal site navigation
 
-Background #fafafa, full-height, contained width. Sits one tonal step off the canvas (#f5f5f5) so the navigation reads as a distinct layer without introducing a divider line.
+Transparent on the violet stage. Brand wordmark centered, no menu items visible at the hero. 17px padding top/bottom, 1px bottom border in Dusk Violet (#8584bd) or transparent.
 
-### Breadcrumb Trail
-**Role:** Hierarchical path indicator
+### Mono Label Tag
+**Role:** Category, date, or metadata tag
 
-Inline text with chevron separators, font 14px weight 400, color #737373 for separators and #0a0a0a for the current segment. No background, no borders — purely typographic hierarchy.
+Bergen Mono 12px / 0.80 leading, no fill, optional 1px border in current text color. Letter-spaced 0.05em. Reads as a stamped label rather than a pill button.
 
-### Stat Block
-**Role:** Large numeric metric display
+### Footer Block
+**Role:** End-of-page content
 
-Label in 12–14px uppercase #737373, value in 30–48px weight 600 #0a0a0a with tight tracking. Progress bar or comparison text in 14px #737373. The block relies on typographic scale alone — no card chrome — to establish the metric.
-
-### Search Trigger
-**Role:** Command palette / search input
-
-Background #f5f5f5, text #737373, radius 18px, padding 8px 10px, with a keyboard shortcut indicator (e.g., ⌘K) right-aligned. Functions as both a button and an input affordance.
-
-### Destructive Action
-**Role:** Delete, remove, revoke — error-adjacent interactions
-
-Text or icon in #e7000b against the monochromatic palette. The red is the only chromatic hue in the system and appears exclusively in destructive or error contexts — it never decorates.
+Solid block — often a brand or accent color (e.g. #375027 dark green observed). Bergen Mono 12px, Bone White text, 17–25px padding. No decorative borders.
 
 ## Do's and Don'ts
 
 ### Do
-- Use #0a0a0a on #ffffff for filled buttons — the dark inversion is the only primary action treatment.
-- Maintain 18px radius on all buttons, inputs, and badges for perfect pill geometry; use 24px radius only on cards.
-- Set display headlines at 48px/600 with -0.0500em tracking — Geist's geometric weight at this size with aggressive tightening produces the engineered headline voice.
-- Reserve #e7000b exclusively for destructive states; never use it for decoration, branding, or non-error emphasis.
-- Stack card shadows as 1px hairline + 1px + 2px offset — the combined effect is a barely-perceptible elevation that reads as 'card' without drama.
-- Use #f5f5f5 for secondary surfaces and inputs; use #fafafa for sidebar and subtle card variants — the three-tone surface stack (canvas → soft → paper) creates layering without borders.
+- Set hero display type between 184px and 341px in ObviouslyVariable 800–900, line-height 0.80–0.85, tracking 0.02em
+- Use Hi-Vis Yellow (#f4ed36) as the only outlined action border; pair it with the Outlined Display Button pattern, never a filled button
+- Stack one huge headline, one mascot illustration, and one inline action per screen — let the rest breathe
+- Keep radii at exactly 6px for cards and 100px for buttons/tags — the contrast between sharp blocks and soft pills is the signature
+- Place cards on the violet stage with 17px padding and no shadows; let the flat color fills do the visual work
+- Use the accent palette (Bubblegum Pink, Matcha Cream, Magenta Punch, Firecracker Red) one card at a time, never side by side in the same row
+- Set micro-copy in Bergen Mono at 12px with 0.80 leading — the tight mono stack is the receipts-on-cardstock texture
 
 ### Don't
-- Do not introduce chromatic brand colors beyond #e7000b — the monochromatic palette is the system.
-- Do not use border-radius values other than 18px (interactive) or 24px (containers); avoid square corners on any element.
-- Do not skip the 1px hairline border on cards — the shadow alone does not define the card edge in this system.
-- Do not set body text below 14px or above #737373 lightness — the type scale is deliberately compact.
-- Do not apply gradients, colored shadows, or accent fills — every surface is a solid tone.
-- Do not use letter-spacing wider than 0.05em or tighter than -0.05em; tracking outside this range breaks the typographic system.
-- Do not mix filled and outline buttons of the same size in a single row without visual rhythm — alternate ghost or secondary variants.
-
-## Elevation
-
-- **Card:** `0 0 0 1px rgba(23,23,23,0.05), 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px -1px rgba(0,0,0,0.1)`
-- **Button (filled):** `none — relies on tonal contrast, not shadow`
-- **Input (focus):** `1px solid #e5e5e5 ring, no offset shadow`
+- Don't introduce a filled CTA button — the system uses outlined Hi-Vis Yellow actions and pill cream buttons only
+- Don't use ObviouslyVariable below 18px or above 341px — outside that range it loses its poster impact
+- Don't add drop shadows, glow effects, or inner shadows — every surface is flat paint
+- Don't combine more than two accent colors in a single composition — confetti is scattered, not confetti-confetti
+- Don't soften the violet canvas with a white or cream page background — Dusk Violet (#8584bd) is the stage, not a section accent
+- Don't round card corners past 6px — anything softer makes the system feel SaaS, not riso
+- Don't use ObviouslyVariable's contextual alternates — calt is disabled everywhere to keep the wide geometric forms unornamented
 
 ## Surfaces
 
-- **Canvas** (`#f5f5f5`) — Page background, broadest layer
-- **Sidebar** (`#fafafa`) — Navigation surface, one step lighter than canvas
-- **Card** (`#ffffff`) — Primary content container, brightest surface
-- **Input Fill** (`#f5f5f5`) — Resting input field, matches canvas tone for subtle differentiation
+| Level | Name | Value | Purpose |
+|-------|------|-------|---------|
+| 0 | Dusk Violet Stage | `#8584bd` | Full-bleed page canvas and hero background |
+| 1 | Bone White Card | `#f9f5f2` | Light card and button surface on the violet stage |
+| 2 | Lilac Shadow Block | `#61609a` | Nested surface for content blocks sitting on the violet stage |
+| 3 | Hi-Vis Yellow Surface | `#f4ed36` | Accent surface for the most important element on a given screen |
+| 4 | Accent Paint Card | `#f8c1ba` | Decorative confetti card surface (alternates: #b5c995, #ac4f98, #c94245) |
+
+## Elevation
+
+Elevation is intentionally absent. The system is flat risograph: depth comes from color contrast and stacking order, never from shadows. A 6px card on the violet stage reads as a printed swatch, not a floating panel.
 
 ## Imagery
 
-Minimal imagery — the system is almost entirely UI. No hero photography, no illustrations, no decorative graphics. Product showcases are rendered as component mockups (cards, inputs, buttons) in a grid, serving as both documentation and visual content. Icons are thin-stroke geometric marks (likely Lucide-derived) at 1.5–2px stroke weight in #0a0a0a or #737373, used sparingly as functional cues. The visual language IS the UI components themselves — the page functions as a living style guide where every visible element is a design token made visible.
+Illustration-only — no photography, no 3D renders, no abstract gradients. The visual language is hand-drawn cartoon with thick black outlines (2–3px), flat 2–3 color fills, and no shading. Characters are mascots that interact with the type (peeking, leaning, standing on a letter). Icons are line-drawn in Pure Black or Bone White, 1.5–2px stroke. Imagery is decorative atmosphere first, never explanatory — the type carries the message, the character carries the mood.
+
+## Layout
+
+Full-bleed poster layouts with no max-width constraint. Each screen is a single viewport-sized composition: one massive ObviouslyVariable headline centered or left-aligned, one mascot illustration overlapping the type, and a small inline action below. Sections do not alternate light and dark — the entire page sits on the Dusk Violet canvas with flat color cards dropped on top. Navigation is a single centered wordmark, no menu bar. Card grids are loose 2–3 column arrangements with generous 40px gaps; cards are sized by content, not uniform. Density is extreme: one idea per screen, surrounded by violet breathing room.
+
+## Agent Prompt Guide
+
+**Quick Color Reference**
+- text on light: #1a1a1a
+- text on yellow: #000000
+- reverse text on violet: #f9f5f2
+- background: #8584bd (Dusk Violet)
+- card surface: #f9f5f2 (Bone White)
+- accent: #f4ed36 (Hi-Vis Yellow) for the single most important element
+- primary action: #f4ed36 (outlined action border)
 
 ## Similar Brands
 
-- **Vercel** — Same monochromatic palette, same Geist/geometric sans pairing, same pill-shaped buttons with tight letter-spacing on display text
-- **Linear** — Identical approach to monochromatic UI with single accent for destructive states, tight typographic tracking, and hairline-bordered cards
-- **Radix UI** — Same developer-tool visual language — neutral surfaces, geometric type, and component-first documentation layout
-- **Tailwind UI** — Matching restrained palette, identical border-radius scale (large radii on containers), and code-adjacent minimal chrome
-- **Cal.com** — Same compact density, same pill-badge system, and the same achromatic-first approach with red reserved for errors
+- **Bumble** — Same fearless use of a single saturated yellow against a flat colored stage, with oversized rounded display type and pill-shaped actions
+- **Skittles / candy brand microsites** — Confetti-bright accent palette scattered across a dominant canvas color, cartoon character mascots, and poster-scale headline type
+- **Kakao Entertainment** — Heavy condensed display type at viewport scale, flat colored surfaces, and characters that break through the type
+- **Dazed Magazine** — Riso-print aesthetic with loud display headlines, tight leading, and a limited but confident chromatic palette on a single stage color
+- **Telfar** — Anti-corporate flat colored backgrounds, oversized custom display type, and pill buttons with bold black-on-cream contrast

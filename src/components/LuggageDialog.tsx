@@ -57,17 +57,18 @@ export function LuggageDialog({
       }}
       ariaLabelledBy="luggage-dialog-title"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-[var(--pd-radius-lg)] border-b border-[var(--pd-color-border)] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-stage-deep)] p-[17px] text-[var(--pd-color-ink-on-dark)]">
         <h2
           id="luggage-dialog-title"
-          className="inline-flex items-center gap-2 text-[18px] leading-7 font-semibold tracking-[-0.025em] text-[var(--pd-color-ink)]"
+          className="fp-display inline-flex items-center gap-2 text-[22px] leading-none font-black tracking-[0.02em] text-[var(--pd-color-accent)] sm:text-[26px]"
         >
-          <HugeiconsIcon icon={Luggage01Icon} className="size-4 shrink-0" aria-hidden="true" />
+          <HugeiconsIcon icon={Luggage01Icon} className="size-5 shrink-0" aria-hidden="true" />
           <span>行李寄存点（{luggagePoints.length} 处）</span>
         </h2>
 
         <SegmentedControl
           compact
+          surface="bone"
           value={dayFilter}
           options={DAY_TAB_OPTIONS}
           onValueChange={setDayFilter}
@@ -75,7 +76,7 @@ export function LuggageDialog({
         />
       </div>
 
-      <div className="min-h-0 flex-1 divide-y divide-[var(--pd-color-border)] overflow-x-hidden overflow-y-auto px-5 thin-scroll">
+      <div className="min-h-0 flex-1 divide-y-[1.5px] divide-[var(--pd-color-ink)]/20 overflow-x-hidden overflow-y-auto px-[17px] thin-scroll">
         {visiblePoints.map((lp) => {
           const isFocused = lp.id === focusedLuggageId
           return (
@@ -84,48 +85,46 @@ export function LuggageDialog({
               id={`luggage-item-${lp.id}`}
               className={`space-y-3 py-5 transition-colors duration-150 ${
                 isFocused
-                  ? '-mx-5 bg-[var(--pd-color-surface)] px-5'
+                  ? '-mx-[17px] bg-[var(--pd-color-buttery)] px-[17px]'
                   : ''
               }`}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="solid" className="font-mono">
-                      {lp.dayLabel}
-                    </Badge>
-                    <Badge variant="outline">{lp.badge}</Badge>
+                    <Badge variant="ink">{lp.dayLabel}</Badge>
+                    <Badge variant="stamp">{lp.badge}</Badge>
                   </div>
-                  <h3 className="text-base leading-6 font-semibold text-[var(--pd-color-ink)]">
+                  <h3 className="text-base leading-6 font-bold text-[var(--pd-color-ink-pure)]">
                     {lp.title}
                   </h3>
                 </div>
 
-                <span className="shrink-0 font-mono text-xs font-medium text-[var(--pd-color-ink)]">
+                <span className="fp-mono shrink-0 text-xs font-semibold text-[var(--pd-color-ink-pure)]">
                   {lp.cost}
                 </span>
               </div>
 
-              <dl className="grid grid-cols-1 gap-1.5 text-sm leading-5 sm:grid-cols-[88px_minmax(0,1fr)] sm:gap-x-3">
-                <dt className="text-[var(--pd-color-ink-muted)]">位置</dt>
-                <dd className="text-[var(--pd-color-ink)]">{lp.location}</dd>
+              <dl className="grid grid-cols-1 gap-1.5 text-sm leading-[1.5] sm:grid-cols-[88px_minmax(0,1fr)] sm:gap-x-3">
+                <dt className="font-bold text-[var(--pd-color-ink-secondary)]">位置</dt>
+                <dd className="max-w-[44ch] text-[var(--pd-color-ink)]">{lp.location}</dd>
 
-                <dt className="text-[var(--pd-color-ink-muted)]">存箱时机</dt>
-                <dd className="tabular-nums text-[var(--pd-color-ink)]">{lp.dropWindow}</dd>
+                <dt className="font-bold text-[var(--pd-color-ink-secondary)]">存箱时机</dt>
+                <dd className="max-w-[44ch] tabular-nums text-[var(--pd-color-ink)]">{lp.dropWindow}</dd>
 
-                <dt className="text-[var(--pd-color-ink-muted)]">取箱/带离</dt>
-                <dd className="tabular-nums text-[var(--pd-color-ink)]">{lp.pickupWindow}</dd>
+                <dt className="font-bold text-[var(--pd-color-ink-secondary)]">取箱/带离</dt>
+                <dd className="max-w-[44ch] tabular-nums text-[var(--pd-color-ink)]">{lp.pickupWindow}</dd>
 
-                <dt className="text-[var(--pd-color-ink-muted)]">操作说明</dt>
-                <dd className="text-[var(--pd-color-ink)]">{lp.instructions}</dd>
+                <dt className="font-bold text-[var(--pd-color-ink-secondary)]">操作说明</dt>
+                <dd className="max-w-[44ch] text-[var(--pd-color-ink)]">{lp.instructions}</dd>
 
-                <dt className="text-[var(--pd-color-ink-muted)]">非包车兜底</dt>
-                <dd className="text-[var(--pd-color-ink-muted)]">{lp.fallbackTip}</dd>
+                <dt className="font-bold text-[var(--pd-color-ink-secondary)]">非包车兜底</dt>
+                <dd className="max-w-[44ch] text-[var(--pd-color-ink-secondary)]">{lp.fallbackTip}</dd>
               </dl>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Button
-                  variant="secondary"
+                  variant="yellow-pill"
                   size="sm"
                   iconStart={<HugeiconsIcon icon={Route01Icon} aria-hidden="true" />}
                   onClick={() => onHighlightOnMap(lp)}
@@ -133,7 +132,7 @@ export function LuggageDialog({
                   在路线图定位
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="ink-outline"
                   size="sm"
                   iconStart={<HugeiconsIcon icon={Location01Icon} aria-hidden="true" />}
                   onClick={() => onInspectStop(lp.stopId)}
@@ -146,8 +145,8 @@ export function LuggageDialog({
         })}
       </div>
 
-      <div className="flex justify-end rounded-b-[var(--pd-radius-lg)] border-t border-[var(--pd-color-border)] px-5 py-3.5">
-        <Button variant="secondary" size="sm" onClick={onClose}>
+      <div className="flex justify-end border-t-[1.5px] border-[var(--pd-color-ink)] px-[17px] py-3">
+        <Button variant="gate" size="sm" onClick={onClose}>
           关闭
         </Button>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Luggage01Icon, Ticket02Icon } from '@hugeicons/core-free-icons'
+import { LuggageMascotStamp } from '@/components/CartoonMascot'
 import { Button, toast } from '@/components/ui'
 import { BookingCalendar } from '@/components/BookingCalendar'
 import { LuggageDialog } from '@/components/LuggageDialog'
@@ -86,7 +87,6 @@ export function TripView({
     }
   }, [checkedTicketIds, storageKey, baselineKey])
 
-  // Consume navigation jumps from AppSidebar or CommandPalette
   useEffect(() => {
     if (!pendingJump) return
     onConsumeJump()
@@ -113,7 +113,6 @@ export function TripView({
     }
   }, [pendingJump, onConsumeJump])
 
-  // Restore parent StopDetailDialog cleanly whenever LightboxDialog closes
   useEffect(() => {
     if (prevLightboxOpen.current && !lightboxOpen && suspendedStopRef.current) {
       const resumeId = suspendedStopRef.current
@@ -250,108 +249,122 @@ export function TripView({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-4 py-8 sm:px-6 sm:py-12">
-      {/* Trip Header + Typographic Stat Strip (no card chrome) */}
-      <section aria-labelledby="trip-title" className="flex flex-col gap-8">
-        <div className="flex flex-col gap-4">
-          <h1
-            id="trip-title"
-            className="max-w-[26ch] text-[28px] leading-[1.1] font-semibold tracking-[-0.05em] text-[var(--pd-color-ink)] sm:text-[36px] lg:text-[48px]"
-          >
-            {trip.title}
-          </h1>
-          <p className="max-w-[68ch] text-sm leading-5 text-[var(--pd-color-ink-muted)]">
-            {trip.route}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-2 pt-2">
-            <Button
-              id="open-luggage-btn"
-              variant="primary"
-              size="lg"
-              iconStart={<HugeiconsIcon icon={Luggage01Icon} aria-hidden="true" />}
-              onClick={() => handleOpenLuggageRoot(null)}
+    <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-[40px] px-2.5 py-4 sm:px-8 sm:py-8">
+      {/* Poster Hero Stage Block */}
+      <section
+        aria-labelledby="trip-title"
+        className="fp-card border-2 border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-stage-deep)] px-5 py-7 text-[var(--pd-color-ink-on-dark)] sm:px-10 sm:py-10"
+      >
+        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_220px]">
+          <div className="flex flex-col items-start gap-4">
+            <h1
+              id="trip-title"
+              className="fp-display flex flex-col gap-1.5 font-black tracking-[0.02em]"
             >
-              行李寄存点 ({trip.luggagePoints.length})
-            </Button>
+              <span className="flex flex-wrap items-baseline gap-x-3 text-[clamp(44px,7vw,92px)] leading-[0.86]">
+                <span className="text-[var(--pd-color-accent)]">ROUTE</span>
+                <span className="text-[var(--pd-color-buttery)]">PLAN</span>
+              </span>
+              <span className="max-w-[26ch] text-[clamp(22px,2.8vw,34px)] leading-[1.15] font-extrabold text-[var(--pd-color-ink-on-dark)]">
+                {trip.title}
+              </span>
+            </h1>
 
-            <Button
-              variant="outline"
-              size="lg"
-              iconStart={<HugeiconsIcon icon={Ticket02Icon} aria-hidden="true" />}
-              onClick={() => {
-                document.getElementById('tickets-section')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              购票清单 ({trip.tickets.length})
-            </Button>
+            <p className="max-w-[46ch] text-[14px] leading-[1.5] text-[var(--pd-color-ink-on-dark)]">
+              {trip.route}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Button
+                id="open-luggage-btn"
+                variant="gate"
+                size="lg"
+                iconStart={<HugeiconsIcon icon={Luggage01Icon} aria-hidden="true" />}
+                onClick={() => handleOpenLuggageRoot(null)}
+              >
+                行李寄存点 ({trip.luggagePoints.length})
+              </Button>
+              <Button
+                variant="outlined"
+                size="lg"
+                iconStart={<HugeiconsIcon icon={Ticket02Icon} aria-hidden="true" />}
+                onClick={() => {
+                  document.getElementById('tickets-section')?.scrollIntoView({ behavior: 'smooth' })
+                }}
+              >
+                购票清单 ({trip.tickets.length})
+              </Button>
+            </div>
+          </div>
+
+          <div className="hidden items-center justify-end lg:flex">
+            <LuggageMascotStamp className="h-auto w-[190px]" />
           </div>
         </div>
 
-        {/* Stat Blocks — typographic hierarchy alone */}
-        <div className="grid grid-cols-2 gap-6 border-y border-[var(--pd-color-border)] py-5 lg:grid-cols-4">
+        {/* Inline 4-stat poster bar */}
+        <div className="mt-7 grid grid-cols-2 gap-5 border-t-[1.5px] border-[var(--pd-color-ink-on-dark)]/30 pt-5 lg:grid-cols-4">
           <div className="flex flex-col gap-1">
-            <span className="text-xs leading-4 font-medium tracking-[0.05em] uppercase text-[var(--pd-color-ink-muted)]">
+            <span className="fp-mono text-xs leading-none text-[var(--pd-color-ink-on-dark)]">
               行程日期
             </span>
-            <span className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] tabular-nums text-[var(--pd-color-ink)] sm:text-[30px] sm:leading-[1.2]">
+            <span className="fp-display text-[32px] leading-[0.95] font-black tabular-nums text-[var(--pd-color-accent)]">
               {trip.days}天{trip.nights}晚
             </span>
-            <span className="text-sm leading-5 tabular-nums text-[var(--pd-color-ink-muted)]">
+            <span className="fp-mono text-xs leading-4 tabular-nums text-[var(--pd-color-ink-on-dark)]">
               {trip.dates}
             </span>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs leading-4 font-medium tracking-[0.05em] uppercase text-[var(--pd-color-ink-muted)]">
+            <span className="fp-mono text-xs leading-none text-[var(--pd-color-ink-on-dark)]">
               已备妥票务
             </span>
-            <span className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] tabular-nums text-[var(--pd-color-ink)] sm:text-[30px] sm:leading-[1.2]">
+            <span className="fp-display text-[32px] leading-[0.95] font-black tabular-nums text-[var(--pd-color-accent)]">
               {readyCount} / {trip.tickets.length}
             </span>
             <div className="flex items-center gap-2">
               <div
                 aria-hidden="true"
-                className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--pd-color-border)]"
+                className="h-2.5 flex-1 overflow-hidden rounded-[var(--pd-radius-full)] border border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-ink-pure)]"
               >
                 <div
-                  className="h-full rounded-full bg-[var(--pd-color-ink)] transition-[width] duration-200"
+                  className="h-full rounded-[var(--pd-radius-full)] bg-[var(--pd-color-accent)] transition-[width] duration-200"
                   style={{ width: `${readyPct}%` }}
                 />
               </div>
-              <span className="font-mono text-xs tabular-nums text-[var(--pd-color-ink-muted)]">
+              <span className="fp-mono text-xs font-semibold tabular-nums text-[var(--pd-color-ink-on-dark)]">
                 {readyPct}%
               </span>
             </div>
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs leading-4 font-medium tracking-[0.05em] uppercase text-[var(--pd-color-ink-muted)]">
+            <span className="fp-mono text-xs leading-none text-[var(--pd-color-ink-on-dark)]">
               寄存节点
             </span>
-            <span className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] tabular-nums text-[var(--pd-color-ink)] sm:text-[30px] sm:leading-[1.2]">
+            <span className="fp-display text-[32px] leading-[0.95] font-black tabular-nums text-[var(--pd-color-accent)]">
               {trip.luggagePoints.length} 处
             </span>
-            <span className="text-sm leading-5 text-[var(--pd-color-ink-muted)]">
+            <span className="fp-mono text-xs leading-4 text-[var(--pd-color-ink-on-dark)]">
               含过夜与随车方案
             </span>
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs leading-4 font-medium tracking-[0.05em] uppercase text-[var(--pd-color-ink-muted)]">
+            <span className="fp-mono text-xs leading-none text-[var(--pd-color-ink-on-dark)]">
               核心站点
             </span>
-            <span className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] tabular-nums text-[var(--pd-color-ink)] sm:text-[30px] sm:leading-[1.2]">
+            <span className="fp-display text-[32px] leading-[0.95] font-black tabular-nums text-[var(--pd-color-accent)]">
               {trip.mapNodes.length} 站
             </span>
-            <span className="text-sm leading-5 text-[var(--pd-color-ink-muted)]">
+            <span className="fp-mono text-xs leading-4 text-[var(--pd-color-ink-on-dark)]">
               {trip.destinations.join(' · ')}
             </span>
           </div>
         </div>
       </section>
 
-      {/* Four top-level Paper Cards — zero nested cards */}
       <RouteMapSection
         nodes={trip.mapNodes}
         legs={trip.mapLegs}

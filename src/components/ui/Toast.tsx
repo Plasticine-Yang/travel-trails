@@ -50,11 +50,11 @@ export function Toaster() {
       {items.map((item) => (
         <div
           key={item.id}
-          className="pointer-events-auto rounded-[var(--pd-radius-md)] border border-[var(--pd-color-ink)] bg-[var(--pd-color-ink)] px-4 py-3 text-[var(--pd-color-accent-ink)]"
+          className="pointer-events-auto rounded-[var(--pd-radius-md)] border-2 border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-accent)] px-[17px] py-3 text-[var(--pd-color-ink-pure)]"
         >
-          <p className="text-sm font-medium leading-5">{item.title}</p>
+          <p className="text-sm leading-5 font-bold">{item.title}</p>
           {item.description && (
-            <p className="mt-0.5 text-xs leading-4 text-[var(--pd-color-accent-ink)]/80">
+            <p className="fp-mono mt-1 text-xs leading-4 text-[var(--pd-color-ink-pure)]">
               {item.description}
             </p>
           )}

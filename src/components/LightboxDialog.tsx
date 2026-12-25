@@ -46,19 +46,19 @@ export function LightboxDialog({
       }}
       ariaLabelledBy="lightbox-title"
       ariaDescribedBy="lightbox-caption"
-      className="w-[min(54rem,calc(100%-2rem))]"
+      className="w-[min(56rem,calc(100%-1.5rem))]"
     >
-      <div className="flex items-start justify-between gap-4 rounded-t-[var(--pd-radius-lg)] border-b border-[var(--pd-color-border)] px-5 py-4">
+      <div className="flex items-start justify-between gap-4 border-b-[1.5px] border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-stage-deep)] p-[17px] text-[var(--pd-color-ink-on-dark)]">
         <div className="min-w-0 flex-1 space-y-1">
           <h2
             id="lightbox-title"
-            className="text-[18px] leading-6 font-semibold tracking-[-0.025em] tabular-nums text-[var(--pd-color-ink)]"
+            className="fp-display text-[22px] leading-none font-black tracking-[0.02em] tabular-nums text-[var(--pd-color-accent)] sm:text-[26px]"
           >
             实景摄影 · {index !== null ? `${index + 1} / ${images.length}` : ''}
           </h2>
           <p
             id="lightbox-caption"
-            className="text-sm leading-5 text-[var(--pd-color-ink-muted)]"
+            className="max-w-[52ch] text-sm leading-[1.45] text-[var(--pd-color-ink-on-dark)]"
           >
             {current?.caption ?? ''}
           </p>
@@ -67,14 +67,14 @@ export function LightboxDialog({
         {images.length > 1 && index !== null && (
           <div className="flex shrink-0 items-center gap-1.5">
             <Button
-              variant="outline"
+              variant="outlined"
               size="icon"
               aria-label="上一张"
               onClick={() => onChangeIndex((index - 1 + images.length) % images.length)}
               iconStart={<HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden="true" />}
             />
             <Button
-              variant="outline"
+              variant="outlined"
               size="icon"
               aria-label="下一张"
               onClick={() => onChangeIndex((index + 1) % images.length)}
@@ -84,13 +84,13 @@ export function LightboxDialog({
         )}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden bg-[var(--pd-color-surface)] p-5">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden bg-[var(--pd-color-surface)] p-[17px]">
         <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
           {current && (
             <img
               src={assetUrl(current.src)}
               alt={current.caption}
-              className="max-h-[58dvh] w-auto max-w-full rounded-[var(--pd-radius-nested)] border border-[var(--pd-color-border)] object-contain"
+              className="max-h-[58dvh] w-auto max-w-full rounded-[var(--pd-radius-md)] border-2 border-[var(--pd-color-ink-pure)] object-contain"
             />
           )}
         </div>
@@ -103,10 +103,10 @@ export function LightboxDialog({
                 type="button"
                 aria-label={`切换到第 ${i + 1} 张`}
                 onClick={() => onChangeIndex(i)}
-                className={`h-11 w-16 shrink-0 cursor-pointer overflow-hidden rounded-[var(--pd-radius-sm)] border transition-opacity duration-150 ${
+                className={`h-11 min-w-14 shrink-0 cursor-pointer overflow-hidden rounded-[var(--pd-radius-sm)] border-2 transition-opacity duration-150 ${
                   i === index
-                    ? 'border-[var(--pd-color-ink)] opacity-100'
-                    : 'border-[var(--pd-color-border)] opacity-55 hover:opacity-100'
+                    ? 'border-[var(--pd-color-ink-pure)] opacity-100 ring-2 ring-[var(--pd-color-accent)]'
+                    : 'border-[var(--pd-color-ink)]/40 opacity-60 hover:opacity-100'
                 }`}
               >
                 <img src={assetUrl(img.src)} alt="" className="size-full object-cover" />
@@ -116,8 +116,8 @@ export function LightboxDialog({
         )}
       </div>
 
-      <div className="flex justify-end rounded-b-[var(--pd-radius-lg)] border-t border-[var(--pd-color-border)] px-5 py-3.5">
-        <Button variant="secondary" size="sm" onClick={onClose}>
+      <div className="flex justify-end border-t-[1.5px] border-[var(--pd-color-ink)] px-[17px] py-3">
+        <Button variant="gate" size="sm" onClick={onClose}>
           关闭预览
         </Button>
       </div>

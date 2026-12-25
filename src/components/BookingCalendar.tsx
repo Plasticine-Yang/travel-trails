@@ -95,23 +95,23 @@ export function BookingCalendar({
         : []
 
   return (
-    <Card id="calendar-section" className="scroll-mt-24 overflow-hidden">
+    <Card id="calendar-section" tone="bone" className="scroll-mt-6 overflow-hidden">
       <CardHeader className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <HugeiconsIcon
               icon={Calendar02Icon}
-              className="size-4 shrink-0 text-[var(--pd-color-ink)]"
+              className="size-5 shrink-0 text-[var(--pd-color-ink-pure)]"
               aria-hidden="true"
             />
             <h2
               id="calendar-heading"
-              className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] text-[var(--pd-color-ink)]"
+              className="fp-display text-[28px] leading-[0.95] font-black tracking-[0.02em] text-[var(--pd-color-ink-pure)] sm:text-[34px]"
             >
               购票日历
             </h2>
           </div>
-          <p className="text-sm leading-5 tabular-nums text-[var(--pd-color-ink-muted)]">
+          <p className="max-w-[46ch] text-sm leading-[1.5] tabular-nums text-[var(--pd-color-ink-secondary)]">
             {nextPending
               ? `最近待办 ${nextPending.day.shortLabel} · ${nextPending.items
                   .map((i) => i.bookingShortLabel ?? i.name.split('（')[0])
@@ -122,7 +122,7 @@ export function BookingCalendar({
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant={selectedDate === 'onsite' ? 'primary' : 'outline'}
+            variant={selectedDate === 'onsite' ? 'yellow-pill' : 'ink-outline'}
             size="sm"
             aria-pressed={selectedDate === 'onsite'}
             onClick={() => onSelectDate(selectedDate === 'onsite' ? null : 'onsite')}
@@ -131,7 +131,7 @@ export function BookingCalendar({
           </Button>
 
           {selectedDate !== null && (
-            <Button variant="secondary" size="sm" onClick={() => onSelectDate(null)}>
+            <Button variant="gate" size="sm" onClick={() => onSelectDate(null)}>
               全部日期
             </Button>
           )}
@@ -139,18 +139,18 @@ export function BookingCalendar({
       </CardHeader>
 
       <CardBody className="p-0">
-        <div className="grid grid-cols-7 border-b border-[var(--pd-color-border)] bg-[var(--pd-color-surface)]">
+        <div className="grid grid-cols-7 border-b-[1.5px] border-[var(--pd-color-ink)] bg-[var(--pd-color-stage-deep)] text-[var(--pd-color-ink-on-dark)]">
           {WEEKDAYS.map((wd) => (
             <div
               key={wd}
-              className="py-2 text-center text-xs font-medium text-[var(--pd-color-ink-muted)]"
+              className="fp-mono py-2.5 text-center text-xs font-semibold"
             >
               {wd}
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 divide-x divide-y divide-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)]">
+        <div className="grid grid-cols-7 divide-x divide-y divide-[var(--pd-color-ink)]/25 bg-[var(--pd-color-surface)]">
           {CALENDAR_DAYS.map((day) => {
             const items = byDate.get(day.iso) ?? []
             const hasItems = items.length > 0
@@ -174,22 +174,22 @@ export function BookingCalendar({
                         .join('、')}`
                     : `${day.shortLabel} 无放票安排`
                 }
-                className={`flex min-h-14 flex-col justify-between p-1.5 text-left transition-colors duration-150 sm:min-h-[104px] sm:p-2.5 ${
+                className={`flex min-h-12 flex-col justify-between p-1.5 text-left transition-colors duration-150 sm:min-h-[108px] sm:p-2.5 ${
                   isSelected
-                    ? 'bg-[var(--pd-color-bg)] ring-1 ring-inset ring-[var(--pd-color-ink)]'
+                    ? 'bg-[var(--pd-color-accent)] text-[var(--pd-color-ink-pure)] ring-2 ring-inset ring-[var(--pd-color-ink-pure)]'
                     : hasItems
-                      ? 'cursor-pointer hover:bg-[var(--pd-color-surface)]'
-                      : 'cursor-default bg-[var(--pd-color-surface)]/50 opacity-65'
+                      ? 'cursor-pointer hover:bg-[var(--pd-color-buttery)]'
+                      : 'cursor-default bg-[var(--pd-color-surface-recessed)] text-[var(--pd-color-ink-secondary)]'
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-1">
                   <span
-                    className={`font-mono text-xs tabular-nums ${
+                    className={`fp-mono text-xs tabular-nums ${
                       isToday
-                        ? 'underline underline-offset-2 font-semibold text-[var(--pd-color-ink)]'
+                        ? 'font-semibold underline underline-offset-2 text-[var(--pd-color-ink-pure)]'
                         : hasItems
-                          ? 'font-semibold text-[var(--pd-color-ink)]'
-                          : 'text-[var(--pd-color-ink-muted)]'
+                          ? 'font-semibold text-[var(--pd-color-ink-pure)]'
+                          : 'text-[var(--pd-color-ink-secondary)]'
                     }`}
                   >
                     <span className="sm:hidden">{day.dayNum}</span>
@@ -198,19 +198,19 @@ export function BookingCalendar({
 
                   <div className="flex items-center gap-1">
                     {day.tripTag && (
-                      <Badge variant="soft" className="hidden font-mono sm:inline-flex">
+                      <Badge variant="ink" className="hidden sm:inline-flex">
                         {day.tripTag}
                       </Badge>
                     )}
                     {hasItems && (
                       <span
                         aria-hidden="true"
-                        className={`size-2 shrink-0 rounded-full sm:hidden ${
+                        className={`size-2.5 shrink-0 rounded-full border border-[var(--pd-color-ink-pure)] sm:hidden ${
                           allDone
-                            ? 'border border-[var(--pd-color-ink-muted)] bg-transparent'
+                            ? 'bg-[var(--pd-color-matcha)]'
                             : hasUrgentPending
                               ? 'bg-[var(--pd-color-danger)]'
-                              : 'bg-[var(--pd-color-ink)]'
+                              : 'bg-[var(--pd-color-accent)]'
                         }`}
                       />
                     )}
@@ -227,12 +227,12 @@ export function BookingCalendar({
                     return (
                       <span
                         key={item.id}
-                        className={`inline-flex items-center gap-1 truncate rounded-[var(--pd-radius-md)] px-2 py-0.5 text-xs leading-4 font-medium tabular-nums ${
+                        className={`inline-flex items-center gap-1 truncate rounded-[var(--pd-radius-full)] px-2 py-0.5 text-xs leading-4 font-bold tabular-nums ${
                           checked
-                            ? 'bg-[var(--pd-color-bg)] text-[var(--pd-color-ink-muted)] line-through'
+                            ? 'bg-[var(--pd-color-matcha)] text-[var(--pd-color-ink)] line-through'
                             : item.bookingUrgent
-                              ? 'border border-[var(--pd-color-danger)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-danger)]'
-                              : 'bg-[var(--pd-color-bg)] text-[var(--pd-color-ink)]'
+                              ? 'border-[1.5px] border-[var(--pd-color-danger)] bg-[var(--pd-color-surface)] text-[var(--pd-color-danger-ink)]'
+                              : 'border border-[var(--pd-color-ink)] bg-[var(--pd-color-surface)] text-[var(--pd-color-ink-pure)]'
                         }`}
                       >
                         {item.bookingUrgent && !checked && (
@@ -249,7 +249,7 @@ export function BookingCalendar({
                 </div>
 
                 {day.tripTag && (
-                  <span className="mt-0.5 font-mono text-xs font-semibold text-[var(--pd-color-ink)] sm:hidden">
+                  <span className="fp-mono mt-0.5 text-xs leading-none font-semibold text-[var(--pd-color-ink-pure)] sm:hidden">
                     {day.tripTag}
                   </span>
                 )}
@@ -260,13 +260,13 @@ export function BookingCalendar({
       </CardBody>
 
       {selectedDate !== null && (
-        <CardFooter className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--pd-color-ink)]">
+        <CardFooter className="flex flex-wrap items-center justify-between gap-2 bg-[var(--pd-color-buttery)] text-sm font-medium text-[var(--pd-color-ink-pure)]">
           <span className="tabular-nums">
             {selectedDate === 'onsite'
               ? `已筛选：现场/随刷（${selectedDayItems.length} 项，无需提前抢票）`
               : `已筛选：${selectedDayObj?.shortLabel ?? selectedDate} 放票/待办（${selectedDayItems.length} 项）`}
           </span>
-          <span className="font-mono text-xs tabular-nums text-[var(--pd-color-ink-muted)]">
+          <span className="fp-mono text-xs font-semibold tabular-nums">
             {selectedDayItems.filter((t) => checkedIds[t.id]).length} / {selectedDayItems.length} 已确认
           </span>
         </CardFooter>

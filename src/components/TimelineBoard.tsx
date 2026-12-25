@@ -25,16 +25,16 @@ const END_MIN = 24 * 60
 const SPAN_MIN = END_MIN - START_MIN
 const TICKS = [7, 9, 11, 13, 15, 17, 19, 21, 23]
 
-// Strictly monochromatic 4-kind encoding
+// Flat riso 4-kind color encoding with Pure Black borders
 const KIND_CLASS: Record<StopKind, string> = {
-  spot: 'bg-[var(--pd-color-ink-soft)] text-[var(--pd-color-accent-ink)] border border-[var(--pd-color-ink-soft)] hover:bg-[var(--pd-color-ink)]',
+  spot: 'bg-[var(--pd-color-accent)] text-[var(--pd-color-ink-pure)] border-[1.5px] border-[var(--pd-color-ink-pure)] hover:bg-[var(--pd-color-buttery)]',
   transit:
-    'bg-[var(--pd-color-bg)] text-[var(--pd-color-ink)] border border-[var(--pd-color-border)] hover:border-[var(--pd-color-ink-muted)]',
+    'bg-[var(--pd-color-stage-deep)] text-[var(--pd-color-ink-on-dark)] border-[1.5px] border-[var(--pd-color-ink-pure)] hover:bg-[var(--pd-color-ink-pure)]',
   flight:
-    'bg-[var(--pd-color-bg)] text-[var(--pd-color-ink)] border border-[var(--pd-color-border)] hover:border-[var(--pd-color-ink-muted)]',
-  food: 'bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink)] border border-[var(--pd-color-ink)] hover:bg-[var(--pd-color-bg)]',
+    'bg-[var(--pd-color-stage-deep)] text-[var(--pd-color-ink-on-dark)] border-[1.5px] border-[var(--pd-color-ink-pure)] hover:bg-[var(--pd-color-ink-pure)]',
+  food: 'bg-[var(--pd-color-pink)] text-[var(--pd-color-ink-pure)] border-[1.5px] border-[var(--pd-color-ink-pure)] hover:bg-[var(--pd-color-buttery)]',
   hotel:
-    'bg-[var(--pd-color-surface)] text-[var(--pd-color-ink)] border border-dashed border-[var(--pd-color-ink-muted)] hover:border-[var(--pd-color-ink)]',
+    'bg-[var(--pd-color-matcha)] text-[var(--pd-color-ink-pure)] border-[1.5px] border-dashed border-[var(--pd-color-ink-pure)] hover:bg-[var(--pd-color-buttery)]',
 }
 
 const KIND_LABEL: Record<StopKind, string> = {
@@ -75,49 +75,49 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
   const trackPx = Math.round(920 + ((Math.max(45, zoomPct) - 45) / (130 - 45)) * 2280)
 
   return (
-    <Card id="timeline-section" className="scroll-mt-24 overflow-hidden">
+    <Card id="timeline-section" tone="bone" className="scroll-mt-6 overflow-hidden">
       <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-2.5">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <HugeiconsIcon
               icon={Clock01Icon}
-              className="size-4 shrink-0 text-[var(--pd-color-ink)]"
+              className="size-5 shrink-0 text-[var(--pd-color-ink-pure)]"
               aria-hidden="true"
             />
             <h2
               id="timeline-heading"
-              className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] text-[var(--pd-color-ink)]"
+              className="fp-display text-[28px] leading-[0.95] font-black tracking-[0.02em] text-[var(--pd-color-ink-pure)] sm:text-[34px]"
             >
               四天时间轴
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--pd-color-ink-muted)]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-[var(--pd-color-ink)]">
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block size-3 shrink-0 rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-ink-soft)]"
+                className="inline-block size-3.5 shrink-0 rounded-[var(--pd-radius-sm)] border border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-accent)]"
               />
               <span>核心景点</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block size-3 shrink-0 rounded-[var(--pd-radius-sm)] border border-[var(--pd-color-border)] bg-[var(--pd-color-bg)]"
+                className="inline-block size-3.5 shrink-0 rounded-[var(--pd-radius-sm)] border border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-stage-deep)]"
               />
               <span>交通 / 航班</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block size-3 shrink-0 rounded-[var(--pd-radius-sm)] border border-[var(--pd-color-ink)] bg-[var(--pd-color-surface-raised)]"
+                className="inline-block size-3.5 shrink-0 rounded-[var(--pd-radius-sm)] border border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-pink)]"
               />
               <span>餐食</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block size-3 shrink-0 rounded-[var(--pd-radius-sm)] border border-dashed border-[var(--pd-color-ink-muted)] bg-[var(--pd-color-surface)]"
+                className="inline-block size-3.5 shrink-0 rounded-[var(--pd-radius-sm)] border border-dashed border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-matcha)]"
               />
               <span>住宿</span>
             </span>
@@ -140,52 +140,52 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="时间轴展开比例控制">
-            <Button variant="secondary" size="sm" onClick={() => setZoomPct(35)}>
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="时间轴展开比例控制">
+            <Button variant="ink-outline" size="sm" onClick={() => setZoomPct(35)}>
               全貌
             </Button>
             <Button
-              variant="outline"
+              variant="ink-outline"
               size="icon"
               aria-label="缩小时间轴"
               disabled={zoomPct <= 35}
               onClick={() => setZoomPct((cur) => Math.max(35, cur - 10))}
               iconStart={<HugeiconsIcon icon={MinusSignIcon} aria-hidden="true" />}
             />
-            <span className="min-w-[3.25rem] text-center font-mono text-xs tabular-nums text-[var(--pd-color-ink)]">
+            <span className="fp-mono min-w-[3.25rem] text-center text-xs font-semibold tabular-nums text-[var(--pd-color-ink)]">
               {zoomPct}%
             </span>
             <Button
-              variant="outline"
+              variant="ink-outline"
               size="icon"
               aria-label="放大时间轴"
               disabled={zoomPct >= 130}
               onClick={() => setZoomPct((cur) => Math.min(130, cur + 10))}
               iconStart={<HugeiconsIcon icon={PlusSignIcon} aria-hidden="true" />}
             />
-            <Button variant="secondary" size="sm" onClick={() => setZoomPct(100)}>
+            <Button variant="yellow-pill" size="sm" onClick={() => setZoomPct(100)}>
               完整
             </Button>
           </div>
         </div>
       </CardHeader>
 
-      <CardBody className="space-y-3 p-0">
+      <CardBody className="space-y-0 p-0">
         <p
           aria-live="polite"
-          className="border-b border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-5 py-2 text-xs leading-5 tabular-nums text-[var(--pd-color-ink-muted)] truncate"
+          className="fp-mono truncate border-b-[1.5px] border-[var(--pd-color-ink)] bg-[var(--pd-color-buttery)] px-[17px] py-2 text-xs leading-5 font-semibold tabular-nums text-[var(--pd-color-ink-pure)]"
         >
           {readout || '悬停或点击任意时间块查看站点详情'}
         </p>
 
-        <div className="overflow-x-auto pb-1 thin-scroll">
+        <div className="overflow-x-auto thin-scroll">
           <div
             style={isCompactOverview ? { width: '100%' } : { width: `${trackPx + 132}px` }}
             className="min-w-full"
           >
             {/* Ruler row */}
-            <div className="grid grid-cols-[100px_minmax(0,1fr)] items-center border-b border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] py-2 sm:grid-cols-[128px_minmax(0,1fr)]">
-              <span className="sticky left-0 z-20 bg-[var(--pd-color-surface-raised)] px-3 text-xs font-medium tracking-[0.05em] uppercase text-[var(--pd-color-ink-muted)]">
+            <div className="grid grid-cols-[100px_minmax(0,1fr)] items-center border-b-[1.5px] border-[var(--pd-color-ink)] bg-[var(--pd-color-stage-deep)] py-2 text-[var(--pd-color-ink-on-dark)] sm:grid-cols-[128px_minmax(0,1fr)]">
+              <span className="fp-mono sticky left-0 z-20 bg-[var(--pd-color-stage-deep)] px-3 text-xs font-semibold">
                 日期
               </span>
               <div className="relative h-4 pr-3">
@@ -195,7 +195,7 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
                     <span
                       key={hr}
                       style={{ left: `${pct.toFixed(2)}%` }}
-                      className="absolute -translate-x-1/2 font-mono text-xs tabular-nums text-[var(--pd-color-ink-muted)]"
+                      className="fp-mono absolute -translate-x-1/2 text-xs font-semibold tabular-nums"
                     >
                       {String(hr).padStart(2, '0')}
                     </span>
@@ -205,7 +205,7 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
             </div>
 
             {/* 4 Day tracks */}
-            <div className="divide-y divide-[var(--pd-color-border)]">
+            <div className="divide-y-[1.5px] divide-[var(--pd-color-ink)]/25">
               {days.map((day) => {
                 const isDimmed = activeDay !== 'all' && activeDay !== day.dayId
 
@@ -255,11 +255,11 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
                       isDimmed ? 'opacity-40 hover:opacity-100' : ''
                     }`}
                   >
-                    <div className="sticky left-0 z-20 flex flex-col justify-center border-r border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] px-3 py-2">
-                      <div className="font-mono text-xs font-semibold tabular-nums text-[var(--pd-color-ink)]">
+                    <div className="sticky left-0 z-20 flex flex-col justify-center border-r-[1.5px] border-[var(--pd-color-ink)] bg-[var(--pd-color-surface)] px-3 py-2">
+                      <div className="fp-mono text-xs font-semibold tabular-nums text-[var(--pd-color-ink-pure)]">
                         {day.dayLabel}
                       </div>
-                      <div className="truncate text-xs text-[var(--pd-color-ink-muted)]">
+                      <div className="truncate text-xs text-[var(--pd-color-ink-secondary)]">
                         {day.placeHint}
                       </div>
                     </div>
@@ -272,7 +272,7 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
                             key={hr}
                             aria-hidden="true"
                             style={{ left: `${pct.toFixed(2)}%` }}
-                            className="pointer-events-none absolute inset-y-0 w-px bg-[var(--pd-color-border)]"
+                            className="pointer-events-none absolute inset-y-0 w-px bg-[var(--pd-color-ink)]/15"
                           />
                         )
                       })}
@@ -295,24 +295,24 @@ export function TimelineBoard({ days, activeDay, onOpenStopDetail }: TimelineBoa
                             onFocus={() => setReadout(info)}
                             onBlur={() => setReadout('')}
                             onClick={() => onOpenStopDetail(seg.stopId)}
-                            className={`absolute top-1.5 bottom-1.5 flex cursor-pointer items-center gap-1.5 rounded-[var(--pd-radius-nested)] px-2 text-left transition-colors duration-150 hover:z-10 ${KIND_CLASS[seg.kind]} ${
+                            className={`absolute top-1.5 bottom-1.5 flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[var(--pd-radius-sm)] px-2 text-left transition-colors duration-150 hover:z-10 ${KIND_CLASS[seg.kind]} ${
                               isCompactOverview ? 'overflow-hidden' : ''
                             }`}
                           >
                             <HugeiconsIcon
                               icon={icon}
-                              className="size-3.5 shrink-0 opacity-85"
+                              className="size-3.5 shrink-0"
                               aria-hidden="true"
                             />
                             {seg.luggagePointId && (
                               <HugeiconsIcon
                                 icon={Luggage01Icon}
-                                className="size-3.5 shrink-0 opacity-85"
+                                className="size-3.5 shrink-0"
                                 aria-hidden="true"
                               />
                             )}
                             <span
-                              className={`text-xs leading-none font-medium ${
+                              className={`text-xs leading-none font-bold ${
                                 isCompactOverview ? 'truncate' : 'whitespace-nowrap'
                               }`}
                             >

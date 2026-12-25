@@ -52,7 +52,7 @@ export function CommandPalette({
         id: 'sec-portal',
         group: '导航',
         title: '行程总览',
-        subtitle: '返回全部行程门户视图',
+        subtitle: '返回海报总览入口',
         keywords: 'portal home overview 总览 首页',
         action: { type: 'nav-portal' },
         kind: 'section',
@@ -61,7 +61,7 @@ export function CommandPalette({
         id: 'sec-map',
         group: '导航',
         title: '路线地图与分段里程',
-        subtitle: '跳转至交互式单色蓝图路线图',
+        subtitle: '跳转至交互式路线图',
         keywords: 'map route 地图 路线 里程',
         action: { type: 'section', sectionId: 'map-section' },
         kind: 'section',
@@ -99,7 +99,7 @@ export function CommandPalette({
       for (const stop of day.stops) {
         out.push({
           id: `stop-${stop.id}`,
-          group: '行程站点',
+          group: '站点',
           title: stop.title,
           subtitle: `${day.label} · ${stop.timeSpan} · ${stop.location}`,
           keywords: `${day.label} ${stop.title} ${stop.location} ${stop.badge}`,
@@ -112,7 +112,7 @@ export function CommandPalette({
     for (const lp of trip.luggagePoints) {
       out.push({
         id: `lug-${lp.id}`,
-        group: '行李寄存点',
+        group: '寄存',
         title: lp.title,
         subtitle: `${lp.dayLabel} · ${lp.badge} · ${lp.cost}`,
         keywords: `${lp.dayLabel} ${lp.title} ${lp.location} ${lp.badge} 行李 寄存`,
@@ -124,7 +124,7 @@ export function CommandPalette({
     for (const ticket of trip.tickets) {
       out.push({
         id: `tkt-${ticket.id}`,
-        group: '购票与预约',
+        group: '票务',
         title: ticket.name,
         subtitle: `${ticket.dayLabel} · ${ticket.price} · ${ticket.channel}`,
         keywords: `${ticket.dayLabel} ${ticket.name} ${ticket.channel} ${ticket.price}`,
@@ -171,17 +171,17 @@ export function CommandPalette({
       open={open}
       onOpenChange={onOpenChange}
       ariaLabelledBy="command-palette-title"
-      className="w-[min(36rem,calc(100%-2rem))]"
+      className="w-[min(38rem,calc(100%-1.5rem))]"
     >
       <div className="flex flex-col">
-        <div className="flex items-center gap-2 border-b border-[var(--pd-color-border)] px-4 py-3">
+        <div className="flex items-center gap-2 border-b-[1.5px] border-[var(--pd-color-ink)] bg-[var(--pd-color-stage-deep)] p-[17px]">
           <h2 id="command-palette-title" className="sr-only">
             快速搜索行程节点、寄存点与购票项
           </h2>
           <div className="ui-input-shell flex flex-1 items-center gap-2 px-3 py-2">
             <HugeiconsIcon
               icon={Search01Icon}
-              className="size-4 shrink-0 text-[var(--pd-color-ink-muted)]"
+              className="size-4 shrink-0 text-[var(--pd-color-ink)]"
               aria-hidden="true"
             />
             <input
@@ -202,21 +202,19 @@ export function CommandPalette({
                 }
               }}
               placeholder="搜索站点、寄存点、门票或区块..."
-              className="min-w-0 flex-1 bg-transparent text-sm text-[var(--pd-color-ink)] placeholder:text-[var(--pd-color-ink-muted)]"
+              className="min-w-0 flex-1 bg-transparent text-sm text-[var(--pd-color-ink)] placeholder:text-[var(--pd-color-ink-secondary)]"
             />
           </div>
-          <Badge variant="outline" className="font-mono">
-            ESC
-          </Badge>
+          <Badge variant="yellow">ESC</Badge>
         </div>
 
         <div className="max-h-[55dvh] overflow-y-auto p-2 thin-scroll">
           {filtered.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-[var(--pd-color-ink-muted)]">
+            <p className="px-3 py-8 text-center text-sm text-[var(--pd-color-ink-secondary)]">
               未找到匹配结果，请尝试其他关键词。
             </p>
           ) : (
-            <ul role="listbox" aria-label="搜索结果" className="space-y-0.5">
+            <ul role="listbox" aria-label="搜索结果" className="space-y-1">
               {filtered.map((item, idx) => {
                 const active = idx === activeIdx
                 const icon =
@@ -235,24 +233,30 @@ export function CommandPalette({
                       aria-selected={active}
                       onMouseEnter={() => setActiveIdx(idx)}
                       onClick={() => runItem(item)}
-                      className={`flex w-full cursor-pointer items-center gap-3 rounded-[var(--pd-radius-nested)] px-3 py-2.5 text-left transition-colors duration-100 ${
+                      className={`flex w-full cursor-pointer items-center gap-3 rounded-[var(--pd-radius-sm)] border px-3 py-2.5 text-left transition-colors duration-100 max-sm:min-h-11 ${
                         active
-                          ? 'bg-[var(--pd-color-bg)] text-[var(--pd-color-ink)]'
-                          : 'bg-transparent text-[var(--pd-color-ink)] hover:bg-[var(--pd-color-bg)]'
+                          ? 'border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-accent)] text-[var(--pd-color-ink-pure)]'
+                          : 'border-transparent bg-transparent text-[var(--pd-color-ink)] hover:bg-[var(--pd-color-buttery)]'
                       }`}
                     >
                       <HugeiconsIcon
                         icon={icon}
-                        className="size-4 shrink-0 text-[var(--pd-color-ink-muted)]"
+                        className="size-4 shrink-0"
                         aria-hidden="true"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{item.title}</span>
-                        <span className="block truncate text-xs text-[var(--pd-color-ink-muted)]">
+                        <span className="block truncate text-sm font-bold">{item.title}</span>
+                        <span
+                          className={`block truncate text-xs ${
+                            active
+                              ? 'text-[var(--pd-color-ink-pure)]'
+                              : 'text-[var(--pd-color-ink-secondary)]'
+                          }`}
+                        >
                           {item.subtitle}
                         </span>
                       </span>
-                      <Badge variant="soft">{item.group}</Badge>
+                      <Badge variant={active ? 'ink' : 'stamp'}>{item.group}</Badge>
                     </button>
                   </li>
                 )
