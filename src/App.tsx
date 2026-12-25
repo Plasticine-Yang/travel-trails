@@ -1,17 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { GlassToaster } from '@/components/liquid-glass/glass-toast'
-import { TopDock } from '@/components/TopDock'
+import { CommandPalette, Toaster, type CommandAction } from '@/components/ui'
+import { AppSidebar } from '@/components/AppSidebar'
+import { TopBar } from '@/components/TopBar'
 import { PortalView } from '@/components/PortalView'
 import { TripView } from '@/components/TripView'
 import { LightboxDialog } from '@/components/LightboxDialog'
 import { TRIPS, type TripRecord } from '@/data/trips'
-
-function readInitialTheme(): 'light' | 'dark' {
-  if (typeof window === 'undefined') return 'light'
-  const attr = document.documentElement.getAttribute('data-theme')
-  if (attr === 'light' || attr === 'dark') return attr
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
 
 function readInitialSlug(): string | null {
   if (typeof window === 'undefined') return null
@@ -28,25 +22,22 @@ function readInitialSlug(): string | null {
   return null
 }
 
+export interface PendingJump {
+  nonce: number
+  type: 'section' | 'stop' | 'luggage' | 'ticket'
+  targetId: string
+}
+
 export function App() {
-  const [theme, setTheme] = useState<'light' | 'dark'>(readInitialTheme)
   const [activeSlug, setActiveSlug] = useState<string | null>(readInitialSlug)
   const [activeDay, setActiveDay] = useState<string>('all')
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [pendingJump, setPendingJump] = useState<PendingJump | null>(null)
 
   const currentTrip: TripRecord =
     TRIPS.find((t) => t.slug === activeSlug) ?? TRIPS[0]
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-    document.documentElement.style.colorScheme = theme
-    try {
-      localStorage.setItem('travel-trails-theme', theme)
-    } catch {
-      // ignore storage errors
-    }
-  }, [theme])
 
   useEffect(() => {
     const onHashChange = () => {
@@ -64,6 +55,17 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   const navigate = useCallback((nextSlug: string | null) => {
     setActiveSlug(nextSlug)
     setActiveDay('all')
@@ -78,54 +80,114 @@ export function App() {
     (trip: TripRecord) => {
       navigate(trip.slug)
     },
-    [navigate]
+    [navigate],
   )
 
-  const handleBackHome = useCallback(() => {
-    navigate(null)
-  }, [navigate])
+  const handleJumpSection = useCallback(
+    (sectionId: string) => {
+      if (!activeSlug) {
+        navigate(currentTrip.slug)
+      }
+      setPendingJump({ nonce: Date.now(), type: 'section', targetId: sectionId })
+    },
+    [activeSlug, currentTrip.slug, navigate],
+  )
 
-  const handleToggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-  }, [])
+  const handleOpenLuggageFromSidebar = useCallback(() => {
+    if (!activeSlug) {
+      navigate(currentTrip.slug)
+    }
+    setPendingJump({ nonce: Date.now(), type: 'luggage', targetId: '' })
+  }, [activeSlug, currentTrip.slug, navigate])
+
+  const handleCommandExecute = useCallback(
+    (action: CommandAction) => {
+      if (action.type === 'nav-portal') {
+        navigate(null)
+        return
+      }
+      if (action.type === 'nav-trip') {
+        navigate(action.slug)
+        return
+      }
+      if (!activeSlug) {
+        navigate(currentTrip.slug)
+      }
+      if (action.type === 'section') {
+        setPendingJump({ nonce: Date.now(), type: 'section', targetId: action.sectionId })
+      } else if (action.type === 'stop') {
+        setPendingJump({ nonce: Date.now(), type: 'stop', targetId: action.stopId })
+      } else if (action.type === 'luggage') {
+        setPendingJump({ nonce: Date.now(), type: 'luggage', targetId: action.luggageId })
+      } else if (action.type === 'ticket') {
+        setPendingJump({ nonce: Date.now(), type: 'ticket', targetId: action.ticketId })
+      }
+    },
+    [activeSlug, currentTrip.slug, navigate],
+  )
 
   const handleOpenImageBySrc = useCallback(
     (src: string) => {
       const idx = currentTrip.gallery.findIndex((g) => g.src === src)
       setLightboxIndex(idx >= 0 ? idx : 0)
     },
-    [currentTrip]
+    [currentTrip],
   )
 
   return (
-    <div className="ice-canvas min-h-dvh w-full text-[var(--pd-color-ink)]">
-      <TopDock
+    <div className="flex min-h-dvh w-full bg-[var(--pd-color-bg)] text-[var(--pd-color-ink)]">
+      <AppSidebar
         view={activeSlug ? 'trip' : 'portal'}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onBackHome={handleBackHome}
+        trips={TRIPS}
+        currentTrip={currentTrip}
         activeDay={activeDay}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        onOpenPortal={() => navigate(null)}
+        onOpenTrip={(slug) => navigate(slug)}
         onDayChange={setActiveDay}
+        onJumpSection={handleJumpSection}
+        onOpenLuggage={handleOpenLuggageFromSidebar}
+        onOpenSearch={() => setSearchOpen(true)}
       />
 
-      {activeSlug ? (
-        <TripView
-          trip={currentTrip}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar
+          view={activeSlug ? 'trip' : 'portal'}
+          tripShortTitle={currentTrip.shortTitle}
           activeDay={activeDay}
-          lightboxOpen={lightboxIndex !== null}
-          onOpenImageBySrc={handleOpenImageBySrc}
+          onDayChange={setActiveDay}
+          onBackHome={() => navigate(null)}
+          onOpenMenu={() => setMobileMenuOpen(true)}
+          onOpenSearch={() => setSearchOpen(true)}
         />
-      ) : (
-        <PortalView
-          trips={TRIPS}
-          onOpenTrip={handleOpenTrip}
-          onOpenLightbox={setLightboxIndex}
-        />
-      )}
 
-      <footer className="mx-auto max-w-[1120px] border-t border-[var(--pd-color-border)] px-5 py-8 text-xs text-[var(--pd-color-ink-muted)]">
-        Travel Trails
-      </footer>
+        <div className="flex-1">
+          {activeSlug ? (
+            <TripView
+              trip={currentTrip}
+              activeDay={activeDay}
+              lightboxOpen={lightboxIndex !== null}
+              pendingJump={pendingJump}
+              onConsumeJump={() => setPendingJump(null)}
+              onOpenImageBySrc={handleOpenImageBySrc}
+            />
+          ) : (
+            <PortalView
+              trips={TRIPS}
+              onOpenTrip={handleOpenTrip}
+              onOpenLightbox={setLightboxIndex}
+            />
+          )}
+        </div>
+
+        <footer className="mt-8 border-t border-[var(--pd-color-border)] bg-[var(--pd-color-surface)]">
+          <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-[var(--pd-color-ink-muted)] sm:px-6">
+            <span>Travel Trails · 行程路线与票务蓝图</span>
+            <span className="font-mono tabular-nums">{currentTrip.dates}</span>
+          </div>
+        </footer>
+      </div>
 
       <LightboxDialog
         images={currentTrip.gallery}
@@ -134,7 +196,14 @@ export function App() {
         onChangeIndex={setLightboxIndex}
       />
 
-      <GlassToaster side="top" align="end" />
+      <CommandPalette
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        trip={currentTrip}
+        onExecute={handleCommandExecute}
+      />
+
+      <Toaster />
     </div>
   )
 }

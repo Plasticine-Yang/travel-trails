@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Luggage01Icon, Ticket02Icon } from '@hugeicons/core-free-icons'
-import { GlassButton } from '@/components/liquid-glass'
-import { toast } from '@/components/liquid-glass/glass-toast'
+import { Button, toast } from '@/components/ui'
+import { BookingCalendar } from '@/components/BookingCalendar'
 import { LuggageDialog } from '@/components/LuggageDialog'
 import { RouteMapSection } from '@/components/RouteMapSection'
 import { StopDetailDialog } from '@/components/StopDetailDialog'
 import { TicketChecklistSection } from '@/components/TicketChecklistSection'
 import { TimelineBoard } from '@/components/TimelineBoard'
+import type { PendingJump } from '@/App'
 import type { LuggagePoint, TripRecord } from '@/data/trips'
 
 interface TripViewProps {
   trip: TripRecord
   activeDay: string
   lightboxOpen: boolean
+  pendingJump: PendingJump | null
+  onConsumeJump: () => void
   onOpenImageBySrc: (src: string) => void
 }
 
@@ -45,6 +48,8 @@ export function TripView({
   trip,
   activeDay,
   lightboxOpen,
+  pendingJump,
+  onConsumeJump,
   onOpenImageBySrc,
 }: TripViewProps) {
   const storageKey = `travel-trails-tickets-v3-${trip.slug}`
@@ -52,6 +57,7 @@ export function TripView({
   const [checkedTicketIds, setCheckedTicketIds] = useState<Record<string, boolean>>(() =>
     buildInitialChecked(trip, storageKey),
   )
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const baselineSet = new Set(trip.confirmedTicketIds)
   const hasLocalChanges = trip.tickets.some(
     (t) => Boolean(checkedTicketIds[t.id]) !== baselineSet.has(t.id),
@@ -66,6 +72,9 @@ export function TripView({
   const suspendedStopRef = useRef<string | null>(null)
   const prevLightboxOpen = useRef(false)
 
+  const readyCount = trip.tickets.filter((t) => checkedTicketIds[t.id]).length
+  const readyPct = trip.tickets.length > 0 ? Math.round((readyCount / trip.tickets.length) * 100) : 0
+
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -76,6 +85,33 @@ export function TripView({
       // ignore storage errors
     }
   }, [checkedTicketIds, storageKey, baselineKey])
+
+  // Consume navigation jumps from AppSidebar or CommandPalette
+  useEffect(() => {
+    if (!pendingJump) return
+    onConsumeJump()
+    if (pendingJump.type === 'section') {
+      requestAnimationFrame(() => {
+        document.getElementById(pendingJump.targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    } else if (pendingJump.type === 'stop') {
+      setModalStack([])
+      setLuggageOpen(false)
+      setActiveStopId(pendingJump.targetId)
+    } else if (pendingJump.type === 'luggage') {
+      setModalStack([])
+      setActiveStopId(null)
+      setFocusedLuggageId(pendingJump.targetId || null)
+      setLuggageOpen(true)
+    } else if (pendingJump.type === 'ticket') {
+      setSelectedDate(null)
+      requestAnimationFrame(() => {
+        document
+          .getElementById(`ticket-${pendingJump.targetId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      })
+    }
+  }, [pendingJump, onConsumeJump])
 
   // Restore parent StopDetailDialog cleanly whenever LightboxDialog closes
   useEffect(() => {
@@ -132,7 +168,7 @@ export function TripView({
     }
     toast({
       title: `已复制确认状态（${confirmedIds.length}/${trip.tickets.length} 项）`,
-      description: '直接粘贴发给我即可更新部署到所有设备',
+      description: '可直接粘贴保存或同步到其他设备',
     })
     return jsonText
   }
@@ -214,46 +250,108 @@ export function TripView({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-12 px-5 py-8 sm:gap-14 sm:py-12">
-      <section aria-labelledby="trip-title" className="flex flex-col gap-5">
-        <div className="space-y-3">
-          <p className="text-sm font-medium tabular-nums text-[var(--pd-color-ink-muted)]">
-            {trip.dates} · {trip.days} 天 {trip.nights} 晚 · {trip.origin}出发
-          </p>
+    <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-4 py-8 sm:px-6 sm:py-12">
+      {/* Trip Header + Typographic Stat Strip (no card chrome) */}
+      <section aria-labelledby="trip-title" className="flex flex-col gap-8">
+        <div className="flex flex-col gap-4">
           <h1
             id="trip-title"
-            className="text-[clamp(1.75rem,3.8vw,2.5rem)] font-semibold leading-[1.2] tracking-tight text-[var(--pd-color-ink)]"
+            className="max-w-[26ch] text-[28px] leading-[1.1] font-semibold tracking-[-0.05em] text-[var(--pd-color-ink)] sm:text-[36px] lg:text-[48px]"
           >
             {trip.title}
           </h1>
-          <p className="text-sm text-[var(--pd-color-ink-muted)]">{trip.route}</p>
+          <p className="max-w-[68ch] text-sm leading-5 text-[var(--pd-color-ink-muted)]">
+            {trip.route}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            <Button
+              id="open-luggage-btn"
+              variant="primary"
+              size="lg"
+              iconStart={<HugeiconsIcon icon={Luggage01Icon} aria-hidden="true" />}
+              onClick={() => handleOpenLuggageRoot(null)}
+            >
+              行李寄存点 ({trip.luggagePoints.length})
+            </Button>
+
+            <Button
+              variant="outline"
+              size="lg"
+              iconStart={<HugeiconsIcon icon={Ticket02Icon} aria-hidden="true" />}
+              onClick={() => {
+                document.getElementById('tickets-section')?.scrollIntoView({ behavior: 'smooth' })
+              }}
+            >
+              购票清单 ({trip.tickets.length})
+            </Button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 pt-1">
-          <GlassButton
-            size="md"
-            className="max-sm:h-11"
-            iconPosition="start"
-            icon={<HugeiconsIcon icon={Luggage01Icon} aria-hidden="true" />}
-            onClick={() => handleOpenLuggageRoot(null)}
-          >
-            行李寄存点 ({trip.luggagePoints.length})
-          </GlassButton>
+        {/* Stat Blocks — typographic hierarchy alone */}
+        <div className="grid grid-cols-2 gap-6 border-y border-[var(--pd-color-border)] py-5 lg:grid-cols-4">
+          <div className="flex flex-col gap-1">
+            <span className="text-xs leading-4 font-medium tracking-[0.05em] uppercase text-[var(--pd-color-ink-muted)]">
+              行程日期
+            </span>
+            <span className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] tabular-nums text-[var(--pd-color-ink)] sm:text-[30px] sm:leading-[1.2]">
+              {trip.days}天{trip.nights}晚
+            </span>
+            <span className="text-sm leading-5 tabular-nums text-[var(--pd-color-ink-muted)]">
+              {trip.dates}
+            </span>
+          </div>
 
-          <GlassButton
-            size="md"
-            className="max-sm:h-11"
-            iconPosition="start"
-            icon={<HugeiconsIcon icon={Ticket02Icon} aria-hidden="true" />}
-            onClick={() => {
-              document.getElementById('tickets-section')?.scrollIntoView({ behavior: 'smooth' })
-            }}
-          >
-            购票清单 ({trip.tickets.length})
-          </GlassButton>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs leading-4 font-medium tracking-[0.05em] uppercase text-[var(--pd-color-ink-muted)]">
+              已备妥票务
+            </span>
+            <span className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] tabular-nums text-[var(--pd-color-ink)] sm:text-[30px] sm:leading-[1.2]">
+              {readyCount} / {trip.tickets.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <div
+                aria-hidden="true"
+                className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--pd-color-border)]"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--pd-color-ink)] transition-[width] duration-200"
+                  style={{ width: `${readyPct}%` }}
+                />
+              </div>
+              <span className="font-mono text-xs tabular-nums text-[var(--pd-color-ink-muted)]">
+                {readyPct}%
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <span className="text-xs leading-4 font-medium tracking-[0.05em] uppercase text-[var(--pd-color-ink-muted)]">
+              寄存节点
+            </span>
+            <span className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] tabular-nums text-[var(--pd-color-ink)] sm:text-[30px] sm:leading-[1.2]">
+              {trip.luggagePoints.length} 处
+            </span>
+            <span className="text-sm leading-5 text-[var(--pd-color-ink-muted)]">
+              含过夜与随车方案
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <span className="text-xs leading-4 font-medium tracking-[0.05em] uppercase text-[var(--pd-color-ink-muted)]">
+              核心站点
+            </span>
+            <span className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] tabular-nums text-[var(--pd-color-ink)] sm:text-[30px] sm:leading-[1.2]">
+              {trip.mapNodes.length} 站
+            </span>
+            <span className="text-sm leading-5 text-[var(--pd-color-ink-muted)]">
+              {trip.destinations.join(' · ')}
+            </span>
+          </div>
         </div>
       </section>
 
+      {/* Four top-level Paper Cards — zero nested cards */}
       <RouteMapSection
         nodes={trip.mapNodes}
         legs={trip.mapLegs}
@@ -276,9 +374,18 @@ export function TripView({
         }}
       />
 
+      <BookingCalendar
+        tickets={trip.tickets}
+        checkedIds={checkedTicketIds}
+        selectedDate={selectedDate}
+        onSelectDate={setSelectedDate}
+      />
+
       <TicketChecklistSection
         tickets={trip.tickets}
         checkedIds={checkedTicketIds}
+        selectedDate={selectedDate}
+        onClearDate={() => setSelectedDate(null)}
         onToggleChecked={handleToggleTicket}
         onOpenStopDetail={(stopId) => {
           setModalStack([])

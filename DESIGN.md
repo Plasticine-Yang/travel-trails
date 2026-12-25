@@ -1,86 +1,219 @@
 ---
 schema: plasticine-design/v1
 name: "Travel Trails"
-mode: read
+mode: operate
 dials:
-  variance: 4
-  motion: 3
-  density: 5
+  variance: 3
+  motion: 2
+  density: 7
 colors:
-  bg: "oklch(0.988 0.008 232)"
-  surface: "oklch(0.956 0.016 232)"
-  surface-raised: "oklch(0.996 0.004 232)"
-  border: "oklch(0.885 0.022 232)"
-  ink: "oklch(0.20 0.022 242)"
-  ink-muted: "oklch(0.46 0.025 238)"
-  accent: "oklch(0.53 0.145 242)"
-  accent-ink: "oklch(0.99 0.004 232)"
-  danger: "oklch(0.55 0.19 25)"
-  success: "oklch(0.52 0.12 165)"
-  day-1: "oklch(0.53 0.155 245)"
-  day-2: "oklch(0.53 0.135 168)"
-  day-3: "oklch(0.57 0.160 50)"
-  day-4: "oklch(0.54 0.168 328)"
-  kind-spot: "oklch(0.50 0.190 252)"
-  kind-transit: "oklch(0.50 0.160 158)"
-  kind-food: "oklch(0.60 0.185 52)"
-  kind-hotel: "oklch(0.51 0.185 316)"
-  luggage: "oklch(0.49 0.150 198)"
-dark:
-  bg: "oklch(0.145 0.016 242)"
-  surface: "oklch(0.195 0.020 242)"
-  surface-raised: "oklch(0.235 0.022 242)"
-  border: "oklch(0.31 0.024 242)"
-  ink: "oklch(0.95 0.008 232)"
-  ink-muted: "oklch(0.71 0.02 234)"
-  accent: "oklch(0.70 0.14 238)"
-  accent-ink: "oklch(0.14 0.016 242)"
-  day-1: "oklch(0.72 0.145 242)"
-  day-2: "oklch(0.73 0.135 168)"
-  day-3: "oklch(0.76 0.148 56)"
-  day-4: "oklch(0.74 0.152 328)"
-  kind-spot: "oklch(0.70 0.165 250)"
-  kind-transit: "oklch(0.72 0.150 158)"
-  kind-food: "oklch(0.76 0.165 56)"
-  kind-hotel: "oklch(0.73 0.165 316)"
-  luggage: "oklch(0.73 0.140 198)"
+  bg: "oklch(0.97 0 0)"
+  surface: "oklch(0.985 0 0)"
+  surface-raised: "oklch(1 0 0)"
+  surface-recessed: "oklch(0.97 0 0)"
+  border: "oklch(0.922 0 0)"
+  ink: "oklch(0.145 0 0)"
+  ink-soft: "oklch(0.205 0 0)"
+  ink-muted: "oklch(0.515 0 0)"
+  accent: "oklch(0.145 0 0)"
+  accent-ink: "oklch(0.985 0 0)"
+  danger: "oklch(0.54 0.235 27.325)"
+  route-3: "oklch(0.37 0 0)"
+  route-4: "oklch(0.45 0 0)"
 typography:
-  display: "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif"
-  body: "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif"
-  mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-  base-size: "16px"
-  line-height: 1.65
+  display: "'Geist', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif"
+  body: "'Geist', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif"
+  mono: "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+  base-size: "14px"
+  line-height: 1.43
 radius:
   sm: "6px"
-  md: "10px"
-  lg: "16px"
+  nested: "10px"
+  md: "18px"
+  lg: "24px"
 motion:
-  fast: "140ms"
-  base: "220ms"
+  fast: "120ms"
+  base: "180ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
 ---
 
-# Visual North Star
+# Ui — Style Reference
+> clinical blueprint on frosted paper
 
-- **产品定位与受众**：个人实景旅行路线手账（Travel Trails），以清透淡白蓝纸面与克制的 Apple Liquid Glass 交互控件呈现，兼顾极简阅读秩序与通透的光学触感。
-- **单一视觉锚点**：
-  - 门户首页：单幅无遮挡实景摄影 + 干净的标题、路线摘要与 `查看完整路线` 液态玻璃主按钮。
-  - 行程详情页：宽裕可缩放的四色路线图 + 按类型分色的可缩放时间轴 + 全程购票与预约清单；点击地图站点或时间轴色块后通过液态玻璃弹窗呈现完整站点详情与票务/寄存指引。
-- **色彩与层次分工**：整体以淡白蓝（Ice-White-Blue，色相 `232–242`）为主调，顶部辅以极轻柔的单色淡蓝光晕为液态玻璃提供折射层次；全站交互控件收敛为单一清透冰蓝强调色（`--pd-color-accent`）；路线地图使用 `--pd-color-day-1` 至 `--pd-color-day-4` 区分 `D1`–`D4` 动线；时间轴与站点详情使用 `--pd-color-kind-spot` / `kind-transit` / `kind-food` / `kind-hotel` 区分景点、交通/航班、餐食与住宿，并用 `--pd-color-luggage` 标记行李寄存点。
+**Theme:** light
 
-## Component & Layout Rules
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
 
-- **素面面板，玻璃控件**：大块内容区、矢量路线地图、时间轴与购票清单行保持素面平铺与 1px 淡蓝分割线，绝不堆砌 `GlassCard` 或嵌套卡片；所有交互按钮、分段切换、缩放滑块、清单勾选与详情/寄存/图集浮层统一采用原生 Liquid Glass UI 组件（`GlassButton`、`GlassButtonGroup`、`GlassTabs`、`GlassDialog`、`GlassToaster`、`Checkbox`、`RangeSlider`）。
-- **行高与间距统一**：同一行玻璃控件统一 `size="md"`（40px）或 `size="lg"`，相邻玻璃按钮间距 ≥ `8px`（`gap-2`）。
-- **单栏宽裕秩序**：主体内容约束在 `max-w-[1120px]`，为四日全景路线图与完整展开时间轴提供充足横向呼吸空间；时间段、价格、车程与航班号统一 `tabular-nums`。
-- **无障碍与降级**：纯图标按钮必带 `aria-label`，提供清晰 `:focus-visible` 焦点环及 `prefers-reduced-motion` 降级。
+shadcn/ui is a monochromatic design-system workshop: pure white canvas, soft warm-gray surfaces, and large-radius cards floating on hairline borders. The interface is almost entirely achromatic — black text, white surfaces, gray secondary tones — with a single destructive red reserved for error states and nothing else. Typography leans on Geist's geometric neutrality with tight letter-spacing on display sizes, creating a quiet, code-adjacent feel that reads as developer infrastructure rather than consumer product.
 
-## Anti-Slop Redlines
+## Colors
 
-- 禁止多色彩虹渐变背景与无意义状态徽章堆砌（四日分色仅限路线地图动线及图例 `--pd-color-day-1`..`day-4`；四类行程分色仅限时间轴及对应图例/标签 `--pd-color-kind-*`；行李标记仅限 `--pd-color-luggage`）。
-- 禁止卡片套卡片与无意义悬浮统计卡。
-- 禁止修改或简化 Liquid Glass UI 的 WebGL2 引擎与 shader 参数，仅通过公开 props 与语义变量定制外观。
+| Name | Value | Role |
+|------|-------|------|
+| Canvas | `#f5f5f5` | Page background, muted surface fills, secondary buttons |
+| Paper | `#ffffff` | Card surfaces, popover backgrounds, primary button fills |
+| Surface Alt | `#fafafa` | Sidebar background, subtle card variant, input resting state |
+| Ink | `#0a0a0a` | Primary text, headings, button labels, icon strokes |
+| Ink Soft | `#171717` | Filled button backgrounds, secondary text on light surfaces |
+| Mid Gray | `#737373` | Muted body text, placeholder text, helper labels, icon fills at rest |
+| Hairline | `#e5e5e5` | Borders, input outlines, card edges, badge outlines |
+| Ember | `#e7000b` | Red decorative accent for icons, marks, and small graphic details. Use as a supporting accent, not as a status color |
 
-## Page Overrides
+## Typography
 
-- 全局契约同时覆盖门户首页与行程详情页。
+### Geist — All interface text — body at 14px/400, headings ranging 24–48px/600, buttons at 13–14px/500. Geist's geometric letterforms and uniform stroke width create a developer-tool neutrality; weight 600 at 48px with -0.05em tracking produces tight, confident display headlines that feel engineered rather than editorial.
+- **Substitute:** Inter
+- **Weights:** 400, 500, 600
+- **Sizes:** 12, 13, 14, 16, 18, 24, 30, 36, 48
+- **Line height:** 1.10, 1.11, 1.20, 1.33, 1.43, 1.50, 1.56, 1.63, 2.00
+- **Letter spacing:** -0.0500em at display (48px), -0.0250em at subheading (24–30px), 0.0500em at caption (12px uppercase). Tracking tightens aggressively at large sizes and loosens slightly at small uppercase labels.
+- **OpenType features:** `"ss01" on, "cv11" on`
+
+### Type Scale
+
+| Role | Family | Weight | Size | Line Height | Letter Spacing |
+|------|--------|--------|------|-------------|----------------|
+| caption | — | — | 12px | 1.33 | 0.6px |
+| body | — | — | 14px | 1.43 | — |
+| body-lg | — | — | 16px | 1.5 | — |
+| subheading | — | — | 18px | 1.56 | — |
+| heading-sm | — | — | 24px | 1.33 | -0.6px |
+| heading | — | — | 30px | 1.2 | -0.75px |
+| heading-lg | — | — | 36px | 1.11 | -0.9px |
+| display | — | — | 48px | 1.1 | -2.4px |
+
+## Spacing & Layout
+
+**Base unit:** 4px
+
+**Density:** compact
+
+- **Page max-width:** 1280px
+- **Section gap:** 48-80px
+- **Card padding:** 20px
+- **Element gap:** 8px
+
+### Border Radius
+
+- **cards:** 24px
+- **small:** 6px
+- **badges:** 18px
+- **inputs:** 18px
+- **nested:** 10px
+- **buttons:** 18px
+
+## Components
+
+### Primary Filled Button
+**Role:** High-emphasis action (Submit, Save, Create)
+
+Background #0a0a0a, text #fafafa, border none, radius 18px, padding 0px 12px (compact) or 8px 16px (comfortable), font 14px Geist weight 500. Height ≈ 36–40px. The dark-on-light inversion is the only chromatic interaction in the system; the fully rounded radius (18px on a ~36px height) produces perfect pill geometry.
+
+### Secondary Ghost Button
+**Role:** Low-emphasis action (Cancel, Back)
+
+Background #f5f5f5, text #0a0a0a, no border, radius 18px, padding 0px 12px or 8px 16px, font 14px weight 500. Soft gray fill reads as a tonal sibling to the primary rather than a muted alternative — both buttons share shape and type, differing only in lightness.
+
+### Outline Button
+**Role:** Tertiary action with visible boundary
+
+Background transparent, text #0a0a0a, border 1px solid #e5e5e5, radius 18px, padding 0px 12px or 8px 10px. The hairline border defines the shape without weight — preferred when the button sits inside a card or alongside filled controls.
+
+### Card
+**Role:** Content container for blocks, previews, dashboard panels
+
+Background #ffffff, radius 24px, border 1px solid #e5e5e5, shadow oklab(0.145/.05) 0 0 0 1px + rgba(0,0,0,0.1) 0 1px 3px + rgba(0,0,0,0.1) 0 1px 2px -1px, padding 20px. The 1px hairline shadow stacks with a faint elevation layer — cards sit visually raised but remain flat and understated.
+
+### Nested Card Header/Footer
+**Role:** Header or footer strip inside a card
+
+Asymmetric radius — top corners 24px on header, bottom corners 24px on footer. Padding 20px horizontal, transparent fill. Provides a subtle tonal band within card boundaries without introducing a new color.
+
+### Input Field
+**Role:** Text entry, search, form controls
+
+Background #f5f5f5 (resting) or transparent (inline), text #0a0a0a, border none at rest with 1px #e5e5e5 on focus, radius 18px, padding 8px 10px, font 14px weight 400. The soft gray fill differentiates the input from the card surface beneath it; focus replaces the fill with a 1px ring.
+
+### Badge — Solid
+**Role:** Tag, status pill, counter
+
+Background #171717, text #fafafa, radius 18px, padding 2px 8px, font 12px weight 500. Pill-shaped at 18px radius — the minimum height creates a capsule tag.
+
+### Badge — Soft
+**Role:** Neutral label, category tag
+
+Background #f5f5f5, text #171717, radius 18px, padding 2px 8px, font 12px weight 500. Same capsule geometry as solid badge, tonal variant.
+
+### Badge — Outline
+**Role:** Subtle tag with no fill
+
+Transparent background, text #0a0a0a, radius 18px, padding 2px 8px. The lightest-weight tag — used when the label is informational rather than categorical.
+
+### Sidebar Surface
+**Role:** Left navigation panel
+
+Background #fafafa, full-height, contained width. Sits one tonal step off the canvas (#f5f5f5) so the navigation reads as a distinct layer without introducing a divider line.
+
+### Breadcrumb Trail
+**Role:** Hierarchical path indicator
+
+Inline text with chevron separators, font 14px weight 400, color #737373 for separators and #0a0a0a for the current segment. No background, no borders — purely typographic hierarchy.
+
+### Stat Block
+**Role:** Large numeric metric display
+
+Label in 12–14px uppercase #737373, value in 30–48px weight 600 #0a0a0a with tight tracking. Progress bar or comparison text in 14px #737373. The block relies on typographic scale alone — no card chrome — to establish the metric.
+
+### Search Trigger
+**Role:** Command palette / search input
+
+Background #f5f5f5, text #737373, radius 18px, padding 8px 10px, with a keyboard shortcut indicator (e.g., ⌘K) right-aligned. Functions as both a button and an input affordance.
+
+### Destructive Action
+**Role:** Delete, remove, revoke — error-adjacent interactions
+
+Text or icon in #e7000b against the monochromatic palette. The red is the only chromatic hue in the system and appears exclusively in destructive or error contexts — it never decorates.
+
+## Do's and Don'ts
+
+### Do
+- Use #0a0a0a on #ffffff for filled buttons — the dark inversion is the only primary action treatment.
+- Maintain 18px radius on all buttons, inputs, and badges for perfect pill geometry; use 24px radius only on cards.
+- Set display headlines at 48px/600 with -0.0500em tracking — Geist's geometric weight at this size with aggressive tightening produces the engineered headline voice.
+- Reserve #e7000b exclusively for destructive states; never use it for decoration, branding, or non-error emphasis.
+- Stack card shadows as 1px hairline + 1px + 2px offset — the combined effect is a barely-perceptible elevation that reads as 'card' without drama.
+- Use #f5f5f5 for secondary surfaces and inputs; use #fafafa for sidebar and subtle card variants — the three-tone surface stack (canvas → soft → paper) creates layering without borders.
+
+### Don't
+- Do not introduce chromatic brand colors beyond #e7000b — the monochromatic palette is the system.
+- Do not use border-radius values other than 18px (interactive) or 24px (containers); avoid square corners on any element.
+- Do not skip the 1px hairline border on cards — the shadow alone does not define the card edge in this system.
+- Do not set body text below 14px or above #737373 lightness — the type scale is deliberately compact.
+- Do not apply gradients, colored shadows, or accent fills — every surface is a solid tone.
+- Do not use letter-spacing wider than 0.05em or tighter than -0.05em; tracking outside this range breaks the typographic system.
+- Do not mix filled and outline buttons of the same size in a single row without visual rhythm — alternate ghost or secondary variants.
+
+## Elevation
+
+- **Card:** `0 0 0 1px rgba(23,23,23,0.05), 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px -1px rgba(0,0,0,0.1)`
+- **Button (filled):** `none — relies on tonal contrast, not shadow`
+- **Input (focus):** `1px solid #e5e5e5 ring, no offset shadow`
+
+## Surfaces
+
+- **Canvas** (`#f5f5f5`) — Page background, broadest layer
+- **Sidebar** (`#fafafa`) — Navigation surface, one step lighter than canvas
+- **Card** (`#ffffff`) — Primary content container, brightest surface
+- **Input Fill** (`#f5f5f5`) — Resting input field, matches canvas tone for subtle differentiation
+
+## Imagery
+
+Minimal imagery — the system is almost entirely UI. No hero photography, no illustrations, no decorative graphics. Product showcases are rendered as component mockups (cards, inputs, buttons) in a grid, serving as both documentation and visual content. Icons are thin-stroke geometric marks (likely Lucide-derived) at 1.5–2px stroke weight in #0a0a0a or #737373, used sparingly as functional cues. The visual language IS the UI components themselves — the page functions as a living style guide where every visible element is a design token made visible.
+
+## Similar Brands
+
+- **Vercel** — Same monochromatic palette, same Geist/geometric sans pairing, same pill-shaped buttons with tight letter-spacing on display text
+- **Linear** — Identical approach to monochromatic UI with single accent for destructive states, tight typographic tracking, and hairline-bordered cards
+- **Radix UI** — Same developer-tool visual language — neutral surfaces, geometric type, and component-first documentation layout
+- **Tailwind UI** — Matching restrained palette, identical border-radius scale (large radii on containers), and code-adjacent minimal chrome
+- **Cal.com** — Same compact density, same pill-badge system, and the same achromatic-first approach with red reserved for errors

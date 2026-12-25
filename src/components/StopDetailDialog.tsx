@@ -8,21 +8,7 @@ import {
   Luggage01Icon,
   Ticket02Icon,
 } from '@hugeicons/core-free-icons'
-import {
-  Checkbox,
-  GlassButton,
-  GlassButtonGroup,
-  GlassButtonGroupItem,
-  GlassButtonGroupSeparator,
-} from '@/components/liquid-glass'
-import {
-  GlassDialog,
-  GlassDialogClose,
-  GlassDialogContent,
-  GlassDialogDescription,
-  GlassDialogFooter,
-  GlassDialogTitle,
-} from '@/components/liquid-glass/glass-dialog'
+import { Badge, Button, Checkbox, Dialog } from '@/components/ui'
 import {
   assetUrl,
   type DayPlan,
@@ -42,14 +28,6 @@ interface StopDetailDialogProps {
   onClose: () => void
   onOpenImageBySrc: (src: string) => void
   onOpenLuggage: (luggageId: string) => void
-}
-
-const KIND_CLASS: Record<StopKind, string> = {
-  spot: 'kind-spot-tint',
-  transit: 'kind-transit-tint',
-  flight: 'kind-transit-tint',
-  food: 'kind-food-tint',
-  hotel: 'kind-hotel-tint',
 }
 
 const KIND_NAME: Record<StopKind, string> = {
@@ -94,7 +72,8 @@ export function StopDetailDialog({
   const currentIdx = stopId ? flatStops.findIndex((entry) => entry.stop.id === stopId) : -1
   const current = currentIdx >= 0 ? flatStops[currentIdx] : null
   const prevEntry = currentIdx > 0 ? flatStops[currentIdx - 1] : null
-  const nextEntry = currentIdx >= 0 && currentIdx < flatStops.length - 1 ? flatStops[currentIdx + 1] : null
+  const nextEntry =
+    currentIdx >= 0 && currentIdx < flatStops.length - 1 ? flatStops[currentIdx + 1] : null
 
   const stopTickets = useMemo(
     () => (current ? trip.tickets.filter((t) => t.stopId === current.stop.id) : []),
@@ -126,209 +105,214 @@ export function StopDetailDialog({
   }, [current, prevEntry, nextEntry, onSelectStop])
 
   return (
-    <GlassDialog
+    <Dialog
       open={current !== null}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onClose()
       }}
+      ariaLabelledBy="stop-detail-title"
+      ariaDescribedBy="stop-detail-desc"
     >
-      <GlassDialogContent className="flex max-h-[88dvh] w-[min(46rem,calc(100%-2rem))] flex-col">
-        {current && (
-          <>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-mono font-semibold text-[var(--pd-color-accent)] tabular-nums">
-                    {current.day.label} · {current.day.date.split(' · ')[0]} · #{current.stop.stepNo}
-                  </span>
-                  <span className="font-mono font-medium text-[var(--pd-color-ink)] tabular-nums">
-                    {current.stop.timeSpan}
-                  </span>
-                  <span
-                    className={`inline-flex items-center rounded-full border px-2 py-0.5 font-medium text-[var(--pd-color-ink)] ${KIND_CLASS[current.stop.kind]}`}
-                  >
-                    {KIND_NAME[current.stop.kind]} · {current.stop.badge}
-                  </span>
-                </div>
-
-                <GlassDialogTitle className="!mb-0 text-base font-semibold leading-snug sm:text-lg">
-                  {current.stop.title}
-                </GlassDialogTitle>
-                <GlassDialogDescription className="!mt-0 flex items-center gap-1.5 text-xs text-[var(--pd-color-ink-muted)]">
-                  <HugeiconsIcon icon={Location01Icon} className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span>
-                    {current.stop.location} · {current.stop.duration}
-                  </span>
-                </GlassDialogDescription>
+      {current && (
+        <>
+          <div className="flex flex-wrap items-start justify-between gap-3 rounded-t-[var(--pd-radius-lg)] border-b border-[var(--pd-color-border)] px-5 py-4">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <Badge variant="solid" className="font-mono">
+                  {current.day.label} · #{current.stop.stepNo}
+                </Badge>
+                <span className="font-mono font-medium tabular-nums text-[var(--pd-color-ink)]">
+                  {current.stop.timeSpan}
+                </span>
+                <Badge variant={current.stop.kind === 'spot' ? 'outline' : 'soft'}>
+                  {KIND_NAME[current.stop.kind]} · {current.stop.badge}
+                </Badge>
               </div>
 
-              <GlassButtonGroup size="md" aria-label="切换行程站点">
-                <GlassButtonGroupItem
-                  aria-label="上一站"
-                  disabled={!prevEntry}
-                  onClick={() => prevEntry && onSelectStop(prevEntry.stop.id)}
-                >
-                  <HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden="true" />
-                </GlassButtonGroupItem>
-                <GlassButtonGroupSeparator />
-                <GlassButtonGroupItem
-                  aria-label="下一站"
-                  disabled={!nextEntry}
-                  onClick={() => nextEntry && onSelectStop(nextEntry.stop.id)}
-                >
-                  <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden="true" />
-                </GlassButtonGroupItem>
-              </GlassButtonGroup>
+              <h2
+                id="stop-detail-title"
+                className="text-[18px] leading-7 font-semibold tracking-[-0.025em] text-[var(--pd-color-ink)] sm:text-[24px] sm:leading-8"
+              >
+                {current.stop.title}
+              </h2>
+              <p
+                id="stop-detail-desc"
+                className="flex items-center gap-1.5 text-sm leading-5 text-[var(--pd-color-ink-muted)]"
+              >
+                <HugeiconsIcon icon={Location01Icon} className="size-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {current.stop.location} · {current.stop.duration}
+                </span>
+              </p>
             </div>
 
-            <div className="min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto border-y border-[var(--pd-color-border)] px-4 py-4 thin-scroll">
-              {luggagePoint && (
-                <div className="luggage-tint flex flex-col gap-2.5 rounded-[var(--pd-radius-md)] border p-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--pd-color-ink)]">
-                      <HugeiconsIcon
-                        icon={Luggage01Icon}
-                        className="size-4 shrink-0 text-[var(--pd-color-luggage)]"
-                        aria-hidden="true"
-                      />
-                      <span>{luggagePoint.badge} · {luggagePoint.cost}</span>
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="上一站"
+                disabled={!prevEntry}
+                onClick={() => prevEntry && onSelectStop(prevEntry.stop.id)}
+                iconStart={<HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden="true" />}
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="下一站"
+                disabled={!nextEntry}
+                onClick={() => nextEntry && onSelectStop(nextEntry.stop.id)}
+                iconStart={<HugeiconsIcon icon={ArrowRight02Icon} aria-hidden="true" />}
+              />
+            </div>
+          </div>
+
+          <div className="min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto px-5 py-5 thin-scroll">
+            {luggagePoint && (
+              <div className="flex flex-col gap-2 rounded-[var(--pd-radius-nested)] border border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--pd-color-ink)]">
+                    <HugeiconsIcon icon={Luggage01Icon} className="size-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      {luggagePoint.badge} · {luggagePoint.cost}
                     </span>
-                    <GlassButton
-                      size="sm"
-                      onClick={() => onOpenLuggage(luggagePoint.id)}
-                    >
-                      查看全部寄存点
-                    </GlassButton>
-                  </div>
-                  <p className="text-xs leading-relaxed text-[var(--pd-color-ink)]">
-                    <span className="font-medium">存/取时段：</span>
-                    <span className="tabular-nums">
-                      {luggagePoint.dropWindow} → {luggagePoint.pickupWindow}
-                    </span>
-                    <br />
-                    {luggagePoint.instructions}
-                  </p>
-                </div>
-              )}
-
-              <ul className="space-y-2 text-sm leading-relaxed text-[var(--pd-color-ink)]">
-                {current.stop.lines.map((line, i) => (
-                  <li key={i} className="flex items-start gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="mt-2.5 size-1 shrink-0 rounded-full bg-[var(--pd-color-ink-muted)]"
-                    />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-
-              {current.stop.image && (
-                <figure className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => onOpenImageBySrc(current.stop.image!)}
-                    className="group relative block aspect-[16/10] w-full max-w-[540px] overflow-hidden rounded-[var(--pd-radius-md)] bg-[var(--pd-color-surface)] text-left"
-                  >
-                    <img
-                      src={assetUrl(current.stop.image)}
-                      alt={current.stop.imageCaption ?? current.stop.title}
-                      className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
-                    <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[var(--pd-color-bg)]/88 px-2.5 py-1 text-xs font-medium text-[var(--pd-color-ink)]">
-                      <HugeiconsIcon icon={Camera01Icon} className="size-3.5" aria-hidden="true" />
-                      <span>查看大图</span>
-                    </span>
-                  </button>
-                  {current.stop.imageCaption && (
-                    <figcaption className="text-xs text-[var(--pd-color-ink-muted)]">
-                      {current.stop.imageCaption}
-                    </figcaption>
-                  )}
-                </figure>
-              )}
-
-              {stopTickets.length > 0 && (
-                <div className="space-y-3 border-t border-[var(--pd-color-border)] pt-4">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--pd-color-ink)]">
-                    <HugeiconsIcon
-                      icon={Ticket02Icon}
-                      className="size-4 shrink-0 text-[var(--pd-color-accent)]"
-                      aria-hidden="true"
-                    />
-                    <span>本站点购票与预约（{stopTickets.length} 项）</span>
-                  </div>
-
-                  <div className="divide-y divide-[var(--pd-color-border)] border-t border-[var(--pd-color-border)]">
-                    {stopTickets.map((item) => {
-                      const checked = Boolean(checkedTicketIds[item.id])
-                      return (
-                        <div key={item.id} className="space-y-2.5 py-3.5">
-                          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-x-3">
-                            <div className="min-w-0 flex-1 space-y-1">
-                              <div className="pl-8 text-xs text-[var(--pd-color-ink-muted)]">
-                                {TICKET_CATEGORY_LABEL[item.category]} ·{' '}
-                                {item.required ? '必买 / 必约' : '按需选购'}
-                              </div>
-                              <Checkbox
-                                shape="circle"
-                                size="md"
-                                checked={checked}
-                                onChange={() => onToggleTicket(item.id)}
-                                label={item.name}
-                              />
-                            </div>
-                            <span className="shrink-0 pl-8 font-mono text-sm font-semibold tabular-nums text-[var(--pd-color-accent)] sm:pl-0 sm:pt-4">
-                              {item.price}
-                            </span>
-                          </div>
-
-                          <dl className="grid grid-cols-1 gap-1.5 pl-8 text-xs leading-relaxed sm:grid-cols-[76px_minmax(0,1fr)] sm:gap-x-3">
-                            <dt className="font-medium text-[var(--pd-color-ink-muted)]">购买渠道</dt>
-                            <dd className="text-[var(--pd-color-ink)]">{item.channel}</dd>
-
-                            <dt className="font-medium text-[var(--pd-color-ink-muted)]">放票时机</dt>
-                            <dd className="tabular-nums text-[var(--pd-color-ink)]">{item.timing}</dd>
-
-                            <dt className="font-medium text-[var(--pd-color-ink-muted)]">核验方式</dt>
-                            <dd className="text-[var(--pd-color-ink)]">{item.entryMethod}</dd>
-
-                            <dt className="font-medium text-[var(--pd-color-ink-muted)]">防坑提示</dt>
-                            <dd className="text-[var(--pd-color-ink-muted)]">{item.tip}</dd>
-                          </dl>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {current.stop.connectorAfter && nextEntry && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[var(--pd-color-border)] pt-3.5 text-xs">
-                  <span className="text-[var(--pd-color-ink-muted)] tabular-nums">
-                    下一程：{current.stop.connectorAfter.distance} · {current.stop.connectorAfter.duration}
                   </span>
-                  <GlassButton
+                  <Button
+                    variant="outline"
                     size="sm"
-                    iconPosition="end"
-                    icon={<HugeiconsIcon icon={ArrowRight02Icon} aria-hidden="true" />}
-                    onClick={() => onSelectStop(nextEntry.stop.id)}
+                    onClick={() => onOpenLuggage(luggagePoint.id)}
                   >
-                    下一站：{nextEntry.stop.title.split('（')[0]}
-                  </GlassButton>
+                    查看全部寄存点
+                  </Button>
                 </div>
-              )}
-            </div>
+                <p className="text-sm leading-5 text-[var(--pd-color-ink-muted)]">
+                  <span className="font-medium text-[var(--pd-color-ink)]">存/取时段：</span>
+                  <span className="tabular-nums">
+                    {luggagePoint.dropWindow} → {luggagePoint.pickupWindow}
+                  </span>
+                  <br />
+                  {luggagePoint.instructions}
+                </p>
+              </div>
+            )}
 
-            <GlassDialogFooter className="flex items-center justify-between gap-2 pt-1">
-              <span className="font-mono text-xs text-[var(--pd-color-ink-muted)] tabular-nums">
-                {currentIdx + 1} / {flatStops.length}
-              </span>
-              <GlassDialogClose variant="quiet">关闭</GlassDialogClose>
-            </GlassDialogFooter>
-          </>
-        )}
-      </GlassDialogContent>
-    </GlassDialog>
+            <ul className="space-y-2 text-sm leading-5 text-[var(--pd-color-ink)]">
+              {current.stop.lines.map((line, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 size-1 shrink-0 rounded-full bg-[var(--pd-color-ink-muted)]"
+                  />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+
+            {current.stop.image && (
+              <figure className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenImageBySrc(current.stop.image!)}
+                  className="group relative block aspect-[16/10] w-full max-w-[540px] cursor-pointer overflow-hidden rounded-[var(--pd-radius-nested)] border border-[var(--pd-color-border)] bg-[var(--pd-color-bg)] text-left"
+                >
+                  <img
+                    src={assetUrl(current.stop.image)}
+                    alt={current.stop.imageCaption ?? current.stop.title}
+                    className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                </button>
+                <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs leading-4 text-[var(--pd-color-ink-muted)]">
+                  <span>{current.stop.imageCaption}</span>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    iconStart={<HugeiconsIcon icon={Camera01Icon} aria-hidden="true" />}
+                    onClick={() => onOpenImageBySrc(current.stop.image!)}
+                  >
+                    查看大图
+                  </Button>
+                </figcaption>
+              </figure>
+            )}
+
+            {stopTickets.length > 0 && (
+              <div className="space-y-3 border-t border-[var(--pd-color-border)] pt-5">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--pd-color-ink)]">
+                  <HugeiconsIcon icon={Ticket02Icon} className="size-4 shrink-0" aria-hidden="true" />
+                  <span>本站点购票与预约（{stopTickets.length} 项）</span>
+                </div>
+
+                <div className="divide-y divide-[var(--pd-color-border)] border-y border-[var(--pd-color-border)]">
+                  {stopTickets.map((item) => {
+                    const checked = Boolean(checkedTicketIds[item.id])
+                    return (
+                      <div key={item.id} className="space-y-3 py-4">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-x-3">
+                          <div className="min-w-0 flex-1 space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2 pl-7">
+                              <Badge variant="soft">{TICKET_CATEGORY_LABEL[item.category]}</Badge>
+                              <Badge variant={item.required ? 'solid' : 'outline'}>
+                                {item.required ? '必买 / 必约' : '按需选购'}
+                              </Badge>
+                            </div>
+                            <Checkbox
+                              checked={checked}
+                              onChange={() => onToggleTicket(item.id)}
+                              label={item.name}
+                            />
+                          </div>
+                          <span className="shrink-0 pl-7 font-mono text-sm font-semibold tabular-nums text-[var(--pd-color-ink)] sm:pl-0 sm:pt-6">
+                            {item.price}
+                          </span>
+                        </div>
+
+                        <dl className="grid grid-cols-1 gap-1.5 pl-7 text-sm leading-5 sm:grid-cols-[84px_minmax(0,1fr)] sm:gap-x-3">
+                          <dt className="text-[var(--pd-color-ink-muted)]">购买渠道</dt>
+                          <dd className="text-[var(--pd-color-ink)]">{item.channel}</dd>
+
+                          <dt className="text-[var(--pd-color-ink-muted)]">放票时机</dt>
+                          <dd className="tabular-nums text-[var(--pd-color-ink)]">{item.timing}</dd>
+
+                          <dt className="text-[var(--pd-color-ink-muted)]">核验方式</dt>
+                          <dd className="text-[var(--pd-color-ink)]">{item.entryMethod}</dd>
+
+                          <dt className="text-[var(--pd-color-ink-muted)]">防坑提示</dt>
+                          <dd className="text-[var(--pd-color-ink-muted)]">{item.tip}</dd>
+                        </dl>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {current.stop.connectorAfter && nextEntry && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[var(--pd-color-border)] pt-4 text-sm">
+                <span className="tabular-nums text-[var(--pd-color-ink-muted)]">
+                  下一程：{current.stop.connectorAfter.distance} ·{' '}
+                  {current.stop.connectorAfter.duration}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  iconEnd={<HugeiconsIcon icon={ArrowRight02Icon} aria-hidden="true" />}
+                  onClick={() => onSelectStop(nextEntry.stop.id)}
+                >
+                  下一站：{nextEntry.stop.title.split('（')[0]}
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 rounded-b-[var(--pd-radius-lg)] border-t border-[var(--pd-color-border)] px-5 py-3.5">
+            <span className="font-mono text-xs tabular-nums text-[var(--pd-color-ink-muted)]">
+              {currentIdx + 1} / {flatStops.length}
+            </span>
+            <Button variant="secondary" size="sm" onClick={onClose}>
+              关闭
+            </Button>
+          </div>
+        </>
+      )}
+    </Dialog>
   )
 }

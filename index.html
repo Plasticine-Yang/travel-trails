@@ -4,24 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <title>Travel Trails · 实景旅行路线手账</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap"
+    />
+    <title>Travel Trails · 行程路线与票务蓝图</title>
     <meta
       name="description"
-      content="极简实景旅行路线手账 — 清晰的时间动线、分段里程地图、实景摄影与购票指引。"
+      content="Travel Trails — 单色临床蓝图式实景旅行路线规划、分段里程地图、时间轴与购票预约清单。"
     />
-    <script>
-      ;(function () {
-        try {
-          var t = localStorage.getItem('travel-trails-theme')
-          if (t !== 'light' && t !== 'dark') {
-            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-          }
-          document.documentElement.setAttribute('data-theme', t)
-          document.documentElement.classList.toggle('dark', t === 'dark')
-          document.documentElement.style.colorScheme = t
-        } catch (e) {}
-      })()
-    </script>
   </head>
   <body class="antialiased">
     <div id="root"></div>

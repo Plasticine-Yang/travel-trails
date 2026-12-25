@@ -8,14 +8,7 @@ import {
   PlusSignIcon,
   Route01Icon,
 } from '@hugeicons/core-free-icons'
-import {
-  GlassButton,
-  GlassButtonGroup,
-  GlassButtonGroupItem,
-  GlassButtonGroupSeparator,
-  GlassButtonGroupText,
-  RangeSlider,
-} from '@/components/liquid-glass'
+import { Badge, Button, Card, CardFooter, CardHeader, RangeSlider } from '@/components/ui'
 import type { LuggagePoint, MapLeg, MapNode } from '@/data/trips'
 
 export type MapDayFilter = 'all' | 'd1' | 'd2' | 'd3' | 'd4'
@@ -93,11 +86,12 @@ const KM_PER_DEG_LAT = 111.32
 const COS_MID_LAT = Math.cos((34.3 * Math.PI) / 180)
 const KM_PER_DEG_LNG = KM_PER_DEG_LAT * COS_MID_LAT
 
-const DAY_COLOR: Record<DayId, string> = {
-  d1: 'var(--pd-color-day-1)',
-  d2: 'var(--pd-color-day-2)',
-  d3: 'var(--pd-color-day-3)',
-  d4: 'var(--pd-color-day-4)',
+// Strictly monochromatic clinical blueprint stroke encoding per day
+const DAY_STROKE: Record<DayId, { color: string; dash?: string }> = {
+  d1: { color: 'var(--pd-color-ink)' },
+  d2: { color: 'var(--pd-color-ink-soft)', dash: '8 4' },
+  d3: { color: 'var(--pd-color-route-3)', dash: '10 4 2 4' },
+  d4: { color: 'var(--pd-color-route-4)', dash: '4 3' },
 }
 
 const DAY_LEGEND: { id: DayId; label: string }[] = [
@@ -181,7 +175,6 @@ function projectNodesAndLegs(
   const visibleNodes = allNodes.filter((n) => usedIds.has(n.id))
   if (visibleNodes.length === 0) return { nodes: [], legs: [], regions: [], pxPerKm: 1 }
 
-  // Uniform 1:1 true geographic projection (real kilometers X and Y)
   let minLng = Infinity
   let maxLng = -Infinity
   let minLat = Infinity
@@ -221,7 +214,6 @@ function projectNodesAndLegs(
     posMap.set(n.id, { ...p })
   }
 
-  // Strictly bounded micro-clearance only so overlapping city dots stay clickable without warping true scale
   const minDotDist = isMobile ? 16 : 22
   const maxDrift = isMobile ? 9 : 13
   const nodeIds = visibleNodes.map((n) => n.id)
@@ -255,7 +247,6 @@ function projectNodesAndLegs(
     }
   }
 
-  // Regions active for current nodes (visible in BOTH 'all' and single-day modes)
   const projectedRegions: ProjectedRegion[] = []
   for (const reg of GEO_REGIONS) {
     const nearVisible = visibleNodes.some((n) => {
@@ -319,7 +310,6 @@ function projectNodesAndLegs(
     return { x0: p.x - nodeR - 4, y0: p.y - nodeR - 4, x1: p.x + nodeR + 4, y1: p.y + nodeR + 4 }
   })
 
-  // Protect region labels from being covered
   for (const reg of projectedRegions) {
     const rw = approxTextWidth(reg.label, isMobile ? 9.5 : 11) + 6
     occupiedBoxes.push({
@@ -402,7 +392,6 @@ function projectNodesAndLegs(
     }
   })
 
-  // Place ALL visible leg distance+duration pills collision-free (shortest urban legs claim nearby ring slots first)
   const sortedForPlacement = [...legGeom].sort((a, b) => a.len - b.len)
   const placedMap = new Map<string, { pillX: number; pillY: number }>()
   const searchRadii = isMobile
@@ -607,14 +596,12 @@ export function RouteMapSection({
   )
 
   const desktopLayout = useMemo(
-    () =>
-      projectNodesAndLegs(nodes, legs, mapDay, DESKTOP_W, DESKTOP_H, false, zoomPct),
+    () => projectNodesAndLegs(nodes, legs, mapDay, DESKTOP_W, DESKTOP_H, false, zoomPct),
     [nodes, legs, mapDay, zoomPct],
   )
 
   const mobileLayout = useMemo(
-    () =>
-      projectNodesAndLegs(nodes, legs, mapDay, MOBILE_W, MOBILE_H, true, zoomPct),
+    () => projectNodesAndLegs(nodes, legs, mapDay, MOBILE_W, MOBILE_H, true, zoomPct),
     [nodes, legs, mapDay, zoomPct],
   )
 
@@ -681,8 +668,8 @@ export function RouteMapSection({
     if (!d.moved) return
     const rect = e.currentTarget.getBoundingClientRect()
     const scale = zoomPct / 100
-    const unitPerPxX = (d.baseW / scale) / Math.max(rect.width, 1)
-    const unitPerPxY = (d.baseH / scale) / Math.max(rect.height, 1)
+    const unitPerPxX = d.baseW / scale / Math.max(rect.width, 1)
+    const unitPerPxY = d.baseH / scale / Math.max(rect.height, 1)
     setPan(
       clampPan(
         {
@@ -721,7 +708,12 @@ export function RouteMapSection({
   }
 
   const renderSvgCanvas = (
-    layout: { nodes: ProjectedNode[]; legs: ProjectedLeg[]; regions: ProjectedRegion[]; pxPerKm: number },
+    layout: {
+      nodes: ProjectedNode[]
+      legs: ProjectedLeg[]
+      regions: ProjectedRegion[]
+      pxPerKm: number
+    },
     vbW: number,
     vbH: number,
     isMobile: boolean,
@@ -750,7 +742,7 @@ export function RouteMapSection({
           aria-label={`路线地图 · 共 ${visibleLegs.length} 段 · 约 ${totalKm} km`}
           className="block h-auto w-full select-none"
         >
-          {/* Subtle geographic gridlines */}
+          {/* Blueprint coordinate hairlines */}
           {[0.25, 0.5, 0.75].map((ratio) => (
             <g key={ratio} aria-hidden="true">
               <line
@@ -759,7 +751,7 @@ export function RouteMapSection({
                 x2={vbW}
                 y2={vbH * ratio}
                 stroke="var(--pd-color-border)"
-                strokeWidth={0.75}
+                strokeWidth={0.8}
                 strokeDasharray="3 5"
               />
               <line
@@ -768,23 +760,23 @@ export function RouteMapSection({
                 x2={vbW * ratio}
                 y2={vbH}
                 stroke="var(--pd-color-border)"
-                strokeWidth={0.75}
+                strokeWidth={0.8}
                 strokeDasharray="3 5"
               />
             </g>
           ))}
 
-          {/* Geo-anchored region divisions (rendered in BOTH 'all' and single-day views) */}
+          {/* Geo-anchored region divisions */}
           {layout.regions.map((reg) => (
             <g key={reg.id} aria-hidden="true" className="pointer-events-none">
               <circle
                 cx={reg.cx}
                 cy={reg.cy}
                 r={reg.r}
-                fill="var(--pd-color-accent)"
-                fillOpacity={0.04}
+                fill="var(--pd-color-bg)"
+                fillOpacity={0.7}
                 stroke="var(--pd-color-border)"
-                strokeWidth={0.9}
+                strokeWidth={1}
                 strokeDasharray="4 4"
               />
               <text
@@ -792,20 +784,19 @@ export function RouteMapSection({
                 y={reg.labelY}
                 textAnchor="middle"
                 fontSize={isMobile ? 9.5 : 11}
-                fontWeight={600}
+                fontWeight={500}
                 fill="var(--pd-color-ink-muted)"
-                fillOpacity={0.72}
                 stroke="var(--pd-color-surface)"
                 strokeWidth={3}
                 paintOrder="stroke"
-                letterSpacing="0.06em"
+                letterSpacing="0.04em"
               >
                 {reg.label}
               </text>
             </g>
           ))}
 
-          {/* Curved directed route legs + wide hit targets */}
+          {/* Curved directed route legs in monochromatic blueprint strokes */}
           {layout.legs.map((item) => {
             const isConnectedToSelected =
               selectedNodeId !== null &&
@@ -813,7 +804,7 @@ export function RouteMapSection({
             const isActive = item.leg.id === activeLegId || isConnectedToSelected
             const hasFocus = activeLegId !== null || selectedNodeId !== null || showLuggageOnly
             const isTransitLong = item.leg.distanceKm >= 30
-            const legColor = DAY_COLOR[item.leg.dayId]
+            const style = DAY_STROKE[item.leg.dayId]
             const d = `M ${item.from.x.toFixed(1)} ${item.from.y.toFixed(1)} Q ${item.ctrl.x.toFixed(
               1,
             )} ${item.ctrl.y.toFixed(1)} ${item.to.x.toFixed(1)} ${item.to.y.toFixed(1)}`
@@ -833,18 +824,16 @@ export function RouteMapSection({
                 <path
                   d={d}
                   fill="none"
-                  stroke={legColor}
-                  strokeWidth={isActive ? 3.2 : isTransitLong ? 2.4 : 1.8}
-                  strokeOpacity={
-                    hasFocus ? (isActive ? 1 : 0.24) : isTransitLong ? 0.92 : 0.78
-                  }
-                  strokeDasharray={item.leg.mode.includes('索道') ? '5 3' : undefined}
+                  stroke={style.color}
+                  strokeWidth={isActive ? 3 : isTransitLong ? 2.1 : 1.5}
+                  strokeOpacity={hasFocus ? (isActive ? 1 : 0.2) : isTransitLong ? 0.92 : 0.78}
+                  strokeDasharray={item.leg.mode.includes('索道') ? '3 3' : style.dash}
                   className="pointer-events-none transition-opacity duration-150"
                 />
                 <polygon
                   points="-4,-3 4,0 -4,3"
-                  fill={legColor}
-                  fillOpacity={hasFocus ? (isActive ? 1 : 0.25) : 0.92}
+                  fill={style.color}
+                  fillOpacity={hasFocus ? (isActive ? 1 : 0.22) : 0.95}
                   transform={`translate(${item.mid.x.toFixed(1)}, ${item.mid.y.toFixed(1)}) rotate(${item.angleDeg.toFixed(1)})`}
                   className="pointer-events-none"
                 />
@@ -852,7 +841,7 @@ export function RouteMapSection({
             )
           })}
 
-          {/* Node markers (no browser rectangle focus box) */}
+          {/* Node markers */}
           {layout.nodes.map(({ node, pos, orderBadge, showLabel, labelX, labelY, anchor }) => {
             const isHighlightNode = node.kind === 'spot' || node.kind === 'flight'
             const hasLuggage = Boolean(node.luggagePointId)
@@ -860,8 +849,6 @@ export function RouteMapSection({
             const isKeyFocused = node.id === keyboardFocusedNodeId
             const isDimmed = showLuggageOnly && !hasLuggage && !isSelected
             const r = isMobile ? 7.5 : 9
-            const nodeDay = mapDay !== 'all' ? mapDay : node.primaryDayId
-            const nodeColor = DAY_COLOR[nodeDay]
             const luggageTag = node.luggagePointId ? LUGGAGE_SHORT_TAG[node.luggagePointId] : undefined
 
             return (
@@ -870,8 +857,8 @@ export function RouteMapSection({
                 role="button"
                 tabIndex={0}
                 aria-label={`${node.label}（${node.city}）`}
-                className="cursor-pointer outline-none focus:outline-none focus-visible:outline-none transition-opacity duration-150"
-                style={{ opacity: isDimmed ? 0.34 : 1 }}
+                className="cursor-pointer transition-opacity duration-150"
+                style={{ opacity: isDimmed ? 0.3 : 1 }}
                 onFocus={(e) => {
                   if (e.currentTarget.matches(':focus-visible')) {
                     setKeyboardFocusedNodeId(node.id)
@@ -894,8 +881,8 @@ export function RouteMapSection({
                     cy={pos.y}
                     r={r + 5.5}
                     fill="none"
-                    stroke="var(--pd-color-accent)"
-                    strokeWidth={2.2}
+                    stroke="var(--pd-color-ink)"
+                    strokeWidth={2}
                     className="pointer-events-none"
                   />
                 )}
@@ -906,8 +893,8 @@ export function RouteMapSection({
                     cy={pos.y}
                     r={r + 4.5}
                     fill="none"
-                    stroke={hasLuggage ? 'var(--pd-color-luggage)' : nodeColor}
-                    strokeWidth={1.8}
+                    stroke="var(--pd-color-ink)"
+                    strokeWidth={1.6}
                     strokeDasharray={isSelected ? undefined : '3 2'}
                     className="pointer-events-none"
                   />
@@ -917,9 +904,9 @@ export function RouteMapSection({
                   cx={pos.x}
                   cy={pos.y}
                   r={r}
-                  fill={isHighlightNode ? nodeColor : 'var(--pd-color-surface-raised)'}
-                  stroke={nodeColor}
-                  strokeWidth={2}
+                  fill={isHighlightNode ? 'var(--pd-color-ink)' : 'var(--pd-color-surface-raised)'}
+                  stroke="var(--pd-color-ink)"
+                  strokeWidth={1.8}
                 />
                 <text
                   x={pos.x}
@@ -927,7 +914,7 @@ export function RouteMapSection({
                   textAnchor="middle"
                   dominantBaseline="central"
                   fontSize={isMobile ? 8.5 : 9.5}
-                  fontWeight={700}
+                  fontWeight={600}
                   fill={isHighlightNode ? 'var(--pd-color-accent-ink)' : 'var(--pd-color-ink)'}
                   className="pointer-events-none font-mono"
                 >
@@ -939,9 +926,9 @@ export function RouteMapSection({
                     cx={pos.x + r * 0.78}
                     cy={pos.y - r * 0.78}
                     r={isMobile ? 3.2 : 3.8}
-                    fill="var(--pd-color-luggage)"
-                    stroke="var(--pd-color-surface)"
-                    strokeWidth={1.4}
+                    fill="var(--pd-color-ink-soft)"
+                    stroke="var(--pd-color-surface-raised)"
+                    strokeWidth={1.5}
                     className="pointer-events-none"
                   />
                 )}
@@ -952,7 +939,7 @@ export function RouteMapSection({
                     y={labelY}
                     textAnchor={anchor}
                     fontSize={isMobile ? 10 : 12}
-                    fontWeight={600}
+                    fontWeight={500}
                     fill="var(--pd-color-ink)"
                     stroke="var(--pd-color-surface)"
                     strokeWidth={3.8}
@@ -963,44 +950,46 @@ export function RouteMapSection({
                   </text>
                 )}
 
-                {showLuggageOnly && hasLuggage && luggageTag && (() => {
-                  const placeAbove = node.id === 'hanwei-museum'
-                  const badgeY = placeAbove ? pos.y - r - 22 : pos.y + r + 5
-                  return (
-                    <g className="pointer-events-none">
-                      <rect
-                        x={pos.x - 27}
-                        y={badgeY}
-                        width={54}
-                        height={16}
-                        rx={8}
-                        fill="var(--pd-color-luggage)"
-                      />
-                      <text
-                        x={pos.x}
-                        y={badgeY + 8}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        fontSize={9}
-                        fontWeight={600}
-                        fill="var(--pd-color-accent-ink)"
-                        className="font-mono"
-                      >
-                        {luggageTag}
-                      </text>
-                    </g>
-                  )
-                })()}
+                {showLuggageOnly &&
+                  hasLuggage &&
+                  luggageTag &&
+                  (() => {
+                    const placeAbove = node.id === 'hanwei-museum'
+                    const badgeY = placeAbove ? pos.y - r - 22 : pos.y + r + 5
+                    return (
+                      <g className="pointer-events-none">
+                        <rect
+                          x={pos.x - 28}
+                          y={badgeY}
+                          width={56}
+                          height={16}
+                          rx={8}
+                          fill="var(--pd-color-ink)"
+                        />
+                        <text
+                          x={pos.x}
+                          y={badgeY + 8}
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fontSize={9}
+                          fontWeight={500}
+                          fill="var(--pd-color-accent-ink)"
+                          className="font-mono"
+                        >
+                          {luggageTag}
+                        </text>
+                      </g>
+                    )
+                  })()}
               </g>
             )
           })}
 
-          {/* ALL visible leg distance + duration pills rendered simultaneously with leader lines */}
+          {/* Distance + duration pills */}
           {[...layout.legs]
             .sort((a, b) => (a.leg.id === activeLegId ? 1 : b.leg.id === activeLegId ? -1 : 0))
             .map((item) => {
               const isActive = item.leg.id === activeLegId
-              const legColor = DAY_COLOR[item.leg.dayId]
               const pillText = isMobile
                 ? `${item.leg.distance.replace(/\s+/g, '')}·${item.leg.duration}`
                 : `${item.leg.distance} · ${item.leg.duration}`
@@ -1019,8 +1008,8 @@ export function RouteMapSection({
                       y1={item.mid.y}
                       x2={item.pillX}
                       y2={item.pillY}
-                      stroke={legColor}
-                      strokeWidth={0.95}
+                      stroke="var(--pd-color-ink-muted)"
+                      strokeWidth={0.9}
                       strokeOpacity={isActive ? 0.9 : 0.45}
                       strokeDasharray="2 2"
                       className="pointer-events-none"
@@ -1032,15 +1021,15 @@ export function RouteMapSection({
                     width={item.pillW}
                     height={item.pillH}
                     rx={item.pillH / 2}
-                    fill={isActive ? legColor : 'var(--pd-color-surface-raised)'}
-                    stroke={legColor}
-                    strokeWidth={isActive ? 1.6 : 1.1}
+                    fill={isActive ? 'var(--pd-color-ink)' : 'var(--pd-color-surface-raised)'}
+                    stroke={isActive ? 'var(--pd-color-ink)' : 'var(--pd-color-border)'}
+                    strokeWidth={1.1}
                   />
                   <circle
                     cx={item.pillX - item.pillW / 2 + (isMobile ? 7.5 : 8.5)}
                     cy={item.pillY}
-                    r={isMobile ? 2.5 : 3}
-                    fill={isActive ? 'var(--pd-color-accent-ink)' : legColor}
+                    r={isMobile ? 2.2 : 2.6}
+                    fill={isActive ? 'var(--pd-color-accent-ink)' : DAY_STROKE[item.leg.dayId].color}
                     className="pointer-events-none"
                   />
                   <text
@@ -1049,7 +1038,7 @@ export function RouteMapSection({
                     textAnchor="middle"
                     dominantBaseline="central"
                     fontSize={isMobile ? 9.5 : 10.5}
-                    fontWeight={600}
+                    fontWeight={500}
                     fill={isActive ? 'var(--pd-color-accent-ink)' : 'var(--pd-color-ink)'}
                     className="font-mono tabular-nums"
                   >
@@ -1059,7 +1048,7 @@ export function RouteMapSection({
               )
             })}
 
-          {/* True-scale cartographic scale bar */}
+          {/* Scale bar */}
           <g aria-hidden="true" className="pointer-events-none">
             <rect
               x={barX0 - 6 * vb.hudScale}
@@ -1068,7 +1057,8 @@ export function RouteMapSection({
               height={26 * vb.hudScale}
               rx={5 * vb.hudScale}
               fill="var(--pd-color-surface-raised)"
-              fillOpacity={0.86}
+              stroke="var(--pd-color-border)"
+              strokeWidth={0.8 * vb.hudScale}
             />
             <line
               x1={barX0}
@@ -1099,7 +1089,7 @@ export function RouteMapSection({
               y={barY0 - 6 * vb.hudScale}
               textAnchor="middle"
               fontSize={10 * vb.hudScale}
-              fontWeight={600}
+              fontWeight={500}
               fill="var(--pd-color-ink)"
               className="font-mono tabular-nums"
             >
@@ -1112,40 +1102,46 @@ export function RouteMapSection({
   }
 
   return (
-    <section
-      id="map-section"
-      aria-labelledby="map-heading"
-      className="scroll-mt-36 space-y-3 sm:scroll-mt-24"
-    >
-      <div className="flex flex-col gap-3 border-b border-[var(--pd-color-border)] pb-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex items-center gap-2">
+    <Card id="map-section" className="scroll-mt-24 overflow-hidden">
+      <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <HugeiconsIcon
               icon={Route01Icon}
-              className="size-4 shrink-0 text-[var(--pd-color-accent)]"
+              className="size-4 shrink-0 text-[var(--pd-color-ink)]"
               aria-hidden="true"
             />
-            <h2 id="map-heading" className="text-base font-semibold text-[var(--pd-color-ink)]">
+            <h2
+              id="map-heading"
+              className="text-[24px] leading-[1.33] font-semibold tracking-[-0.025em] text-[var(--pd-color-ink)]"
+            >
               路线地图与分段里程
             </h2>
-            <span className="font-mono text-xs text-[var(--pd-color-ink-muted)] tabular-nums">
+            <Badge variant="soft" className="font-mono tabular-nums">
               {visibleLegs.length} 段 · 约 {totalKm} km
-            </span>
+            </Badge>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--pd-color-ink-muted)]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--pd-color-ink-muted)]">
             {DAY_LEGEND.map((item) => {
               const isDimmed = mapDay !== 'all' && mapDay !== item.id
+              const style = DAY_STROKE[item.id]
               return (
                 <span
                   key={item.id}
-                  className={`inline-flex items-center gap-1.5 ${isDimmed ? 'opacity-40' : ''}`}
+                  className={`inline-flex items-center gap-2 ${isDimmed ? 'opacity-40' : ''}`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="inline-block size-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: DAY_COLOR[item.id] }}
-                  />
+                  <svg viewBox="0 0 24 6" className="h-1.5 w-6 shrink-0" aria-hidden="true">
+                    <line
+                      x1="0"
+                      y1="3"
+                      x2="24"
+                      y2="3"
+                      stroke={style.color}
+                      strokeWidth="2"
+                      strokeDasharray={style.dash}
+                    />
+                  </svg>
                   <span>{item.label}</span>
                 </span>
               )
@@ -1153,145 +1149,135 @@ export function RouteMapSection({
           </div>
         </div>
 
-        {/* Single clean toolbar row: Luggage layer toggle + RangeSlider & GlassButtonGroup Zoom */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <GlassButton
-            size="md"
-            material={showLuggageOnly ? 'tinted' : 'clear'}
-            className={
-              showLuggageOnly
-                ? 'bg-[var(--pd-color-luggage)] text-[var(--pd-color-accent-ink)]'
-                : ''
-            }
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant={showLuggageOnly ? 'primary' : 'secondary'}
+            size="sm"
             aria-pressed={showLuggageOnly}
-            iconPosition="start"
-            icon={<HugeiconsIcon icon={Luggage01Icon} aria-hidden="true" />}
+            iconStart={<HugeiconsIcon icon={Luggage01Icon} aria-hidden="true" />}
             onClick={() => setShowLuggageOnly((prev) => !prev)}
           >
             寄存点图层
-          </GlassButton>
+          </Button>
 
-          <div className="w-32 sm:w-40">
+          <div className="w-28 sm:w-36">
             <RangeSlider
-              label=""
-              showValue={false}
+              aria-label="缩放路线地图比例"
               min={100}
               max={400}
               step={25}
               value={zoomPct}
               onChange={setZoomPct}
-              size="sm"
-              startIcon="none"
-              endIcon="none"
             />
           </div>
 
-          <GlassButtonGroup size="md" aria-label="路线图缩放控制">
-            <GlassButtonGroupItem
+          <div className="flex items-center gap-1" role="group" aria-label="路线图缩放控制">
+            <Button
+              variant="outline"
+              size="icon"
               aria-label="缩小地图"
               disabled={zoomPct <= 100}
               onClick={() => setZoomPct((cur) => Math.max(100, cur - 25))}
-            >
-              <HugeiconsIcon icon={MinusSignIcon} aria-hidden="true" />
-            </GlassButtonGroupItem>
-            <GlassButtonGroupSeparator />
-            <GlassButtonGroupText className="px-2.5 font-mono text-xs tabular-nums">
+              iconStart={<HugeiconsIcon icon={MinusSignIcon} aria-hidden="true" />}
+            />
+            <span className="min-w-[3.25rem] text-center font-mono text-xs tabular-nums text-[var(--pd-color-ink)]">
               {zoomPct}%
-            </GlassButtonGroupText>
-            <GlassButtonGroupSeparator />
-            <GlassButtonGroupItem
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
               aria-label="放大地图"
               disabled={zoomPct >= 400}
               onClick={() => setZoomPct((cur) => Math.min(400, cur + 25))}
-            >
-              <HugeiconsIcon icon={PlusSignIcon} aria-hidden="true" />
-            </GlassButtonGroupItem>
-          </GlassButtonGroup>
+              iconStart={<HugeiconsIcon icon={PlusSignIcon} aria-hidden="true" />}
+            />
+          </div>
 
           {zoomPct > 100 && (
-            <GlassButton
-              size="md"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setZoomPct(100)
                 setPan({ x: 0, y: 0 })
               }}
             >
               重置
-            </GlassButton>
+            </Button>
           )}
         </div>
-      </div>
+      </CardHeader>
 
-      {/* Plain surface map canvas + active-only compact inspector bar */}
-      <div className="overflow-hidden rounded-[var(--pd-radius-md)] border border-[var(--pd-color-border)] bg-[var(--pd-color-surface)]">
+      <div
+        className={`bg-[var(--pd-color-surface)] ${
+          activeLeg || selectedNode ? '' : 'rounded-b-[var(--pd-radius-lg)]'
+        }`}
+      >
         <div className="hidden md:block">
           {renderSvgCanvas(desktopLayout, DESKTOP_W, DESKTOP_H, false)}
         </div>
         <div className="md:hidden">
           {renderSvgCanvas(mobileLayout, MOBILE_W, MOBILE_H, true)}
         </div>
-
-        {(activeLeg || selectedNode) && (
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] px-4 py-2.5 text-xs">
-            <div className="min-w-0 flex-1 tabular-nums text-[var(--pd-color-ink)]">
-              {activeLeg ? (
-                <span>
-                  <span className="font-mono font-semibold text-[var(--pd-color-accent)]">
-                    {activeLeg.dayId.toUpperCase()}
-                  </span>{' '}
-                  · {activeLeg.fromLabel} → {activeLeg.toLabel}（{activeLeg.mode} · {activeLeg.distance} ·{' '}
-                  {activeLeg.duration}）
-                </span>
-              ) : selectedNode ? (
-                <span>
-                  <span className="font-semibold">{selectedNode.label}</span>
-                  <span className="text-[var(--pd-color-ink-muted)]">
-                    {' '}
-                    · {selectedNode.city}
-                    {selectedNodeLuggage ? ` · ${selectedNodeLuggage.badge}` : ''}
-                  </span>
-                </span>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {selectedNodeLuggage && (
-                <GlassButton
-                  size="sm"
-                  iconPosition="start"
-                  icon={<HugeiconsIcon icon={Luggage01Icon} aria-hidden="true" />}
-                  onClick={() => onOpenLuggage(selectedNodeLuggage.id)}
-                >
-                  寄存说明
-                </GlassButton>
-              )}
-              <GlassButton
-                size="sm"
-                material="tinted"
-                className="bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]"
-                iconPosition="start"
-                icon={<HugeiconsIcon icon={Location01Icon} aria-hidden="true" />}
-                onClick={() =>
-                  onOpenStopDetail(
-                    activeLeg ? activeLeg.stopId : selectedNode!.primaryStopId,
-                  )
-                }
-              >
-                查看站点详情
-              </GlassButton>
-              <GlassButton
-                size="sm"
-                aria-label="取消高亮"
-                icon={<HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" />}
-                onClick={() => {
-                  setActiveLegId(null)
-                  setSelectedNodeId(null)
-                }}
-              />
-            </div>
-          </div>
-        )}
       </div>
-    </section>
+
+      {(activeLeg || selectedNode) && (
+        <CardFooter className="flex flex-wrap items-center justify-between gap-2.5 bg-[var(--pd-color-surface-raised)]">
+          <div className="min-w-0 flex-1 text-sm tabular-nums text-[var(--pd-color-ink)]">
+            {activeLeg ? (
+              <span>
+                <Badge variant="solid" className="mr-2 font-mono">
+                  {activeLeg.dayId.toUpperCase()}
+                </Badge>
+                {activeLeg.fromLabel} → {activeLeg.toLabel}（{activeLeg.mode} · {activeLeg.distance} ·{' '}
+                {activeLeg.duration}）
+              </span>
+            ) : selectedNode ? (
+              <span>
+                <span className="font-medium">{selectedNode.label}</span>
+                <span className="text-[var(--pd-color-ink-muted)]">
+                  {' '}
+                  · {selectedNode.city}
+                  {selectedNodeLuggage ? ` · ${selectedNodeLuggage.badge}` : ''}
+                </span>
+              </span>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {selectedNodeLuggage && (
+              <Button
+                variant="outline"
+                size="sm"
+                iconStart={<HugeiconsIcon icon={Luggage01Icon} aria-hidden="true" />}
+                onClick={() => onOpenLuggage(selectedNodeLuggage.id)}
+              >
+                寄存说明
+              </Button>
+            )}
+            <Button
+              variant="primary"
+              size="sm"
+              iconStart={<HugeiconsIcon icon={Location01Icon} aria-hidden="true" />}
+              onClick={() =>
+                onOpenStopDetail(activeLeg ? activeLeg.stopId : selectedNode!.primaryStopId)
+              }
+            >
+              查看站点详情
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="取消高亮"
+              onClick={() => {
+                setActiveLegId(null)
+                setSelectedNodeId(null)
+              }}
+              iconStart={<HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" />}
+            />
+          </div>
+        </CardFooter>
+      )}
+    </Card>
   )
 }
