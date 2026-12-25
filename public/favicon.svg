@@ -1,13 +1,83 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="2" y="2" width="60" height="60" rx="6" fill="#8584bd" stroke="#000000" stroke-width="3" />
-  <rect x="10" y="10" width="44" height="44" rx="6" fill="#61609a" stroke="#000000" stroke-width="2.5" />
-  <path
-    d="M17 44 L47 18 L34 45 L30 33 L17 44 Z"
-    fill="#f4ed36"
+  <!-- Single flat Dusk Violet riso cardstock tile with bold Pure Black ink frame -->
+  <rect
+    x="2"
+    y="2"
+    width="60"
+    height="60"
+    rx="10"
+    fill="#8584bd"
     stroke="#000000"
-    stroke-width="2.5"
+    stroke-width="4"
+  />
+
+  <!-- Matcha Cream confetti dot -->
+  <circle
+    cx="15"
+    cy="16"
+    r="5"
+    fill="#b5c995"
+    stroke="#000000"
+    stroke-width="3"
+  />
+
+  <!-- Cartoon paper-plane mascot filling ~82% of canvas -->
+  <!-- Bubblegum Pink under-fold peeking cleanly underneath -->
+  <path
+    d="M27 38 L25 49 L43 54 Z"
+    fill="#f8c1ba"
+    stroke="#000000"
+    stroke-width="3.2"
     stroke-linejoin="round"
   />
-  <circle cx="17" cy="44" r="3.5" fill="#f9f5f2" stroke="#000000" stroke-width="2.2" />
-  <circle cx="47" cy="18" r="3.5" fill="#f8c1ba" stroke="#000000" stroke-width="2.2" />
+
+  <!-- Hi-Vis Yellow broad upper wing -->
+  <path
+    d="M7 29 L56 12 L27 38 Z"
+    fill="#f4ed36"
+    stroke="#000000"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+  />
+
+  <!-- Bone White broad lower wing -->
+  <path
+    d="M27 38 L56 12 L43 54 Z"
+    fill="#f9f5f2"
+    stroke="#000000"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+  />
+
+  <!-- Bold Saturday-morning cartoon eyes sitting cleanly on upper/lower plane -->
+  <ellipse
+    cx="31"
+    cy="25"
+    rx="4.6"
+    ry="5.8"
+    fill="#f9f5f2"
+    stroke="#000000"
+    stroke-width="2.6"
+  />
+  <ellipse
+    cx="40.5"
+    cy="23"
+    rx="4.6"
+    ry="5.8"
+    fill="#f9f5f2"
+    stroke="#000000"
+    stroke-width="2.6"
+  />
+  <circle cx="32.4" cy="24.6" r="2.2" fill="#000000" />
+  <circle cx="41.9" cy="22.6" r="2.2" fill="#000000" />
+  <circle cx="33.2" cy="23.2" r="0.9" fill="#f9f5f2" />
+  <circle cx="42.7" cy="21.2" r="0.9" fill="#f9f5f2" />
+
+  <!-- Cheeky smile arc -->
+  <path
+    d="M35 35 Q40 39 44.5 34"
+    stroke="#000000"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
 </svg>
