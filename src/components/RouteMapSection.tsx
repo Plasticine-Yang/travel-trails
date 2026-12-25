@@ -8,7 +8,7 @@ import {
   PlusSignIcon,
   Route01Icon,
 } from '@hugeicons/core-free-icons'
-import { Badge, Button, Card, CardFooter, CardHeader, RangeSlider } from '@/components/ui'
+import { Badge, Button, Card, CardFooter, CardHeader } from '@/components/ui'
 import type { LuggagePoint, MapLeg, MapNode } from '@/data/trips'
 
 export type MapDayFilter = 'all' | 'd1' | 'd2' | 'd3' | 'd4'
@@ -36,20 +36,13 @@ interface Box2D {
   y1: number
 }
 
-interface GeoRegion {
+interface ProjectedZone {
   id: string
   label: string
-  lat: number
-  lng: number
-  radiusKm: number
-}
-
-interface ProjectedRegion {
-  id: string
-  label: string
-  cx: number
-  cy: number
-  r: number
+  x: number
+  y: number
+  w: number
+  h: number
   labelX: number
   labelY: number
 }
@@ -65,22 +58,36 @@ interface ProjectedLeg {
   pillH: number
   pillX: number
   pillY: number
+  isDefaultPill: boolean
+  anchorPt: Point2D
 }
 
 interface ProjectedNode {
   node: MapNode
   pos: Point2D
   orderBadge: string
+  r: number
   showLabel: boolean
   labelX: number
   labelY: number
   anchor: 'start' | 'end' | 'middle'
+  labelBox: Box2D
+  labelLeaderFrom?: Point2D
+  labelLeaderTo?: Point2D
+}
+
+interface ProjectedLayout {
+  nodes: ProjectedNode[]
+  legs: ProjectedLeg[]
+  zones: ProjectedZone[]
+  pxPerKm: number
+  isSchematic: boolean
 }
 
 const DESKTOP_W = 1080
-const DESKTOP_H = 680
+const DESKTOP_H = 600
 const MOBILE_W = 360
-const MOBILE_H = 380
+const MOBILE_H = 440
 
 const KM_PER_DEG_LAT = 111.32
 const COS_MID_LAT = Math.cos((34.3 * Math.PI) / 180)
@@ -94,32 +101,18 @@ const DAY_STROKE: Record<DayId, { color: string; dash?: string }> = {
   d4: { color: 'var(--pd-color-danger)', dash: '4 3' },
 }
 
-const DAY_LEGEND: { id: DayId; label: string }[] = [
-  { id: 'd1', label: 'D1 洛阳' },
-  { id: 'd2', label: 'D2 老君山' },
-  { id: 'd3', label: 'D3 白马寺·汉魏·豫博' },
-  { id: 'd4', label: 'D4 少林寺' },
-]
-
-const GEO_REGIONS: GeoRegion[] = [
-  { id: 'ly-city', label: '洛阳城区', lat: 34.688, lng: 112.440, radiusKm: 8 },
-  { id: 'ly-longmen', label: '洛阳南 · 龙门', lat: 34.566, lng: 112.470, radiusKm: 4.5 },
-  { id: 'ly-east', label: '洛阳东郊', lat: 34.724, lng: 112.614, radiusKm: 4.5 },
-  { id: 'laojun', label: '栾川 · 老君山', lat: 33.740, lng: 111.641, radiusKm: 6 },
-  { id: 'shaolin', label: '登封 · 嵩山', lat: 34.492, lng: 112.957, radiusKm: 6.5 },
-  { id: 'zz-city', label: '郑州都市圈', lat: 34.767, lng: 113.715, radiusKm: 9 },
-  { id: 'zz-airport', label: '新郑空港', lat: 34.520, lng: 113.841, radiusKm: 5 },
+const DAY_FILTERS: { id: MapDayFilter; label: string; dayId?: DayId }[] = [
+  { id: 'all', label: '全部' },
+  { id: 'd1', label: 'D1 洛阳', dayId: 'd1' },
+  { id: 'd2', label: 'D2 老君山', dayId: 'd2' },
+  { id: 'd3', label: 'D3 白马寺·汉魏·豫博', dayId: 'd3' },
+  { id: 'd4', label: 'D4 少林寺', dayId: 'd4' },
 ]
 
 const OVERVIEW_PRIMARY_NODE_IDS = new Set([
-  'lya-airport',
-  'meilun-hotel',
   'longmen',
-  'laojun-cablebase',
   'laojun-summit',
   'baimasi',
-  'hanwei-museum',
-  'zz-east-hotel',
   'henan-museum',
   'shaolin',
   'cgo-airport',
@@ -136,9 +129,16 @@ const LUGGAGE_SHORT_TAG: Record<string, string> = {
 function approxTextWidth(text: string, fontSize: number): number {
   let width = 0
   for (const ch of text) {
-    width += ch.charCodeAt(0) > 127 ? fontSize * 0.98 : fontSize * 0.6
+    if (ch === ' ' || ch === '·') {
+      width += fontSize * 0.48
+    } else if (ch.charCodeAt(0) > 127) {
+      width += fontSize * 1.06
+    } else {
+      width += fontSize * 0.68
+    }
   }
-  return width
+  // Account for .fp-mono letter-spacing: 0.05em
+  return width + Math.max(0, text.length - 1) * fontSize * 0.05
 }
 
 function boxOverlapArea(a: Box2D, b: Box2D): number {
@@ -155,6 +155,64 @@ function evalBezier(from: Point2D, ctrl: Point2D, to: Point2D, t: number): Point
   }
 }
 
+function buildMonotonicAxisMap(values: number[]): (v: number) => number {
+  const sorted = [...values].sort((a, b) => a - b)
+  const unique: number[] = []
+  for (const v of sorted) {
+    if (unique.length === 0 || Math.abs(v - unique[unique.length - 1]) > 1e-6) {
+      unique.push(v)
+    }
+  }
+  const mapped: number[] = [0]
+  for (let i = 1; i < unique.length; i++) {
+    const gap = unique[i] - unique[i - 1]
+    const compressed = gap > 0.25 ? Math.max(Math.pow(gap, 0.52), 0.9) : gap * 2.5
+    mapped.push(mapped[i - 1] + compressed)
+  }
+  const lookup = new Map<number, number>()
+  unique.forEach((u, i) => lookup.set(u, mapped[i]))
+  return (v: number) => {
+    const exact = lookup.get(v)
+    if (exact !== undefined) return exact
+    for (let i = 1; i < unique.length; i++) {
+      if (v <= unique[i]) {
+        const span = unique[i] - unique[i - 1]
+        const t = span > 0 ? (v - unique[i - 1]) / span : 0
+        return mapped[i - 1] + t * (mapped[i] - mapped[i - 1])
+      }
+    }
+    return mapped[mapped.length - 1] ?? 0
+  }
+}
+
+function nodeRadius(kind: MapNode['kind'], isMobile: boolean): number {
+  if (kind === 'spot' || kind === 'flight') return isMobile ? 8 : 10
+  if (kind === 'hotel' || kind === 'transit') return isMobile ? 7.5 : 9.5
+  return isMobile ? 7 : 8.5
+}
+
+function nodePriority(kind: MapNode['kind']): number {
+  if (kind === 'flight' || kind === 'spot') return 0
+  if (kind === 'hotel' || kind === 'transit') return 1
+  return 2
+}
+
+function zoneDisplayLabel(city: string, cityNodes: MapNode[]): string {
+  if (city === '栾川') return '栾川 · 老君山'
+  if (city === '登封') return '登封 · 嵩山'
+  if (city === '郑州') {
+    return cityNodes.some((n) => n.id === 'cgo-airport') ? '郑州 · 空港' : '郑州'
+  }
+  return city
+}
+
+function closestPointOnBox(pt: Point2D, box: Box2D): Point2D {
+  return {
+    x: Math.max(box.x0, Math.min(box.x1, pt.x)),
+    y: Math.max(box.y0, Math.min(box.y1, pt.y)),
+  }
+}
+
 function projectNodesAndLegs(
   allNodes: MapNode[],
   allLegs: MapLeg[],
@@ -163,7 +221,8 @@ function projectNodesAndLegs(
   height: number,
   isMobile: boolean,
   zoomPct: number,
-): { nodes: ProjectedNode[]; legs: ProjectedLeg[]; regions: ProjectedRegion[]; pxPerKm: number } {
+  focusNodeIds: Set<string>,
+): ProjectedLayout {
   const visibleLegs =
     dayFilter === 'all' ? allLegs : allLegs.filter((l) => l.dayId === dayFilter)
 
@@ -173,7 +232,9 @@ function projectNodesAndLegs(
     usedIds.add(leg.toNodeId)
   }
   const visibleNodes = allNodes.filter((n) => usedIds.has(n.id))
-  if (visibleNodes.length === 0) return { nodes: [], legs: [], regions: [], pxPerKm: 1 }
+  if (visibleNodes.length === 0) {
+    return { nodes: [], legs: [], zones: [], pxPerKm: 1, isSchematic: false }
+  }
 
   let minLng = Infinity
   let maxLng = -Infinity
@@ -188,36 +249,75 @@ function projectNodesAndLegs(
 
   const spanKmX = Math.max((maxLng - minLng) * KM_PER_DEG_LNG, 3)
   const spanKmY = Math.max((maxLat - minLat) * KM_PER_DEG_LAT, 3)
+  const isSchematic = Math.max(spanKmX, spanKmY) > 35
 
-  const padX = isMobile ? 54 : 138
-  const padTop = isMobile ? 50 : 84
-  const padBottom = isMobile ? 58 : 90
+  const rawKm = new Map<string, Point2D>()
+  for (const n of visibleNodes) {
+    rawKm.set(n.id, {
+      x: (n.lng - minLng) * KM_PER_DEG_LNG,
+      y: (maxLat - n.lat) * KM_PER_DEG_LAT,
+    })
+  }
+
+  const padX = isMobile ? 42 : 96
+  const padTop = isMobile ? 44 : 68
+  const padBottom = isMobile ? 46 : 62
   const usableW = Math.max(width - padX * 2, 120)
   const usableH = Math.max(height - padTop - padBottom, 120)
 
-  const pxPerKm = Math.min(usableW / spanKmX, usableH / spanKmY)
-  const drawnW = spanKmX * pxPerKm
-  const drawnH = spanKmY * pxPerKm
-  const offX = padX + (usableW - drawnW) / 2
-  const offY = padTop + (usableH - drawnH) / 2
-
-  const projectGeo = (lat: number, lng: number): Point2D => ({
-    x: offX + (lng - minLng) * KM_PER_DEG_LNG * pxPerKm,
-    y: offY + (maxLat - lat) * KM_PER_DEG_LAT * pxPerKm,
-  })
-
   const truePosMap = new Map<string, Point2D>()
   const posMap = new Map<string, Point2D>()
-  for (const n of visibleNodes) {
-    const p = projectGeo(n.lat, n.lng)
-    truePosMap.set(n.id, { ...p })
-    posMap.set(n.id, { ...p })
+  let pxPerKm = 1
+
+  if (!isSchematic) {
+    pxPerKm = Math.min(usableW / spanKmX, usableH / spanKmY)
+    const drawnW = spanKmX * pxPerKm
+    const drawnH = spanKmY * pxPerKm
+    const offX = padX + (usableW - drawnW) / 2
+    const offY = padTop + (usableH - drawnH) / 2
+    for (const n of visibleNodes) {
+      const km = rawKm.get(n.id)!
+      const p = { x: offX + km.x * pxPerKm, y: offY + km.y * pxPerKm }
+      truePosMap.set(n.id, { ...p })
+      posMap.set(n.id, { ...p })
+    }
+  } else {
+    const mapX = buildMonotonicAxisMap([...rawKm.values()].map((p) => p.x))
+    const mapY = buildMonotonicAxisMap([...rawKm.values()].map((p) => p.y))
+    const mappedPts = visibleNodes.map((n) => {
+      const km = rawKm.get(n.id)!
+      return { id: n.id, mx: mapX(km.x), my: mapY(km.y) }
+    })
+    const maxMx = Math.max(...mappedPts.map((p) => p.mx), 1)
+    const maxMy = Math.max(...mappedPts.map((p) => p.my), 1)
+    // Scale axes smoothly to occupy the landscape canvas while preserving relative order
+    const sx = usableW / maxMx
+    const sy = usableH / maxMy
+    const scaleX = isMobile ? Math.min(sx, sy * 1.15) : Math.min(sx, sy * 1.45)
+    const scaleY = isMobile ? Math.min(sy, sx * 1.35) : Math.min(sy, sx * 1.15)
+    const drawnW = maxMx * scaleX
+    const drawnH = maxMy * scaleY
+    const offX = padX + (usableW - drawnW) / 2
+    const offY = padTop + (usableH - drawnH) / 2
+    pxPerKm = Math.min(usableW / spanKmX, usableH / spanKmY)
+
+    for (const pt of mappedPts) {
+      const p = { x: offX + pt.mx * scaleX, y: offY + pt.my * scaleY }
+      truePosMap.set(pt.id, { ...p })
+      posMap.set(pt.id, { ...p })
+    }
   }
 
-  const minDotDist = isMobile ? 16 : 22
-  const maxDrift = isMobile ? 9 : 13
+  // Pairwise repulsion to separate dense intra-city clusters cleanly
+  const minDotDist = isMobile ? 32 : 48
+  const maxDrift = isMobile ? 22 : 36
+  const safeX0 = padX * 0.65
+  const safeX1 = width - padX * 0.65
+  const safeY0 = padTop * 0.72
+  const safeY1 = height - padBottom * 0.72
   const nodeIds = visibleNodes.map((n) => n.id)
-  for (let iter = 0; iter < 40; iter++) {
+
+  for (let iter = 0; iter < 60; iter++) {
     for (let i = 0; i < nodeIds.length; i++) {
       for (let j = i + 1; j < nodeIds.length; j++) {
         const a = posMap.get(nodeIds[i])!
@@ -225,10 +325,10 @@ function projectNodesAndLegs(
         const dx = b.x - a.x
         const dy = b.y - a.y
         const dist = Math.hypot(dx, dy)
-        const ux = dist > 0.05 ? dx / dist : Math.cos(i * 1.7 + j)
-        const uy = dist > 0.05 ? dy / dist : Math.sin(i * 1.7 + j)
+        const ux = dist > 0.05 ? dx / dist : Math.cos(i * 1.9 + j)
+        const uy = dist > 0.05 ? dy / dist : Math.sin(i * 1.9 + j)
         if (dist < minDotDist) {
-          const push = (minDotDist - dist) * 0.45
+          const push = (minDotDist - dist) * 0.42
           a.x -= ux * push
           a.y -= uy * push
           b.x += ux * push
@@ -244,32 +344,50 @@ function projectNodesAndLegs(
         p.x = t.x + ((p.x - t.x) / d) * maxDrift
         p.y = t.y + ((p.y - t.y) / d) * maxDrift
       }
+      p.x = Math.max(safeX0, Math.min(safeX1, p.x))
+      p.y = Math.max(safeY0, Math.min(safeY1, p.y))
     }
   }
 
-  const projectedRegions: ProjectedRegion[] = []
-  for (const reg of GEO_REGIONS) {
-    const nearVisible = visibleNodes.some((n) => {
-      const kmD = Math.hypot(
-        (n.lng - reg.lng) * KM_PER_DEG_LNG,
-        (n.lat - reg.lat) * KM_PER_DEG_LAT,
-      )
-      return kmD <= Math.max(reg.radiusKm * 1.9, 10)
-    })
-    if (!nearVisible) continue
-    const center = projectGeo(reg.lat, reg.lng)
-    const r = Math.min(isMobile ? 48 : 95, Math.max(isMobile ? 24 : 38, reg.radiusKm * pxPerKm))
-    const labelY = center.y - r - 6 < 18 ? center.y + r + 14 : center.y - r - 6
-    const labelX = Math.max(46, Math.min(width - 46, center.x))
-    projectedRegions.push({
-      id: reg.id,
-      label: reg.label,
-      cx: center.x,
-      cy: center.y,
-      r,
-      labelX,
-      labelY: Math.max(16, Math.min(height - 16, labelY)),
-    })
+  // Dynamic macro-zone pads grouped by city
+  const cityBuckets = new Map<string, MapNode[]>()
+  for (const n of visibleNodes) {
+    const bucket = cityBuckets.get(n.city) ?? []
+    bucket.push(n)
+    cityBuckets.set(n.city, bucket)
+  }
+
+  const zones: ProjectedZone[] = []
+  if (cityBuckets.size >= 2) {
+    const zPad = isMobile ? 22 : 34
+    for (const [city, cityNodes] of cityBuckets.entries()) {
+      let x0 = Infinity
+      let y0 = Infinity
+      let x1 = -Infinity
+      let y1 = -Infinity
+      for (const n of cityNodes) {
+        const p = posMap.get(n.id)!
+        if (p.x < x0) x0 = p.x
+        if (p.y < y0) y0 = p.y
+        if (p.x > x1) x1 = p.x
+        if (p.y > y1) y1 = p.y
+      }
+      const bx0 = Math.max(10, x0 - zPad)
+      const by0 = Math.max(24, y0 - zPad)
+      const bx1 = Math.min(width - 10, x1 + zPad)
+      const by1 = Math.min(height - 34, y1 + zPad)
+      const label = zoneDisplayLabel(city, cityNodes)
+      zones.push({
+        id: `zone-${city}`,
+        label,
+        x: bx0,
+        y: by0,
+        w: Math.max(bx1 - bx0, 44),
+        h: Math.max(by1 - by0, 44),
+        labelX: bx0 + 10,
+        labelY: by0 - 7,
+      })
+    }
   }
 
   const orderMap = new Map<string, number>()
@@ -279,7 +397,29 @@ function projectNodesAndLegs(
     if (!orderMap.has(leg.toNodeId)) orderMap.set(leg.toNodeId, seq++)
   }
 
-  const pillFontSize = isMobile ? 9.5 : 10.5
+  const occupiedBoxes: Box2D[] = visibleNodes.map((n) => {
+    const p = posMap.get(n.id)!
+    const r = nodeRadius(n.kind, isMobile)
+    return {
+      x0: p.x - r - 4,
+      y0: p.y - r - 4,
+      x1: p.x + r + 4,
+      y1: p.y + r + 4,
+    }
+  })
+
+  for (const z of zones) {
+    const zFont = isMobile ? 10 : 11
+    const zw = approxTextWidth(z.label, zFont) + 8
+    occupiedBoxes.push({
+      x0: z.labelX - 2,
+      y0: z.labelY - 12,
+      x1: z.labelX + zw,
+      y1: z.labelY + 3,
+    })
+  }
+
+  // Pre-compute route leg curves so labels avoid cutting across route strokes
   const legGeom = visibleLegs.map((leg) => {
     const from = posMap.get(leg.fromNodeId)!
     const to = posMap.get(leg.toNodeId)!
@@ -288,63 +428,81 @@ function projectNodesAndLegs(
     const len = Math.hypot(dx, dy) || 1
     const nx = -dy / len
     const ny = dx / len
-    const bend = (leg.curveBend ?? 0.14) * Math.min(len * 0.42, isMobile ? 28 : 54)
+    const bend = (leg.curveBend ?? 0.14) * Math.min(len * 0.42, isMobile ? 26 : 52)
     const ctrl = {
       x: (from.x + to.x) / 2 + nx * bend,
       y: (from.y + to.y) / 2 + ny * bend,
     }
     const mid = evalBezier(from, ctrl, to, 0.5)
     const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI
+    const pillFontSize = isMobile ? 9 : 10.5
     const pillText = isMobile
       ? `${leg.distance.replace(/\s+/g, '')}·${leg.duration}`
       : `${leg.distance} · ${leg.duration}`
-    const pillW = Math.ceil(approxTextWidth(pillText, pillFontSize) + (isMobile ? 16 : 22))
-    const pillH = isMobile ? 18 : 21
+    const pillW = Math.ceil(approxTextWidth(pillText, pillFontSize) + (isMobile ? 22 : 28))
+    const pillH = isMobile ? 18 : 22
+    const isDefaultPill = dayFilter !== 'all' || zoomPct >= 175 || leg.distanceKm >= 30
 
-    return { leg, from, to, ctrl, mid, nx, ny, len, angleDeg, pillW, pillH }
+    return { leg, from, to, ctrl, mid, nx, ny, len, angleDeg, pillW, pillH, isDefaultPill }
   })
 
-  const nodeR = isMobile ? 7.5 : 9
-  const occupiedBoxes: Box2D[] = visibleNodes.map((n) => {
-    const p = posMap.get(n.id)!
-    return { x0: p.x - nodeR - 4, y0: p.y - nodeR - 4, x1: p.x + nodeR + 4, y1: p.y + nodeR + 4 }
-  })
-
-  for (const reg of projectedRegions) {
-    const rw = approxTextWidth(reg.label, isMobile ? 9.5 : 11) + 6
-    occupiedBoxes.push({
-      x0: reg.labelX - rw / 2,
-      y0: reg.labelY - 12,
-      x1: reg.labelX + rw / 2,
-      y1: reg.labelY + 3,
-    })
+  const legSamplePoints: Point2D[] = []
+  for (const g of legGeom) {
+    for (const t of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+      legSamplePoints.push(evalBezier(g.from, g.ctrl, g.to, t))
+    }
   }
 
-  const revealAllNodeLabels = dayFilter !== 'all' || zoomPct >= 145
-  const nodeFontSize = isMobile ? 10 : 12
-  const labelAnglesDeg = [-90, 0, 180, 90, -45, -135, 45, 135, -25, 25, 155, -155]
-  const labelRadii = isMobile ? [12, 24, 38] : [15, 28, 44, 62]
+  // Node labels: all visible on desktop, core landmarks + focused on mobile overview
+  const revealAllNodeLabels = !isMobile || dayFilter !== 'all' || zoomPct >= 145
+  const labelAnglesDeg = [0, 180, -90, 90, -28, 28, 152, -152, -55, 55, 125, -125]
+  const labelRadii = isMobile ? [13, 22, 32] : [16, 26, 38, 52]
 
-  const projectedNodes: ProjectedNode[] = visibleNodes.map((node) => {
+  const orderedForLabels = [...visibleNodes].sort((a, b) => nodePriority(a.kind) - nodePriority(b.kind))
+  const placedLabels = new Map<string, ProjectedNode>()
+
+  for (const node of orderedForLabels) {
     const pos = posMap.get(node.id)!
-    const showLabel = revealAllNodeLabels || OVERVIEW_PRIMARY_NODE_IDS.has(node.id)
+    const r = nodeRadius(node.kind, isMobile)
+    const showLabel =
+      revealAllNodeLabels ||
+      OVERVIEW_PRIMARY_NODE_IDS.has(node.id) ||
+      focusNodeIds.has(node.id)
+
     if (!showLabel) {
-      return {
+      placedLabels.set(node.id, {
         node,
         pos,
+        r,
         orderBadge: String(orderMap.get(node.id) ?? ''),
         showLabel: false,
         labelX: pos.x,
         labelY: pos.y,
         anchor: 'middle',
-      }
+        labelBox: { x0: pos.x, y0: pos.y, x1: pos.x, y1: pos.y },
+      })
+      continue
     }
 
-    const textW = approxTextWidth(node.label, nodeFontSize) + 6
-    const textH = 16
-    let bestPt: Point2D = { x: pos.x, y: pos.y - 16 }
+    const fontSize =
+      node.kind === 'spot' || node.kind === 'flight'
+        ? isMobile
+          ? 10
+          : 12
+        : node.kind === 'food'
+          ? isMobile
+            ? 9.5
+            : 11
+          : isMobile
+            ? 10
+            : 11.5
+    const textW = approxTextWidth(node.label, fontSize) + 4
+    const textH = fontSize + 5
+
+    let bestPt: Point2D = { x: pos.x, y: pos.y - r - 8 }
     let bestAnchor: 'start' | 'end' | 'middle' = 'middle'
     let bestBox: Box2D = { x0: 0, y0: 0, x1: 0, y1: 0 }
+    let bestRad = labelRadii[0]
     let bestScore = Infinity
 
     for (const rad of labelRadii) {
@@ -356,63 +514,101 @@ function projectNodesAndLegs(
         const anchor: 'start' | 'end' | 'middle' =
           Math.abs(cosT) < 0.35 ? 'middle' : cosT > 0 ? 'start' : 'end'
         const x0 = anchor === 'middle' ? lx - textW / 2 : anchor === 'start' ? lx : lx - textW
-        const box: Box2D = { x0, y0: ly - 12, x1: x0 + textW, y1: ly - 12 + textH }
+        const box: Box2D = { x0, y0: ly - fontSize, x1: x0 + textW, y1: ly - fontSize + textH }
 
-        let score = rad * 1.4
-        if (box.x0 < 8 || box.x1 > width - 8 || box.y0 < 10 || box.y1 > height - 28) {
-          score += 20000
+        const isCardinal = deg === 0 || deg === 180 || deg === -90 || deg === 90
+        let score = rad * 1.55 + (isCardinal ? 0 : 7)
+
+        if (box.x0 < 8 || box.x1 > width - 8 || box.y0 < 10 || box.y1 > height - 34) {
+          score += 35000
         }
         for (const occ of occupiedBoxes) {
-          score += boxOverlapArea(box, occ) * 60
+          score += boxOverlapArea(box, occ) * 200
+        }
+        // Soft penalty for labels sitting on top of route strokes
+        for (const lp of legSamplePoints) {
+          if (lp.x >= box.x0 - 2 && lp.x <= box.x1 + 2 && lp.y >= box.y0 - 2 && lp.y <= box.y1 + 2) {
+            score += 65
+          }
         }
         if (score < bestScore) {
           bestScore = score
           bestPt = { x: lx, y: ly }
           bestAnchor = anchor
           bestBox = box
+          bestRad = rad
         }
       }
     }
 
     occupiedBoxes.push({
-      x0: bestBox.x0 - 2,
+      x0: bestBox.x0 - 2.5,
       y0: bestBox.y0 - 2,
-      x1: bestBox.x1 + 2,
+      x1: bestBox.x1 + 2.5,
       y1: bestBox.y1 + 2,
     })
 
-    return {
+    let labelLeaderFrom: Point2D | undefined
+    let labelLeaderTo: Point2D | undefined
+    if (bestRad > 24) {
+      const target = closestPointOnBox(pos, bestBox)
+      const dx = target.x - pos.x
+      const dy = target.y - pos.y
+      const dist = Math.hypot(dx, dy)
+      if (dist > r + 4) {
+        labelLeaderFrom = {
+          x: pos.x + (dx / dist) * (r + 1.5),
+          y: pos.y + (dy / dist) * (r + 1.5),
+        }
+        labelLeaderTo = target
+      }
+    }
+
+    placedLabels.set(node.id, {
       node,
       pos,
+      r,
       orderBadge: String(orderMap.get(node.id) ?? ''),
       showLabel: true,
       labelX: Math.max(8, Math.min(width - 8, bestPt.x)),
-      labelY: Math.max(16, Math.min(height - 26, bestPt.y)),
+      labelY: Math.max(16, Math.min(height - 32, bestPt.y)),
       anchor: bestAnchor,
-    }
-  })
+      labelBox: bestBox,
+      labelLeaderFrom,
+      labelLeaderTo,
+    })
+  }
 
-  const sortedForPlacement = [...legGeom].sort((a, b) => a.len - b.len)
-  const placedMap = new Map<string, { pillX: number; pillY: number }>()
-  const searchRadii = isMobile
-    ? [0, 20, 38, 56, 76, 98, 122]
-    : [0, 24, 46, 70, 96, 124, 154, 186]
-  const angleSteps = 16
+  const projectedNodes = visibleNodes.map((n) => placedLabels.get(n.id)!)
 
-  for (const g of sortedForPlacement) {
-    const candidates: { x: number; y: number; baseCost: number }[] = []
-    for (const t of [0.5, 0.36, 0.64]) {
+  // Place default-visible pills first (avoiding nodes, zone titles, node labels), then hidden pills
+  const placePill = (
+    g: (typeof legGeom)[number],
+    obstacles: Box2D[],
+  ): { pillX: number; pillY: number; box: Box2D; anchorPt: Point2D } => {
+    const candidates: { x: number; y: number; anchor: Point2D; baseCost: number }[] = []
+    for (const t of [0.5, 0.42, 0.58, 0.34, 0.66]) {
       const p = evalBezier(g.from, g.ctrl, g.to, t)
-      candidates.push({ x: p.x, y: p.y, baseCost: Math.abs(t - 0.5) * 20 })
+      const baseCost = Math.abs(t - 0.5) * 28
+      candidates.push({ x: p.x, y: p.y, anchor: p, baseCost })
+      for (const off of isMobile ? [14, -14, 24, -24] : [16, -16, 28, -28]) {
+        candidates.push({
+          x: p.x + g.nx * off,
+          y: p.y + g.ny * off,
+          anchor: p,
+          baseCost: baseCost + Math.abs(off) * 0.75,
+        })
+      }
     }
-    for (const rad of searchRadii) {
-      if (rad === 0) continue
-      for (let aIdx = 0; aIdx < angleSteps; aIdx++) {
-        const theta = (aIdx * 2 * Math.PI) / angleSteps
+    const ringRadii = isMobile ? [34, 52, 72] : [42, 64, 88, 114]
+    for (const rad of ringRadii) {
+      for (let aIdx = 0; aIdx < 12; aIdx++) {
+        const theta = (aIdx * 2 * Math.PI) / 12
         candidates.push({
           x: g.mid.x + Math.cos(theta) * rad,
           y: g.mid.y + Math.sin(theta) * rad,
-          baseCost: rad * 0.65,
+          anchor: g.mid,
+          baseCost: rad * 0.85,
         })
       }
     }
@@ -427,8 +623,8 @@ function projectNodesAndLegs(
     }
 
     for (const c of candidates) {
-      const cx = Math.max(g.pillW / 2 + 6, Math.min(width - g.pillW / 2 - 6, c.x))
-      const cy = Math.max(g.pillH / 2 + 6, Math.min(height - g.pillH / 2 - 28, c.y))
+      const cx = Math.max(g.pillW / 2 + 8, Math.min(width - g.pillW / 2 - 8, c.x))
+      const cy = Math.max(g.pillH / 2 + 8, Math.min(height - g.pillH / 2 - 34, c.y))
       const box: Box2D = {
         x0: cx - g.pillW / 2,
         y0: cy - g.pillH / 2,
@@ -438,35 +634,49 @@ function projectNodesAndLegs(
 
       let score = c.baseCost + Math.hypot(cx - g.mid.x, cy - g.mid.y) * 0.35
       if (
-        c.x < g.pillW / 2 + 6 ||
-        c.x > width - g.pillW / 2 - 6 ||
-        c.y < g.pillH / 2 + 6 ||
-        c.y > height - g.pillH / 2 - 28
+        c.x < g.pillW / 2 + 8 ||
+        c.x > width - g.pillW / 2 - 8 ||
+        c.y < g.pillH / 2 + 8 ||
+        c.y > height - g.pillH / 2 - 34
       ) {
-        score += 40000
+        score += 45000
       }
-      for (const occ of occupiedBoxes) {
-        score += boxOverlapArea(box, occ) * 140
+      for (const occ of obstacles) {
+        score += boxOverlapArea(box, occ) * 200
       }
 
       if (score < bestScore) {
         bestScore = score
-        bestPt = { x: cx, y: cy, baseCost: 0 }
+        bestPt = { x: cx, y: cy, anchor: c.anchor, baseCost: 0 }
         bestBox = box
       }
     }
 
+    return { pillX: bestPt.x, pillY: bestPt.y, box: bestBox, anchorPt: bestPt.anchor }
+  }
+
+  const placedPills = new Map<string, { pillX: number; pillY: number; anchorPt: Point2D }>()
+  const defaultLegs = legGeom.filter((g) => g.isDefaultPill).sort((a, b) => a.len - b.len)
+  const hiddenLegs = legGeom.filter((g) => !g.isDefaultPill).sort((a, b) => a.len - b.len)
+
+  for (const g of defaultLegs) {
+    const res = placePill(g, occupiedBoxes)
     occupiedBoxes.push({
-      x0: bestBox.x0 - 2.5,
-      y0: bestBox.y0 - 2.5,
-      x1: bestBox.x1 + 2.5,
-      y1: bestBox.y1 + 2.5,
+      x0: res.box.x0 - 3,
+      y0: res.box.y0 - 3,
+      x1: res.box.x1 + 3,
+      y1: res.box.y1 + 3,
     })
-    placedMap.set(g.leg.id, { pillX: bestPt.x, pillY: bestPt.y })
+    placedPills.set(g.leg.id, { pillX: res.pillX, pillY: res.pillY, anchorPt: res.anchorPt })
+  }
+
+  for (const g of hiddenLegs) {
+    const res = placePill(g, occupiedBoxes)
+    placedPills.set(g.leg.id, { pillX: res.pillX, pillY: res.pillY, anchorPt: res.anchorPt })
   }
 
   const projectedLegs: ProjectedLeg[] = legGeom.map((g) => {
-    const placed = placedMap.get(g.leg.id)!
+    const placed = placedPills.get(g.leg.id)!
     return {
       leg: g.leg,
       from: g.from,
@@ -478,14 +688,17 @@ function projectNodesAndLegs(
       pillH: g.pillH,
       pillX: placed.pillX,
       pillY: placed.pillY,
+      isDefaultPill: g.isDefaultPill,
+      anchorPt: placed.anchorPt,
     }
   })
 
   return {
     nodes: projectedNodes,
     legs: projectedLegs,
-    regions: projectedRegions,
+    zones,
     pxPerKm,
+    isSchematic,
   }
 }
 
@@ -519,6 +732,12 @@ function pickScaleBarKm(pxPerKm: number, zoomPct: number, isMobile: boolean): nu
   return 1
 }
 
+function normalizeDayFilter(activeDay: string): MapDayFilter {
+  return activeDay === 'd1' || activeDay === 'd2' || activeDay === 'd3' || activeDay === 'd4'
+    ? activeDay
+    : 'all'
+}
+
 export function RouteMapSection({
   nodes,
   legs,
@@ -528,15 +747,12 @@ export function RouteMapSection({
   onOpenStopDetail,
   onOpenLuggage,
 }: RouteMapSectionProps) {
-  const mapDay: MapDayFilter =
-    activeDay === 'd1' || activeDay === 'd2' || activeDay === 'd3' || activeDay === 'd4'
-      ? activeDay
-      : 'all'
-
+  const [localMapDay, setLocalMapDay] = useState<MapDayFilter>(() => normalizeDayFilter(activeDay))
   const [zoomPct, setZoomPct] = useState<number>(100)
   const [pan, setPan] = useState<Point2D>({ x: 0, y: 0 })
   const [activeLegId, setActiveLegId] = useState<string | null>(null)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null)
   const [keyboardFocusedNodeId, setKeyboardFocusedNodeId] = useState<string | null>(null)
   const [showLuggageOnly, setShowLuggageOnly] = useState<boolean>(false)
 
@@ -559,10 +775,15 @@ export function RouteMapSection({
   }, [luggagePoints])
 
   useEffect(() => {
+    setLocalMapDay(normalizeDayFilter(activeDay))
+  }, [activeDay])
+
+  useEffect(() => {
     setActiveLegId(null)
     setSelectedNodeId(null)
+    setHoveredNodeId(null)
     setPan({ x: 0, y: 0 })
-  }, [mapDay])
+  }, [localMapDay])
 
   useEffect(() => {
     if (!highlightedNodeId) return
@@ -585,9 +806,17 @@ export function RouteMapSection({
     return () => window.removeEventListener('blur', clearDrag)
   }, [])
 
+  const focusNodeId = hoveredNodeId ?? selectedNodeId
+  const focusNodeIds = useMemo(() => {
+    const set = new Set<string>()
+    if (selectedNodeId) set.add(selectedNodeId)
+    if (hoveredNodeId) set.add(hoveredNodeId)
+    return set
+  }, [selectedNodeId, hoveredNodeId])
+
   const visibleLegs = useMemo(
-    () => (mapDay === 'all' ? legs : legs.filter((l) => l.dayId === mapDay)),
-    [legs, mapDay],
+    () => (localMapDay === 'all' ? legs : legs.filter((l) => l.dayId === localMapDay)),
+    [legs, localMapDay],
   )
 
   const totalKm = useMemo(
@@ -596,13 +825,13 @@ export function RouteMapSection({
   )
 
   const desktopLayout = useMemo(
-    () => projectNodesAndLegs(nodes, legs, mapDay, DESKTOP_W, DESKTOP_H, false, zoomPct),
-    [nodes, legs, mapDay, zoomPct],
+    () => projectNodesAndLegs(nodes, legs, localMapDay, DESKTOP_W, DESKTOP_H, false, zoomPct, focusNodeIds),
+    [nodes, legs, localMapDay, zoomPct, focusNodeIds],
   )
 
   const mobileLayout = useMemo(
-    () => projectNodesAndLegs(nodes, legs, mapDay, MOBILE_W, MOBILE_H, true, zoomPct),
-    [nodes, legs, mapDay, zoomPct],
+    () => projectNodesAndLegs(nodes, legs, localMapDay, MOBILE_W, MOBILE_H, true, zoomPct, focusNodeIds),
+    [nodes, legs, localMapDay, zoomPct, focusNodeIds],
   )
 
   const activeLeg = visibleLegs.find((l) => l.id === activeLegId) ?? null
@@ -708,12 +937,7 @@ export function RouteMapSection({
   }
 
   const renderSvgCanvas = (
-    layout: {
-      nodes: ProjectedNode[]
-      legs: ProjectedLeg[]
-      regions: ProjectedRegion[]
-      pxPerKm: number
-    },
+    layout: ProjectedLayout,
     vbW: number,
     vbH: number,
     isMobile: boolean,
@@ -722,7 +946,26 @@ export function RouteMapSection({
     const scaleKm = pickScaleBarKm(layout.pxPerKm, zoomPct, isMobile)
     const barLenVw = scaleKm * layout.pxPerKm
     const barX0 = vb.vx + 14 * vb.hudScale
-    const barY0 = vb.vy + vb.vh - 16 * vb.hudScale
+    const barY0 = vb.vy + vb.vh - 15 * vb.hudScale
+    const stampText = isMobile
+      ? '方位示意 · 点单日看城内分段'
+      : '方位示意 · 实际里程（点单日看城内分段）'
+    const stampW = Math.ceil(approxTextWidth(stampText, 10) + 18) * vb.hudScale
+    const hasFocus = activeLegId !== null || focusNodeId !== null || showLuggageOnly
+
+    const visiblePills = layout.legs
+      .filter((item) => {
+        if (item.isDefaultPill) return true
+        if (item.leg.id === activeLegId) return true
+        if (
+          focusNodeId !== null &&
+          (item.leg.fromNodeId === focusNodeId || item.leg.toNodeId === focusNodeId)
+        ) {
+          return true
+        }
+        return false
+      })
+      .sort((a, b) => (a.leg.id === activeLegId ? 1 : b.leg.id === activeLegId ? -1 : 0))
 
     return (
       <div
@@ -742,70 +985,46 @@ export function RouteMapSection({
           aria-label={`路线地图 · 共 ${visibleLegs.length} 段 · 约 ${totalKm} km`}
           className="block h-auto w-full select-none"
         >
-          {/* Coordinate hairlines */}
-          {[0.25, 0.5, 0.75].map((ratio) => (
-            <g key={ratio} aria-hidden="true">
-              <line
-                x1={0}
-                y1={vbH * ratio}
-                x2={vbW}
-                y2={vbH * ratio}
-                stroke="var(--pd-color-ink)"
-                strokeOpacity={0.12}
-                strokeWidth={0.9}
-                strokeDasharray="3 5"
-              />
-              <line
-                x1={vbW * ratio}
-                y1={0}
-                x2={vbW * ratio}
-                y2={vbH}
-                stroke="var(--pd-color-ink)"
-                strokeOpacity={0.12}
-                strokeWidth={0.9}
-                strokeDasharray="3 5"
-              />
-            </g>
-          ))}
-
-          {/* Geo-anchored region divisions */}
-          {layout.regions.map((reg) => (
-            <g key={reg.id} aria-hidden="true" className="pointer-events-none">
-              <circle
-                cx={reg.cx}
-                cy={reg.cy}
-                r={reg.r}
-                fill="var(--pd-color-bg)"
-                fillOpacity={0.14}
+          {/* Dynamic macro-zone pads */}
+          {layout.zones.map((zone) => (
+            <g key={zone.id} aria-hidden="true" className="pointer-events-none">
+              <rect
+                x={zone.x}
+                y={zone.y}
+                width={zone.w}
+                height={zone.h}
+                rx={18}
+                ry={18}
+                fill="var(--pd-color-surface-recessed)"
+                fillOpacity={0.75}
                 stroke="var(--pd-color-stage-deep)"
-                strokeOpacity={0.45}
-                strokeWidth={1.1}
+                strokeOpacity={0.35}
+                strokeWidth={1}
                 strokeDasharray="4 4"
               />
               <text
-                x={reg.labelX}
-                y={reg.labelY}
-                textAnchor="middle"
+                x={zone.labelX}
+                y={zone.labelY}
+                textAnchor="start"
                 fontSize={isMobile ? 10 : 11}
-                fontWeight={600}
+                fontWeight={700}
                 fill="var(--pd-color-ink)"
                 stroke="var(--pd-color-surface)"
                 strokeWidth={3.5}
                 paintOrder="stroke"
-                letterSpacing="0.04em"
+                className="fp-mono"
               >
-                {reg.label}
+                {zone.label}
               </text>
             </g>
           ))}
 
-          {/* Curved directed route legs in monochromatic blueprint strokes */}
+          {/* Curved directed route legs */}
           {layout.legs.map((item) => {
-            const isConnectedToSelected =
-              selectedNodeId !== null &&
-              (item.leg.fromNodeId === selectedNodeId || item.leg.toNodeId === selectedNodeId)
-            const isActive = item.leg.id === activeLegId || isConnectedToSelected
-            const hasFocus = activeLegId !== null || selectedNodeId !== null || showLuggageOnly
+            const isConnectedToFocus =
+              focusNodeId !== null &&
+              (item.leg.fromNodeId === focusNodeId || item.leg.toNodeId === focusNodeId)
+            const isActive = item.leg.id === activeLegId || isConnectedToFocus
             const isTransitLong = item.leg.distanceKm >= 30
             const style = DAY_STROKE[item.leg.dayId]
             const d = `M ${item.from.x.toFixed(1)} ${item.from.y.toFixed(1)} Q ${item.ctrl.x.toFixed(
@@ -828,15 +1047,15 @@ export function RouteMapSection({
                   d={d}
                   fill="none"
                   stroke={style.color}
-                  strokeWidth={isActive ? 3 : isTransitLong ? 2.1 : 1.5}
-                  strokeOpacity={hasFocus ? (isActive ? 1 : 0.2) : isTransitLong ? 0.92 : 0.78}
+                  strokeWidth={isActive ? 3 : isTransitLong ? 2.2 : 1.5}
+                  strokeOpacity={hasFocus ? (isActive ? 1 : 0.18) : isTransitLong ? 0.92 : 0.78}
                   strokeDasharray={item.leg.mode.includes('索道') ? '3 3' : style.dash}
                   className="pointer-events-none transition-opacity duration-150"
                 />
                 <polygon
                   points="-4,-3 4,0 -4,3"
                   fill={style.color}
-                  fillOpacity={hasFocus ? (isActive ? 1 : 0.22) : 0.95}
+                  fillOpacity={hasFocus ? (isActive ? 1 : 0.2) : 0.95}
                   transform={`translate(${item.mid.x.toFixed(1)}, ${item.mid.y.toFixed(1)}) rotate(${item.angleDeg.toFixed(1)})`}
                   className="pointer-events-none"
                 />
@@ -844,15 +1063,45 @@ export function RouteMapSection({
             )
           })}
 
+          {/* Subtle leader ticks for offset node labels */}
+          {layout.nodes.map(({ node, labelLeaderFrom, labelLeaderTo }) => {
+            if (!labelLeaderFrom || !labelLeaderTo) return null
+            return (
+              <line
+                key={`ll-${node.id}`}
+                x1={labelLeaderFrom.x}
+                y1={labelLeaderFrom.y}
+                x2={labelLeaderTo.x}
+                y2={labelLeaderTo.y}
+                stroke="var(--pd-color-ink-secondary)"
+                strokeWidth={0.9}
+                strokeOpacity={0.35}
+                className="pointer-events-none"
+              />
+            )
+          })}
+
           {/* Node markers */}
-          {layout.nodes.map(({ node, pos, orderBadge, showLabel, labelX, labelY, anchor }) => {
-            const isHighlightNode = node.kind === 'spot' || node.kind === 'flight'
+          {layout.nodes.map(({ node, pos, orderBadge, r, showLabel, labelX, labelY, anchor }) => {
+            const isPrimarySpot = node.kind === 'spot' || node.kind === 'flight'
+            const isFood = node.kind === 'food'
             const hasLuggage = Boolean(node.luggagePointId)
             const isSelected = node.id === selectedNodeId
+            const isHovered = node.id === hoveredNodeId
             const isKeyFocused = node.id === keyboardFocusedNodeId
             const isDimmed = showLuggageOnly && !hasLuggage && !isSelected
-            const r = isMobile ? 7.5 : 9
             const luggageTag = node.luggagePointId ? LUGGAGE_SHORT_TAG[node.luggagePointId] : undefined
+            const labelFontSize = isPrimarySpot
+              ? isMobile
+                ? 10
+                : 12
+              : isFood
+                ? isMobile
+                  ? 9.5
+                  : 11
+                : isMobile
+                  ? 10
+                  : 11.5
 
             return (
               <g
@@ -861,7 +1110,9 @@ export function RouteMapSection({
                 tabIndex={0}
                 aria-label={`${node.label}（${node.city}）`}
                 className="cursor-pointer transition-opacity duration-150"
-                style={{ opacity: isDimmed ? 0.3 : 1 }}
+                style={{ opacity: isDimmed ? 0.28 : 1 }}
+                onMouseEnter={() => setHoveredNodeId(node.id)}
+                onMouseLeave={() => setHoveredNodeId((cur) => (cur === node.id ? null : cur))}
                 onFocus={(e) => {
                   if (e.currentTarget.matches(':focus-visible')) {
                     setKeyboardFocusedNodeId(node.id)
@@ -876,7 +1127,7 @@ export function RouteMapSection({
                   }
                 }}
               >
-                <circle cx={pos.x} cy={pos.y} r={isMobile ? 22 : 16} fill="transparent" />
+                <circle cx={pos.x} cy={pos.y} r={isMobile ? 22 : 17} fill="transparent" />
 
                 {isKeyFocused && (
                   <circle
@@ -890,7 +1141,7 @@ export function RouteMapSection({
                   />
                 )}
 
-                {(isSelected || (showLuggageOnly && hasLuggage)) && !isKeyFocused && (
+                {(isSelected || isHovered || (showLuggageOnly && hasLuggage)) && !isKeyFocused && (
                   <circle
                     cx={pos.x}
                     cy={pos.y}
@@ -898,7 +1149,7 @@ export function RouteMapSection({
                     fill="none"
                     stroke="var(--pd-color-ink-pure)"
                     strokeWidth={1.8}
-                    strokeDasharray={isSelected ? undefined : '3 2'}
+                    strokeDasharray={isSelected || isHovered ? undefined : '3 2'}
                     className="pointer-events-none"
                   />
                 )}
@@ -907,9 +1158,9 @@ export function RouteMapSection({
                   cx={pos.x}
                   cy={pos.y}
                   r={r}
-                  fill={isHighlightNode ? 'var(--pd-color-accent)' : 'var(--pd-color-surface)'}
-                  stroke="var(--pd-color-ink-pure)"
-                  strokeWidth={2}
+                  fill={isPrimarySpot ? 'var(--pd-color-accent)' : 'var(--pd-color-surface)'}
+                  stroke={isFood ? 'var(--pd-color-ink)' : 'var(--pd-color-ink-pure)'}
+                  strokeWidth={isFood ? 1.6 : 2}
                 />
                 <text
                   x={pos.x}
@@ -941,11 +1192,18 @@ export function RouteMapSection({
                     x={labelX}
                     y={labelY}
                     textAnchor={anchor}
-                    fontSize={isMobile ? 10 : 12}
-                    fontWeight={700}
-                    fill="var(--pd-color-ink)"
+                    fontSize={labelFontSize}
+                    fontWeight={isPrimarySpot ? 700 : isFood ? 500 : 600}
+                    fill={
+                      isPrimarySpot
+                        ? 'var(--pd-color-ink-pure)'
+                        : isFood
+                          ? 'var(--pd-color-ink-secondary)'
+                          : 'var(--pd-color-ink)'
+                    }
                     stroke="var(--pd-color-surface)"
-                    strokeWidth={4}
+                    strokeWidth={3.8}
+                    strokeLinejoin="round"
                     paintOrder="stroke"
                     className="pointer-events-none"
                   >
@@ -967,6 +1225,7 @@ export function RouteMapSection({
                           width={60}
                           height={17}
                           rx={8.5}
+                          ry={8.5}
                           fill="var(--pd-color-matcha)"
                           stroke="var(--pd-color-ink-pure)"
                           strokeWidth={1.2}
@@ -990,117 +1249,152 @@ export function RouteMapSection({
             )
           })}
 
-          {/* Distance + duration pills */}
-          {[...layout.legs]
-            .sort((a, b) => (a.leg.id === activeLegId ? 1 : b.leg.id === activeLegId ? -1 : 0))
-            .map((item) => {
-              const isActive = item.leg.id === activeLegId
-              const pillText = isMobile
-                ? `${item.leg.distance.replace(/\s+/g, '')}·${item.leg.duration}`
-                : `${item.leg.distance} · ${item.leg.duration}`
-              const distFromMid = Math.hypot(item.pillX - item.mid.x, item.pillY - item.mid.y)
-              return (
-                <g
-                  key={`pill-${item.leg.id}`}
-                  className="cursor-pointer"
-                  onMouseEnter={() => setActiveLegId(item.leg.id)}
-                  onMouseLeave={() => setActiveLegId((cur) => (cur === item.leg.id ? null : cur))}
-                  onClick={() => handleLegClick(item.leg.id)}
-                >
-                  {distFromMid > 18 && (
-                    <line
-                      x1={item.mid.x}
-                      y1={item.mid.y}
-                      x2={item.pillX}
-                      y2={item.pillY}
-                      stroke="var(--pd-color-ink-muted)"
-                      strokeWidth={0.9}
-                      strokeOpacity={isActive ? 0.9 : 0.45}
-                      strokeDasharray="2 2"
-                      className="pointer-events-none"
-                    />
-                  )}
-                  <rect
-                    x={item.pillX - item.pillW / 2}
-                    y={item.pillY - item.pillH / 2}
-                    width={item.pillW}
-                    height={item.pillH}
-                    rx={100}
-                    fill={isActive ? 'var(--pd-color-accent)' : 'var(--pd-color-surface)'}
-                    stroke="var(--pd-color-ink-pure)"
-                    strokeWidth={isActive ? 1.8 : 1.2}
-                  />
-                  <circle
-                    cx={item.pillX - item.pillW / 2 + (isMobile ? 7.5 : 8.5)}
-                    cy={item.pillY}
-                    r={isMobile ? 2.4 : 2.8}
-                    fill={isActive ? 'var(--pd-color-ink-pure)' : DAY_STROKE[item.leg.dayId].color}
+          {/* Progressive-disclosure distance + duration capsules */}
+          {visiblePills.map((item) => {
+            const isActive =
+              item.leg.id === activeLegId ||
+              (focusNodeId !== null &&
+                (item.leg.fromNodeId === focusNodeId || item.leg.toNodeId === focusNodeId))
+            const pillText = isMobile
+              ? `${item.leg.distance.replace(/\s+/g, '')}·${item.leg.duration}`
+              : `${item.leg.distance} · ${item.leg.duration}`
+            const distFromAnchor = Math.hypot(
+              item.pillX - item.anchorPt.x,
+              item.pillY - item.anchorPt.y,
+            )
+
+            return (
+              <g
+                key={`pill-${item.leg.id}`}
+                className="cursor-pointer"
+                onMouseEnter={() => setActiveLegId(item.leg.id)}
+                onMouseLeave={() => setActiveLegId((cur) => (cur === item.leg.id ? null : cur))}
+                onClick={() => handleLegClick(item.leg.id)}
+              >
+                {distFromAnchor > 26 && (
+                  <line
+                    x1={item.anchorPt.x}
+                    y1={item.anchorPt.y}
+                    x2={item.pillX}
+                    y2={item.pillY}
+                    stroke="var(--pd-color-ink-secondary)"
+                    strokeWidth={0.9}
+                    strokeOpacity={isActive ? 0.85 : 0.45}
+                    strokeDasharray="2 2"
                     className="pointer-events-none"
                   />
-                  <text
-                    x={item.pillX + 3.5}
-                    y={item.pillY + 0.5}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    fontSize={isMobile ? 9.5 : 10.5}
-                    fontWeight={600}
-                    fill="var(--pd-color-ink-pure)"
-                    className="fp-mono tabular-nums"
-                  >
-                    {pillText}
-                  </text>
-                </g>
-              )
-            })}
+                )}
+                <rect
+                  x={item.pillX - item.pillW / 2}
+                  y={item.pillY - item.pillH / 2}
+                  width={item.pillW}
+                  height={item.pillH}
+                  rx={item.pillH / 2}
+                  ry={item.pillH / 2}
+                  fill={isActive ? 'var(--pd-color-accent)' : 'var(--pd-color-surface)'}
+                  stroke="var(--pd-color-ink-pure)"
+                  strokeWidth={isActive ? 1.8 : 1.2}
+                />
+                <circle
+                  cx={item.pillX - item.pillW / 2 + (isMobile ? 8 : 10)}
+                  cy={item.pillY}
+                  r={isMobile ? 2.2 : 2.8}
+                  fill={isActive ? 'var(--pd-color-ink-pure)' : DAY_STROKE[item.leg.dayId].color}
+                  className="pointer-events-none"
+                />
+                <text
+                  x={item.pillX + (isMobile ? 4.5 : 5)}
+                  y={item.pillY + 0.5}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize={isMobile ? 9 : 10.5}
+                  fontWeight={600}
+                  fill="var(--pd-color-ink-pure)"
+                  className="fp-mono tabular-nums"
+                >
+                  {pillText}
+                </text>
+              </g>
+            )
+          })}
 
-          {/* Scale bar */}
-          <g aria-hidden="true" className="pointer-events-none">
-            <rect
-              x={barX0 - 6 * vb.hudScale}
-              y={barY0 - 18 * vb.hudScale}
-              width={barLenVw + 12 * vb.hudScale}
-              height={26 * vb.hudScale}
-              rx={6 * vb.hudScale}
-              fill="var(--pd-color-surface)"
-              stroke="var(--pd-color-ink-pure)"
-              strokeWidth={1.2 * vb.hudScale}
-            />
-            <line
-              x1={barX0}
-              y1={barY0}
-              x2={barX0 + barLenVw}
-              y2={barY0}
-              stroke="var(--pd-color-ink)"
-              strokeWidth={1.6 * vb.hudScale}
-            />
-            <line
-              x1={barX0}
-              y1={barY0 - 4 * vb.hudScale}
-              x2={barX0}
-              y2={barY0 + 1 * vb.hudScale}
-              stroke="var(--pd-color-ink)"
-              strokeWidth={1.6 * vb.hudScale}
-            />
-            <line
-              x1={barX0 + barLenVw}
-              y1={barY0 - 4 * vb.hudScale}
-              x2={barX0 + barLenVw}
-              y2={barY0 + 1 * vb.hudScale}
-              stroke="var(--pd-color-ink)"
-              strokeWidth={1.6 * vb.hudScale}
-            />
-            <text
-              x={barX0 + barLenVw / 2}
-              y={barY0 - 6 * vb.hudScale}
-              textAnchor="middle"
-              fontSize={10 * vb.hudScale}
-              fontWeight={500}
-              fill="var(--pd-color-ink)"
-              className="font-mono tabular-nums"
-            >
-              比例尺 {scaleKm} km
-            </text>
-          </g>
+          {/* Scale bar (linear single-city) or schematic disclaimer stamp */}
+          {layout.isSchematic ? (
+            <g aria-hidden="true" className="pointer-events-none">
+              <rect
+                x={barX0 - 4 * vb.hudScale}
+                y={barY0 - 15 * vb.hudScale}
+                width={stampW}
+                height={22 * vb.hudScale}
+                rx={6 * vb.hudScale}
+                ry={6 * vb.hudScale}
+                fill="var(--pd-color-surface)"
+                stroke="var(--pd-color-ink-pure)"
+                strokeWidth={1.1 * vb.hudScale}
+              />
+              <text
+                x={barX0 + 4.5 * vb.hudScale}
+                y={barY0 - 4 * vb.hudScale}
+                textAnchor="start"
+                dominantBaseline="central"
+                fontSize={10 * vb.hudScale}
+                fontWeight={600}
+                fill="var(--pd-color-ink)"
+                className="fp-mono"
+              >
+                {stampText}
+              </text>
+            </g>
+          ) : (
+            <g aria-hidden="true" className="pointer-events-none">
+              <rect
+                x={barX0 - 6 * vb.hudScale}
+                y={barY0 - 18 * vb.hudScale}
+                width={barLenVw + 12 * vb.hudScale}
+                height={26 * vb.hudScale}
+                rx={6 * vb.hudScale}
+                ry={6 * vb.hudScale}
+                fill="var(--pd-color-surface)"
+                stroke="var(--pd-color-ink-pure)"
+                strokeWidth={1.2 * vb.hudScale}
+              />
+              <line
+                x1={barX0}
+                y1={barY0}
+                x2={barX0 + barLenVw}
+                y2={barY0}
+                stroke="var(--pd-color-ink)"
+                strokeWidth={1.6 * vb.hudScale}
+              />
+              <line
+                x1={barX0}
+                y1={barY0 - 4 * vb.hudScale}
+                x2={barX0}
+                y2={barY0 + 1 * vb.hudScale}
+                stroke="var(--pd-color-ink)"
+                strokeWidth={1.6 * vb.hudScale}
+              />
+              <line
+                x1={barX0 + barLenVw}
+                y1={barY0 - 4 * vb.hudScale}
+                x2={barX0 + barLenVw}
+                y2={barY0 + 1 * vb.hudScale}
+                stroke="var(--pd-color-ink)"
+                strokeWidth={1.6 * vb.hudScale}
+              />
+              <text
+                x={barX0 + barLenVw / 2}
+                y={barY0 - 6 * vb.hudScale}
+                textAnchor="middle"
+                fontSize={10 * vb.hudScale}
+                fontWeight={500}
+                fill="var(--pd-color-ink)"
+                className="fp-mono tabular-nums"
+              >
+                比例尺 {scaleKm} km
+              </text>
+            </g>
+          )}
         </svg>
       </div>
     )
@@ -1127,28 +1421,42 @@ export function RouteMapSection({
             </Badge>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-[var(--pd-color-ink)]">
-            {DAY_LEGEND.map((item) => {
-              const isDimmed = mapDay !== 'all' && mapDay !== item.id
-              const style = DAY_STROKE[item.id]
+          <div
+            role="group"
+            aria-label="按天筛选地图路线"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {DAY_FILTERS.map((item) => {
+              const isActive = localMapDay === item.id
+              const style = item.dayId ? DAY_STROKE[item.dayId] : null
               return (
-                <span
+                <button
                   key={item.id}
-                  className={`inline-flex items-center gap-2 ${isDimmed ? 'opacity-40' : ''}`}
+                  type="button"
+                  data-map-day={item.id}
+                  aria-pressed={isActive}
+                  onClick={() => setLocalMapDay(item.id)}
+                  className={`fp-mono inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[var(--pd-radius-full)] px-3 text-xs whitespace-nowrap transition-colors duration-150 max-sm:min-h-11 ${
+                    isActive
+                      ? 'border-[1.5px] border-[var(--pd-color-ink-pure)] bg-[var(--pd-color-accent)] font-bold text-[var(--pd-color-ink-pure)]'
+                      : 'border border-[var(--pd-color-ink)] bg-[var(--pd-color-surface)] font-semibold text-[var(--pd-color-ink)] hover:bg-[var(--pd-color-buttery)]'
+                  }`}
                 >
-                  <svg viewBox="0 0 24 6" className="h-1.5 w-6 shrink-0" aria-hidden="true">
-                    <line
-                      x1="0"
-                      y1="3"
-                      x2="24"
-                      y2="3"
-                      stroke={style.color}
-                      strokeWidth="2.4"
-                      strokeDasharray={style.dash}
-                    />
-                  </svg>
+                  {style && (
+                    <svg viewBox="0 0 20 6" className="h-1.5 w-5 shrink-0" aria-hidden="true">
+                      <line
+                        x1="0"
+                        y1="3"
+                        x2="20"
+                        y2="3"
+                        stroke={style.color}
+                        strokeWidth="2.4"
+                        strokeDasharray={style.dash}
+                      />
+                    </svg>
+                  )}
                   <span>{item.label}</span>
-                </span>
+                </button>
               )
             })}
           </div>
@@ -1164,17 +1472,6 @@ export function RouteMapSection({
           >
             寄存点图层
           </Button>
-
-          <div className="w-28 sm:w-36">
-            <RangeSlider
-              aria-label="缩放路线地图比例"
-              min={100}
-              max={400}
-              step={25}
-              value={zoomPct}
-              onChange={setZoomPct}
-            />
-          </div>
 
           <div className="flex items-center gap-1" role="group" aria-label="路线图缩放控制">
             <Button
